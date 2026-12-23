@@ -76,6 +76,10 @@ A shared screen where a brand and the company working for it see the same work, 
 
 ![Shell](pictures/shell.webp)
 
+### Also in here: the critters lab
+
+[An experiment](critters-lab/), not part of the drop. It is where the two-sided coin came from. The characters drawn in code did not make the cut, so Madhur is trying three simple pets in Blender.
+
 ## What we still need
 
 - **The feedback behind each piece.** It is not written down yet. Before January, add who asked and what they said. If nobody did, move it down the list.

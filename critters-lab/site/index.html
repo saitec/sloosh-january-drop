@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sloosh critters lab</title>
+<meta name="claude:search" content="An experiment for Sloosh. Four thick yellow shapes, a circle, a star, a square and a triangle, drawn live in 3D to try in place of the clay animal mascots. They stay deadpan while their eyes pop out on springs, slide off or go round, and they can be poked, pulled and thrown. Also four loaders made from them. Also a two-sided coin with an S and a sparkle that turns, tosses and stacks, small product screens that use both, and a plain verdict with measured numbers.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only dark">
+<link rel="preload" href="fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="stylesheet" href="sloosh.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body data-theme="dark">
+<header><img src="img/sloosh-wordmark.svg" width="94" height="42" alt="Sloosh"><button class="snd" type="button" data-sl-mute aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="x" d="m16 10 5 5m0-5-5 5"/></svg></button></header>
+<main>
+  <section class="hero" aria-labelledby="t">
+    <h1 id="t">Four shapes, not impressed</h1>
+    <div class="stage" data-ground="black">
+      <figure><canvas data-hero="dot" tabindex="0" role="button" aria-label="Poke Dot"></canvas><figcaption><b>Dot</b> you</figcaption></figure>
+      <figure><canvas data-hero="star" tabindex="0" role="button" aria-label="Poke Star"></canvas><figcaption><b>Star</b> your agent</figcaption></figure>
+      <figure><canvas data-hero="box" tabindex="0" role="button" aria-label="Poke Box"></canvas><figcaption><b>Box</b> a Space</figcaption></figure>
+      <figure><canvas data-hero="tri" tabindex="0" role="button" aria-label="Poke Tri"></canvas><figcaption><b>Tri</b> a video</figcaption></figure>
+    </div>
+    <div class="moods" role="radiogroup" aria-label="Mood"></div>
+    <div class="tools"><span>Poke one. Pull one. Throw one.</span><button type="button" class="txt" id="ground" aria-pressed="false">On yellow</button></div>
+  </section>
+
+  <section class="wall" aria-labelledby="e">
+    <h2 id="e">It is all in the eyes</h2>
+    <div class="eyes"></div>
+  </section>
+
+  <section class="loads" aria-labelledby="l">
+    <h2 id="l">Loading</h2>
+    <div class="four">
+      <figure><canvas data-critter="dot" data-mood="shift" data-box="210" data-follow="off"></canvas><figcaption><b>Shift</b> no idea how long</figcaption></figure>
+      <figure><canvas data-critter="star" data-mood="fill" data-box="190" data-follow="off" id="fill"></canvas><figcaption><b id="pct">0%</b> we know how long</figcaption></figure>
+      <figure><canvas data-critter="box" data-mood="orbit" data-box="190" data-follow="off"></canvas><figcaption><b>Orbit</b> work in the background</figcaption></figure>
+      <figure><canvas data-critter="dot" data-mood="wobble" data-box="190" data-follow="off"></canvas><figcaption><b>Wobble</b> a second or two</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="money" aria-labelledby="c">
+    <div class="big" tabindex="0" role="button" aria-label="Turn the coin over"></div>
+    <div class="side">
+      <h2 id="c">One coin, <span class="turn"><span>S side</span><span>sparkle side</span></span></h2>
+      <div class="acts"><button class="sl-btn" type="button" data-coin="turn">Turn</button><button class="sl-btn" type="button" data-coin="toss">Toss</button><button class="sl-btn sl-btn--primary" type="button" data-coin="add">Add 5</button></div>
+      <div class="bank"><canvas class="pile" aria-hidden="true"></canvas><output class="sum" aria-live="polite">7</output></div>
+      <p class="inline"><span style="font-size:16px"><i data-c="16"></i>20</span><span style="font-size:20px"><i data-c="20"></i>20</span><span style="font-size:24px"><i data-c="24"></i>20</span><button type="button" class="txt" id="swap">Swap sides</button></p>
+    </div>
+  </section>
+
+  <section class="use" aria-labelledby="u">
+    <h2 id="u">In the product</h2>
+    <div class="grid">
+      <article class="s join"><h3>Your first <em>20</em> credits are free</h3><canvas data-critter="dot" data-box="150"></canvas><button class="sl-btn wide paper" type="button" data-act="hi"><svg data-logo="claude" viewBox="0 0 24 24" aria-hidden="true"></svg>Continue with Claude</button></article>
+      <article class="s mail"><canvas data-critter="box" data-box="160" data-follow="off"></canvas><h3>Check your email</h3><label class="digits"><span class="vh">Six digit code</span><input id="code" inputmode="numeric" maxlength="6" autocomplete="off"><kbd></kbd><kbd></kbd><kbd></kbd><kbd></kbd><kbd></kbd><kbd></kbd></label><p>Type any six numbers</p></article>
+      <article class="s link"><div class="pair"><svg data-logo="claude" viewBox="0 0 24 24" aria-hidden="true"></svg><i></i><canvas data-critter="star" data-box="170" data-follow="off"></canvas></div><h3 aria-live="polite">Connect Claude</h3><button class="sl-btn sl-btn--primary wide" type="button" data-act="link">Connect</button></article>
+      <article class="s empty"><canvas data-critter="box" data-mood="curious" data-box="170"></canvas><h3>No Spaces yet</h3><button class="sl-btn sl-btn--primary" type="button" data-act="remix">Remix one</button></article>
+      <article class="s load"><canvas data-critter="tri" data-mood="shift" data-box="200"></canvas><h3>Making your ad</h3><p id="eta">Step 1 of 3</p></article>
+      <article class="s fail"><canvas data-critter="star" data-mood="sad" data-box="170"></canvas><h3 aria-live="polite">That didn’t work</h3><p>You were not charged</p><button class="sl-btn" type="button" data-act="retry">Try again</button></article>
+      <article class="s low"><canvas data-critter="dot" data-box="160"></canvas><h3><i data-c="26"></i><span id="left">12</span> <small>credits left</small></h3><input id="tank" type="range" min="0" max="20" value="12" aria-label="Credits left"></article>
+      <article class="s news"><button type="button" data-act="news"><canvas data-critter="box" data-tiny></canvas><span><b>Maya remixed your Space</b><small>Just now</small></span><span class="plus"><i data-c="24"></i>+1</span></button></article>
+      <article class="s small"><div class="av"><canvas data-critter="dot" data-tiny></canvas><canvas data-critter="star" data-tiny></canvas><canvas data-critter="box" data-tiny></canvas><canvas data-critter="tri" data-tiny></canvas></div><button class="sl-btn paper" type="button" data-act="ask"><canvas data-critter="star" data-tiny data-skin="ink" style="width:28px;height:28px"></canvas>Ask Star</button><div class="tab"><canvas data-critter="dot" data-tiny style="width:16px;height:16px"></canvas>Sloosh<b aria-hidden="true">×</b></div></article>
+    </div>
+  </section>
+
+  <section class="verdict" aria-labelledby="v">
+    <h2 id="v">Drawn or clay?</h2>
+    <div class="vs"><div><canvas data-critter="dot" data-box="150"></canvas><h3>Drawn wins</h3><ul><li>It looks at you, and it is funny</li><li>One small file makes every mood at every size</li><li>It needs no yellow circle on black</li><li>It can be the loader, not sit next to it</li></ul></div><div><img src="clay/owl-wink.webp" alt="The clay owl" width="520" height="520"><h3>Clay wins</h3><ul><li>It feels warm and made by hand</li><li>It looks better big and still</li><li>An animal can hold a prop that explains the screen</li><li>Few other brands have it. Many have shapes with eyes</li></ul></div></div>
+    <dl class="nums"></dl>
+    <p class="say">Use the shapes inside the product, where things happen. Keep the clay for posters, posts and big moments.</p>
+  </section>
+</main>
+<script src="zdog.js"></script><script src="critters.js"></script><script src="coin.js"></script><script src="logos.js"></script><script src="sloosh-sounds.js"></script><script src="lab.js"></script>
+</body>
+</html>
