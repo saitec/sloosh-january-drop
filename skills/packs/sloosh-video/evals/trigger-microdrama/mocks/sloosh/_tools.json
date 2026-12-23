@@ -1,0 +1,7 @@
+{
+  "tools": [
+    {"name": "get_connection", "description": "Check the Sloosh connection, spending status and the daily allowance left. Call once at the start of a conversation.", "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "get_guide", "description": "Read a Sloosh guide by id: connection, spending, assets, generation, spaces, recovery, release-status.", "inputSchema": {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}},
+    {"name": "list_models", "description": "List generation models for a mode (image_gen, video_gen, video_edit, video_extend) with their limits.", "inputSchema": {"type": "object", "properties": {"mode": {"type": "string"}}, "required": ["mode"]}}
+  ]
+}
