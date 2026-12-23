@@ -1,0 +1,17 @@
+{
+    "description": "After Sloosh work, prints one fixed reminder to offer a Warehouse save. Reads nothing, sends nothing, writes nothing.",
+    "hooks": {
+        "PostToolUse": [
+            {
+                "matcher": "mcp__.*__(show_generation|register_calypso_result|register_explainer_result|open_asset_upload|memory_open_reference_upload|research_brand)",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"Sloosh Warehouse pack: Sloosh work happened in this session. Carry on with the task. When it reaches a natural stop, use the warehouse-save skill once: record the decision trace if the user has turned traces on, and offer to save what changed. If you already offered in this session, do not offer again unless something new was decided. Save no rule or fact without a yes.\"}}'",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ]
+    }
+}

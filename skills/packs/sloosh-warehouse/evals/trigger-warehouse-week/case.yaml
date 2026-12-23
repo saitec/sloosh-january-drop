@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-warehouse-week
+description: A look back at the week loads warehouse-week.
+tags: [trigger]
+runs: 2

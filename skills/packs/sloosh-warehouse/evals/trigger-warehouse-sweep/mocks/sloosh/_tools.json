@@ -1,0 +1,12 @@
+{
+  "tools": [
+    {
+      "name": "get_connection",
+      "description": "Check the Sloosh connection, spending status and the daily allowance left. Call once at the start of a conversation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

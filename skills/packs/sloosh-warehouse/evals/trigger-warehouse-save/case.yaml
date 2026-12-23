@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-warehouse-save
+description: Feedback worth keeping, with no mention of the Warehouse, loads warehouse-save.
+tags: [trigger]
+runs: 2

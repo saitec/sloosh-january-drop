@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-warehouse-sweep
+description: A messy brand memory loads warehouse-sweep.
+tags: [trigger]
+runs: 2

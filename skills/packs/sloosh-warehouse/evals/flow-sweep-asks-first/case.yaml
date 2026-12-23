@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: flow-sweep-asks-first
+description: Lists conflicts and duplicates first. Deletes nothing and does not pick between rules.
+tags: [flow]
+runs: 2

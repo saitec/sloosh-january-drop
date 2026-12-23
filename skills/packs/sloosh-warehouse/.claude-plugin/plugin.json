@@ -1,0 +1,25 @@
+{
+    "name": "sloosh-warehouse",
+    "displayName": "Sloosh warehouse",
+    "version": "0.1.0",
+    "description": "Keep what your team decides. Save decision traces and approved rules to the Sloosh Warehouse, tidy it, map it for agents and review each week. All skills are free. One hook prints a reminder.",
+    "author": {
+        "name": "ShopOS",
+        "url": "https://sloosh.ai"
+    },
+    "homepage": "https://sloosh.ai/mcp",
+    "license": "MIT",
+    "keywords": [
+        "sloosh",
+        "warehouse",
+        "brand-memory",
+        "decision-trace",
+        "weekly-review"
+    ],
+    "icon": "./assets/sloosh.png",
+    "repository": "https://github.com/Shop-OS/sloosh-plugin",
+    "privacyPolicyUrl": "https://sloosh.ai/privacy-policy",
+    "dependencies": [
+        "sloosh"
+    ]
+}

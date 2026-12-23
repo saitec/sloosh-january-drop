@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: flow-save-asks-first
+description: Shows the list and saves nothing before a yes.
+tags: [flow]
+runs: 2
