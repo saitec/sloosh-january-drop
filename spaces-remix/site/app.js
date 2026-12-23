@@ -138,7 +138,7 @@ function openBrief(k = job.space, secs) {
   open(`<div class="rn-v bf-v${s.shot ? ' post' : ''}"><img src="${esc(pic)}" alt=""></div><form class="rn-b form bf" novalidate>${hd('Edit this to fit your brief')}
     <label for="bf-w">What’s it for?</label><textarea class="area" id="bf-w" rows="3" maxlength="900" placeholder="${esc(eg[0])}"></textarea><div class="eg"><span>Try</span>${eg.map(t => `<button type="button">${esc(t)}</button>`).join('')}</div>
     <label for="bf-l">Add references</label><div class="bf-r"><div class="sl-input"><input id="bf-l" inputmode="url" autocomplete="off" placeholder="Paste a link"></div><div class="bf-p"><span class="sl-btn sl-btn--48">${ic('pics')}<b>Pictures</b></span><input type="file" accept="image/*" multiple aria-label="Add pictures"></div></div><div class="bf-t" data-thumbs></div>
-    <div class="dfoot"><a class="sl-btn sl-btn--primary" data-go2 role="button" tabindex="0">${logo(a.k)}Continue with ${esc(a.name)}</a></div></form>`); dlg.classList.add('rn');
+    <div class="dfoot up"><a class="sl-btn sl-btn--primary sl-btn--48" data-go2 role="button" tabindex="0">${logo(a.k)}Continue with ${esc(a.name)}</a></div></form>`); dlg.classList.add('rn');
   const w = $('#bf-w'), l = $('#bf-l'), go = $('[data-go2]', dlg), text = () => briefText(s, w.value.trim(), l.value.trim(), files.length, secs), aim = () => { const h = linkTo(a, text()); if (h) { go.href = h; go.target = '_blank'; go.rel = 'noopener'; } };
   const thumbs = () => { $('[data-thumbs]', dlg).innerHTML = files.map((f, i) => `<button type="button" data-i="${i}" aria-label="Remove ${esc(f.name)}"><img src="${f.url}" alt="">${ic('x')}</button>`).join(''); aim(); };
   aim(); w.addEventListener('input', aim); l.addEventListener('input', aim);
@@ -167,7 +167,7 @@ function toast(msg, act) {
 }
 const x = `<button class="round" type="button" data-act="close" aria-label="Close">${ic('x')}</button>`;
 function open(html) { dlg.classList.remove('rn'); dlg.innerHTML = `<div class="in-dlg">${html}</div>`; if (!dlg.open) dlg.showModal(); mint(dlg); }
-const hd = t => `<div class="hd"><h2 id="dlg-h">${t}</h2>${x}</div>`;
+const hd = t => `<div class="hd"><h2 id="dlg-h" tabindex="-1" autofocus>${t}</h2>${x}</div>`;
 async function copy(text, msg) {
   try { await navigator.clipboard.writeText(text); toast(msg); return true; }
   catch { open(`${hd('Copy this')}<textarea class="area" id="copy-text" aria-label="Prompt" readonly rows="7">${esc(text)}</textarea>`); $('#copy-text').select(); }
@@ -377,7 +377,7 @@ const makers = () => [...new Set(spaces.map(s => s.by))].sort((a, b) => coins(b)
 function creators() {
   return `<section class="makers"><div class="sec"><h2>Top creators</h2><button class="sl-btn" type="button" data-act="coins">${ic('coin')}How coins work</button></div><div class="mk">${makers().map((k, i) => { const l = spaces.filter(s => s.by === k).sort((a, b) => (b.used || 0) - (a.used || 0)), p = [...l.map(s => still(s)), ...l.flatMap(s => s.out.slice(1).map(o => still(s, o))), ...l.flatMap(s => (s.type === 'recipe' && s.shots || []).map((_, i) => `media/${s.k}-${i + 1}.webp`))].slice(0, 3); return `<a class="mk-c m${p.length}" href="#by-${slug(k)}" style="--i:${i}"><div class="mk-p">${i < 3 && coins(k) ? `<em class="rk"><span class="vh">Rank </span>${i + 1}</em>` : ''}${p.map(o => `<img src="${o}" alt="" loading="lazy">`).join('')}</div><div class="mk-n"><b>${esc(k)}</b>${coin(coins(k))}</div></a>`; }).join('')}</div></section>`;
 }
-const band = () => `<section class="band"><div class="c3" data-coin role="img" aria-label="A Sloosh coin. Drag it to spin."></div><div><h2>Share a Space.<br>Earn coins.</h2><div class="rain" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<span class="coin" style="--i:${i}"><i></i></span>`).join('')}</div></div><button class="sl-btn sl-btn--primary sl-btn--48 band-b" type="button" data-act="share">${ic('plus')}Share a Space</button></section>`;
+const band = () => `<section class="band"><div class="c3" data-coin role="img" aria-label="A Sloosh coin. Drag it to spin."></div><div><h2>Share a Space.<br>Earn coins.</h2><div class="rain" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<span class="coin" style="--i:${i}"><i></i></span>`).join('')}</div></div><button class="sl-btn paper sl-btn--48 band-b" type="button" data-act="share">${ic('plus')}Share a Space</button></section>`;
 const foot = () => `<footer class="foot"><a href="#plans">Plans</a><a href="#apps">Apps</a><a href="#learn">Prompt sheets</a><a href="${SITE}/mcp" target="_blank" rel="noopener">Connect your agent</a><a href="${SITE}/spaces" target="_blank" rel="noopener">Sloosh.ai</a></footer>`;
 /* What a brand needs, and the Space that makes it. */
 const WANTS = ['ugc-ad', 'jewel-close', 'three-clips', 'street', 'doc-film', 'serum', 'jewel-worn', 'moodboard-shoot', 'flash-food', 'balm'];
@@ -418,7 +418,7 @@ function bond(el) {
 const wakeBench = root => { const b = $('[data-bench]', root); if (b) b._mix ? b._wake() : bond(b); };
 function openCoins() {
   const s = spaces.reduce((a, b) => (b.used || 0) > (a.used || 0) ? b : a);
-  open(`${hd('Earn coins')}<ol class="how"><li><img src="${still(s)}" alt=""><b>Share a Space</b></li><li><div class="lgs">${['claude', 'chatgpt', 'cursor', 'codex'].map(k => logo(k)).join('')}</div><b>People remix it</b></li><li><div><span class="c3" data-coin role="img" aria-label="A Sloosh coin"></span></div><b>You earn coins</b></li></ol><p class="quiet">Every new person counts. Totals here are estimates.</p><div class="dfoot"><button class="sl-btn sl-btn--primary" type="button" data-act="share">${ic('plus')}Share a Space</button></div>`);
+  open(`${hd('Earn coins')}<ol class="how"><li><img src="${still(s)}" alt=""><b>Share a Space</b></li><li><div class="lgs">${['claude', 'chatgpt', 'cursor', 'codex'].map(k => logo(k)).join('')}</div><b>People remix it</b></li><li><div><span class="c3" data-coin role="img" aria-label="A Sloosh coin"></span></div><b>You earn coins</b></li></ol><p class="quiet">Every new person counts. Totals here are estimates.</p><div class="dfoot up"><button class="sl-btn sl-btn--primary sl-btn--48" type="button" data-act="share">${ic('plus')}Share a Space</button></div>`);
 }
 function list(title, l, empty, head = '') {
   main.innerHTML = `${head || `<div class="head"><div><h1>${esc(title)}</h1><p>${n(l.length, 'Space')}</p></div></div>`}<div class="flow" data-list></div><div class="end" data-end></div>`;
@@ -426,18 +426,27 @@ function list(title, l, empty, head = '') {
 }
 function maker(k) {
   const l = spaces.filter(s => s.by === k).sort((a, b) => (b.used || 0) - (a.used || 0));
-  list(k, l, '', `<div class="who-p"><i class="av">${esc(k[0])}</i><h1>${esc(k)}</h1><div class="stats"><div><b>${coin(coins(k))}</b>earned</div><div><b>${l.length}</b>Spaces</div></div></div>`);
+  list(k, l, '', `<div class="who-p"><i class="av">${esc(k[0])}</i><h1>${esc(k)}</h1><div class="stats"><div><b>${coin(coins(k))}</b>earned</div><div><b>${l.length}</b>${l.length === 1 ? 'Space' : 'Spaces'}</div></div></div>`); andMore(l, 'From other creators');
 }
 const specs = m => `${m.max ? `<span>${m.max} s</span>` : ''}<span>${m.res}</span>${m.sound ? `<span>${ic('sound')}Sound</span>` : ''}${m.refs ? `<span>${ic('pics')}${m.refs} pictures</span>` : ''}`;
 function modelPage(m, name, l) {
   list(name, l, nil('No films from this one here yet.', `<a class="sl-btn sl-btn--primary" href="${SITE}" target="_blank" rel="noopener">${ic('play')}Try it on Sloosh</a>`), m ? `<div class="who-p"><h1>${esc(name)}</h1><p>${esc(m.line)}</p><div class="stats">${m.max ? `<div><b>${m.max} s</b>longest</div>` : ''}<div><b>${m.res}</b>sharpest</div>${m.refs ? `<div><b>${m.refs}</b>pictures</div>` : ''}${m.video ? `<div><b>${m.sound ? 'Yes' : 'No'}</b>sound</div>` : ''}</div></div>` : '');
 }
+const TRY = [['Food', 'fork'], ['Fashion', 'shirt'], ['Poster', 'pics'], ['Clay', 'snip'], ['Seedance', 'play'], ['Portrait', 'cam']];
+/* A short list never ends in an empty screen: more work follows it. */
+function andMore(l, title) {
+  const rest = newest(spaces).filter(s => !l.includes(s)).slice(0, 6); if (l.length > 6 || !rest.length) return;
+  $('[data-end]').insertAdjacentHTML('afterend', `<section class="also"><div class="also-h"><h2 class="ph2">${title}</h2></div><div class="grid" data-rest></div></section>`); $('[data-end]').classList.add('short'); fill($('[data-rest]'), rest.map(asTile), { batch: 6 });
+}
+/* Recipes arrive just after the page. A search made before then is run again once they are here. */
+let read = false; const readFirst = () => recipes().then(() => { read = true; if (nowHash === 'search' && q.value.trim()) search(); }, () => { read = true; });
 function search() {
+  if (!read && q.value.trim()) { readFirst(); if (nowHash === 'search' && $('.sr', main)) return; }
   const w = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean), hay = s => [s.name, s.at, s.who, s.title, s.line, s.model, s.by, s.tags, s.prompt, ...(s.kinds || [])].join(' ').toLowerCase();
   const score = s => w.filter(v => s.name.toLowerCase().includes(v)).length * 5 + w.filter(v => (s.kinds.join() + s.line).toLowerCase().includes(v)).length;
   const l = [...newest(all()), ...posts(), ...films].filter(s => w.every(v => hay(s).includes(v))).sort((a, b) => w.length ? score(b) - score(a) : 0), ms = w.length ? [...VM, ...PM].filter(m => w.every(v => m.name.toLowerCase().includes(v))).slice(0, 6) : [];
-  main.innerHTML = `<h1 class="vh">Search</h1><div class="chips found">${ms.map(m => `<a class="chip on" href="#model-${slug(m.name)}">${ic('play')}${esc(m.name)}</a>`).join('')}</div><div class="flow" data-feed></div><div class="end" data-end></div>`;
-  if (l.length) flow($('[data-feed]'), l.map(asTile)); else $('[data-end]').innerHTML = nil('Nothing for that yet.', `<button class="sl-btn sl-btn--primary" type="button" data-act="clear">${ic('x')}Clear search</button>`);
+  main.innerHTML = `<div class="head sr"><h1>${!w.length ? 'Search' : l.length ? `${l.length} for <em>${esc(q.value.trim())}</em>` : 'No matches'}</h1></div><div class="chips found" role="group" aria-label="${ms.length ? 'Models' : 'Try one of these'}">${ms.length ? ms.map(m => `<a class="chip" href="#model-${slug(m.name)}">${ic('play')}${esc(m.name)}</a>`).join('') : l.length && w.length ? '' : TRY.map(([v, i]) => `<button class="chip" type="button" data-act="look" data-v="${v}">${ic(i)}${v}</button>`).join('')}</div><div class="flow" data-feed></div><div class="end" data-end></div>`;
+  if (l.length) { flow($('[data-feed]'), l.map(asTile)); if (w.length) andMore(l, 'More to try'); } else { $('[data-end]').innerHTML = nil('Nothing for that yet.', `<button class="sl-btn sl-btn--primary" type="button" data-act="clear">${ic('x')}Clear search</button>`); mint(main); }
 }
 
 /* ---------- a Space, opened ---------- */
@@ -479,9 +488,10 @@ function openPost() {
     e.preventDefault(); const u = $('#po-u'), nm = $('#po-n'), st = $('#po-s'), m = u.value.trim().match(/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status\/(\d{5,20})/), steps = st.value.split('\n').map(t => t.trim()).filter(Boolean).slice(0, 8);
     if (!m) return say('Paste a link to one post on X.', u); if (!nm.value.trim()) return say('Say what people will learn.', nm); if (!steps.length) return say('Add at least one step.', st);
     const s = { k: 'x-' + m[2] + '-' + Date.now().toString(36), id: m[2], at: m[1], type: 'post', own: 1, by: '', name: nm.value.trim(), steps, kinds: ['From X'], out: [], ratio: 4 / 3, line: '' };
-    if (!store.set('posts', [s, ...myPosts])) return say('This browser won’t save it.', u); myPosts = [s, ...myPosts]; delete kept.home; dlg.close(); location.hash = 'space-' + s.k;
+    if (!store.set('posts', [s, ...myPosts])) return say('This browser won’t save it.', u); myPosts = [s, ...myPosts]; stale(); dlg.close(); location.hash = 'space-' + s.k;
   });
 }
+const ground = o => window.GROUNDS?.[o] ? '#' + window.GROUNDS[o] : 'var(--carbon)';
 function space(s, shotN) {
   if (s.long && !s.prompt) recipes().then(() => { const p = $('.rx pre', main); if (nowHash.startsWith('space-' + s.k) && p && s.prompt) { p.innerHTML = splitKeys(s.prompt, s.keys); if (job) dock(); } });
   AB.log('open_space', { k: s.k }); const inDrop = tabOf(s), isT = s.type === 'tpl', moving = s.video && s.type !== 'mine', c = cost(s), src = o => s.type === 'post' ? embed(s) : s.draw ? cover(s) : moving ? `<video data-film data-src="media/${o}.mp4" poster="media/${o}.webp" muted loop playsinline preload="none" aria-label="${esc(s.name)}"></video>` : `<img src="${s.img || `media/${o}.webp`}" alt="${esc(s.name)}">`;
@@ -489,7 +499,7 @@ function space(s, shotN) {
   const stat = (i, v, say) => `<span class="st">${i}<i class="vh">${say} </i>${v}</span>`;
   const facts = [inDrop && `<a class="st" href="#drop-${inDrop.k}">${ic(SIGN[inDrop.name])}${esc(inDrop.name)}</a>`, s.secs && stat(ic('clock'), `${Math.round(s.secs)} s`, 'Length'), isT && stat(ic('pics'), s.shape, 'Shape'), s.type === 'tech' ? credit('Free') : s.type === 'space' ? credit('Varies') : '', s.model && `<a class="st" href="#model-${slug(s.model)}">${esc(s.model)}</a>`, parent && `<a class="st" href="#space-${parent.k}">${ic('mix')}${esc(parent.name)}</a>`].filter(Boolean);
   const like = isT ? [...TPL.items.filter(t => t.cat === s.cat && t !== s), ...spread().filter(t => t.cat !== s.cat)].slice(0, 6) : s.type === 'post' ? posts().filter(t => t !== s).slice(0, 6) : (films.includes(s) ? [...films, ...spaces.filter(t => t.video)] : spaces).filter(t => t.k !== s.k).map((t, i) => [t.kinds.filter(k => s.kinds.includes(k)).length * 3 + (t.video === s.video ? 1 : 0) + (t.model && t.model === s.model ? 1 : 0) - i / 100, t]).sort((a, b) => b[0] - a[0]).slice(0, 6).map(a => a[1]);
-  main.innerHTML = `<div class="open${s.draw ? ' drawn' : ''}${moving ? ' moving' : ''}${s.type === 'post' ? ' posted' : ''}" style="--r:${s.ratio}"><div class="left"><div class="stage"><div class="media" data-vt="${s.k}">${src(s.out[0])}</div>
+  main.innerHTML = `<div class="open${s.draw ? ' drawn' : ''}${moving ? ' moving' : ''}${s.type === 'post' ? ' posted' : ''}" style="--r:${s.ratio};--ground:${ground(s.out[0])}"><div class="left"><div class="stage"><div class="media" data-vt="${s.k}">${src(s.out[0])}</div>
       <div class="ctl tl"><a class="round" href="#home" data-back aria-label="Back">${ic('back')}</a></div>
       <div class="ctl tr">${s.own ? `<button class="round" type="button" data-act="unpost" data-k="${s.k}" aria-label="Remove">${ic('x')}</button>` : s.type === 'mine' ? `<button class="round" type="button" data-act="remove" data-k="${s.k}" aria-label="Remove">${ic('x')}</button>` : ''}<button class="round" type="button" data-act="step" data-v="-1" aria-label="Previous">${ic('prev')}</button><button class="round" type="button" data-act="step" data-v="1" aria-label="Next">${ic('next')}</button></div>
       ${moving ? `<div class="ctl bl"><button class="round" type="button" data-act="play"></button>${s.type === 'tech' || /^[td]-/.test(s.out[0]) ? '' : '<button class="round" type="button" data-act="film-sound"></button>'}</div>` : ''}</div>
@@ -649,9 +659,9 @@ function drawRun() {
   const view = `<div class="rn-v" style="--r:${s.ratio}">${busy && s.video ? `<canvas data-veil aria-hidden="true"></canvas>` : ''}${s.video ? `<video ${j.state === 'done' ? 'class="on"' : ''} src="media/${src}-loop.mp4" poster="media/${src}.webp" muted loop playsinline aria-hidden="true" tabindex="-1"></video>` : `<img src="media/${src}.webp" alt="">`}</div>`;
   const pile = (b, say) => `<div class="rn-c"><span class="c3" data-coin="${busy ? 'busy' : 1}" role="img" aria-label="Sloosh coin"></span><p><b>${b}</b>${say}</p></div>`;
   const body = busy ? `${pile('<span data-pc>0</span>%', '')}<div class="rn-p" role="progressbar" aria-label="Making it" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><a class="rn-w" href="${APPS[0].url}" target="_blank" rel="noopener" data-act="app" data-k="warehouse"><img src="img/cat-key.webp" alt=""><span><b>Get more free credits</b>Set up your Warehouse</span>${ic('next')}</a>`
-    : j.state === 'done' ? `<p>Want to refine it?</p><div class="dfoot up"><button class="sl-btn paper sl-btn--48" type="button" data-act="refine" data-k="${k}">${logo(a.k)}Refine with ${esc(a.name)}</button><button class="sl-btn sl-btn--48" type="button" data-act="again" data-k="${k}">${ic('play')}Make another</button></div>`
-    : j.state === 'failed' ? `<p>Something broke on our side. It cost you nothing.</p><div class="dfoot"><button class="sl-btn sl-btn--primary sl-btn--48" type="button" data-act="again" data-k="${k}">${ic('play')}Try again</button></div>`
-    : `${made}${pile(j.cost ?? '', 'credits')}<div class="dfoot up">${plan === 'new' ? `<a class="sl-btn sl-btn--primary sl-btn--48" href="${JOIN}" target="_blank" rel="noopener" data-act="signup" data-k="${k}">${ic('gift')}Continue with free credits</a>` : brief ? `<button class="sl-btn sl-btn--primary sl-btn--48" type="button" data-act="shorter" data-k="${k}">${ic('play')}Make a ${brief.secs} second one<b class="cost">${credit(price(brief))}</b></button><a class="sl-btn sl-btn--48" href="#plans" data-need="${j.cost}">${ic('gift')}See plans</a>` : poor ? `<a class="sl-btn sl-btn--primary sl-btn--48" href="#plans" data-need="${j.cost}">${ic('gift')}See plans</a><span class="quiet">You’re ${j.cost - have()} credits short.</span>` : `<button class="sl-btn sl-btn--primary sl-btn--48" type="button" data-act="make" data-k="${k}" ${j.cost == null ? 'disabled' : ''}>${ic('play')}Make it</button>`}</div>`;
+    : j.state === 'done' ? `${made}<div class="rn-o"><i class="ob" data-ob="gum" aria-hidden="true"></i></div><div class="dfoot up"><button class="sl-btn paper sl-btn--48" type="button" data-act="refine" data-k="${k}">${logo(a.k)}Refine with ${esc(a.name)}</button><button class="sl-btn sl-btn--48" type="button" data-act="again" data-k="${k}">${ic('play')}Make another</button></div>`
+    : j.state === 'failed' ? `<p class="quiet">Something broke on our side. It cost you nothing.</p><div class="rn-o"><i class="ob" data-ob="unplugged" aria-hidden="true"></i></div><div class="dfoot up"><button class="sl-btn sl-btn--primary sl-btn--48" type="button" data-act="again" data-k="${k}">${ic('play')}Try again</button></div>`
+    : `${made}${pile(j.cost ?? '', j.cost === 1 ? 'credit' : 'credits')}<div class="dfoot up">${plan === 'new' ? `<a class="sl-btn sl-btn--primary sl-btn--48" href="${JOIN}" target="_blank" rel="noopener" data-act="signup" data-k="${k}">${ic('gift')}Continue with free credits</a>` : brief ? `<button class="sl-btn sl-btn--primary sl-btn--48" type="button" data-act="shorter" data-k="${k}">${ic('play')}Make a ${brief.secs} second one<b class="cost">${credit(price(brief))}</b></button><a class="sl-btn sl-btn--48" href="#plans" data-need="${j.cost}">${ic('gift')}See plans</a>` : poor ? `<a class="sl-btn sl-btn--primary sl-btn--48" href="#plans" data-need="${j.cost}">${ic('gift')}See plans</a><span class="quiet">You’re ${n(j.cost - have(), 'credit')} short.</span>` : `<button class="sl-btn sl-btn--primary sl-btn--48" type="button" data-act="make" data-k="${k}" ${j.cost == null ? 'disabled' : ''}>${ic('play')}Make it</button>`}</div>`;
   const title = busy ? 'Making it' : j.state === 'done' ? 'Here it is' : j.state === 'failed' ? 'That didn’t work' : 'Make this in one click';
   open(`${view}<div class="rn-b">${hd(title)}${body}${RUN.preview && (busy || j.state === 'done') ? '<p class="quiet rn-n">A preview. It shows the original and spends nothing.</p>' : ''}</div>`); dlg.classList.add('rn');
   const v = $('.rn-v video', dlg), cv = $('[data-veil]', dlg); if (v && !calm.matches) v.play().catch(() => {});
@@ -687,11 +697,11 @@ function apps() {
 
 /* ---------- plans: say what you'll make, and the plan picks itself. Every way in lands here ---------- */
 let yearly = false, team = false, want = { films: 6, pics: 40 }, needsToo = { batch: false, people: false }, makes = ['ads', 'photos'], short_ = 0;
-const usd = v => '$' + (Number.isInteger(v) ? v : v.toFixed(2)), num = v => v.toLocaleString('en-US'), needs = () => Math.ceil(want.films * 5 * PLANS.rate.kling + want.pics * PLANS.rate.picture);
+const usd = v => '$' + (Number.isInteger(v) ? v.toLocaleString('en-US') : v.toFixed(2)), num = v => v.toLocaleString('en-US'), needs = () => Math.ceil(want.films * 5 * PLANS.rate.kling + want.pics * PLANS.rate.picture);
 const fit = () => { const l = PLANS.plans.filter(p => (!needsToo.batch || p.batch) && (!needsToo.people || p.seats > 1)); return l.find(p => p.credits >= needs()) || l.at(-1); };
 /* What a plan costs today: the price, what it was, what you save, and what comes after. Saving is against paying the normal price every month. */
 function money(p) {
-  const s = onSale(); if (yearly && p.year) { const y = s ? p.yearSale : p.year; return { big: usd(y / 12), was: usd(p.month), per: 'a month, paid yearly', save: p.month * 12 - y, sub: s ? `${usd(y)} now, then ${usd(p.year)} a year` : `${usd(y)} a year` }; }
+  const s = onSale(); if (yearly && p.year) { const y = s ? p.yearSale : p.year; return { big: usd(y / 12), was: usd(p.month), per: p.seats > 1 ? 'a month, each' : 'a month', save: p.month * 12 - y, each: true, sub: s ? `${usd(y)}${p.seats > 1 ? ' each' : ''} now, then ${usd(p.year)} a year` : `${usd(y)}${p.seats > 1 ? ' each' : ''} a year` }; }
   return s && p.first ? { big: usd(p.first), was: usd(p.month), per: 'first month', save: p.month - p.first, sub: `Then ${usd(p.month)} a month` } : { big: usd(p.month), per: 'a month', sub: 'Billed monthly' };
 }
 const SMALL = ['clay-1', 'popup-2', 'anime-1', 'chalk-2', 'freeze-1', 'clay-3', 'dancer-1', 'popup-4', 'chalk-4', 'anime-3', 'dancer-3', 'freeze-3'];
@@ -699,7 +709,7 @@ const SMALL = ['clay-1', 'popup-2', 'anime-1', 'chalk-2', 'freeze-1', 'clay-3', 
 const saves = () => Math.round(Math.max(...PLANS.plans.filter(p => p.year).map(p => 1 - (onSale() ? p.yearSale : p.year) / (p.month * 12))) * 100);
 const billing = () => `<button class="bill" type="button" role="switch" data-act="bill"><span>Monthly</span><i></i><span>Yearly</span><em>Save up to ${saves()}%</em></button>`;
 const getPlan = (p, kind = '', icon = 'send') => { const m = money(p); return plan === p.k ? `<span class="sl-btn sl-btn--48 is-on ${kind}">${ic('check')}Your plan now</span>` : `<a class="sl-btn sl-btn--48 ${kind}" href="${SITE}/pricing" target="_blank" rel="noopener" data-act="checkout" data-k="${p.k}">${ic(icon)}Get ${p.name}${m.save ? `<small>Save ${usd(m.save)}</small>` : ''}</a>`; };
-const planTop = (p, mark = '') => { const m = money(p); return `<div class="pc-t pc-${p.k}"><h3>${p.name}${mark}</h3><p>${p.who}</p><div class="pc-p">${m.was ? `<s><span class="vh">Was </span>${m.was}</s>` : ''}<b>${m.big}</b><span>${m.per}</span></div>${getPlan(p, p.k === PLANS.recommended ? 'sl-btn--primary' : p.k === 'max' ? 'ink' : 'paper')}<small class="pc-s">${m.sub}${p.seats > 1 ? ", each person" : ""}</small></div>`; };
+const planTop = (p, mark = '') => { const m = money(p); return `<div class="pc-t pc-${p.k}"><h3>${p.name}${mark}</h3><p>${p.who}</p><div class="pc-p">${m.was ? `<s><span class="vh">Was </span>${m.was}</s>` : ''}<b>${m.big}</b><span>${m.per}</span></div>${getPlan(p, p.k === PLANS.recommended ? 'sl-btn--primary' : p.k === 'max' ? 'ink' : 'paper')}<small class="pc-s">${m.sub}${p.seats > 1 && !m.each ? ", each person" : ""}</small></div>`; };
 const yes = (ok, t, more = '') => `<li class="${ok ? '' : 'no'}">${ic(ok ? 'check' : 'x')}<span>${t}${more && ` <small>${more}</small>`}</span></li>`;
 const planList = p => `<ul class="pc-c"><li>${credit(num(p.credits))}<small>credits a month${p.seats > 1 ? ', each' : ''}</small></li><li><b>${num(Math.floor(p.credits / PLANS.rate.picture))} pictures</b><small>Nano Banana 3</small></li><li><b>${num(Math.floor(p.credits / PLANS.rate.second / 5))} films</b><small>Seedance 2.5, 5 s each</small></li></ul>
   ${onSale() ? `<h4>Free until ${saleDay()}</h4><ul>${p.k === 'lite' ? `<li>${ic('gift')}<span>150 Google pictures</span></li><li>${ic('gift')}<span>5 Google films</span></li>` : `<li>${ic('gift')}<span>Unlimited Google models</span></li><li class="no">${ic('clock')}<span>Daily limits apply</span></li>`}</ul>` : ''}
@@ -716,10 +726,10 @@ function compare() {
 }
 function plansPage() {
   AB.log('plans_open', { need: short_ }); if (short_) { want = { films: Math.max(want.films, Math.ceil(short_ / 19)), pics: want.pics }; } const low = PLANS.plans[0], yr = Math.min(...PLANS.plans.filter(p => p.year).map(p => (onSale() ? p.yearSale : p.year) / 12));
-  main.innerHTML = `<div class="prc">${onSale() ? `<section class="po"><canvas aria-hidden="true"></canvas><h2><em>First month from ${usd(low.first)}</em><br>A year from ${usd(yr)} a month</h2><p>Every model on every plan. Ends ${saleDay()}.</p></section>` : ''}
+  main.innerHTML = `<div class="prc">${onSale() ? `<section class="po"><div class="po-v" aria-hidden="true">${['sequin', 'anime', 'night2', 'burger', 'sax'].map(o => `<i><img src="media/${o}.webp" alt=""></i>`).join('')}</div><canvas aria-hidden="true"></canvas><div class="po-t"><h2><em>First month from ${usd(low.first)}</em><br>A year from ${usd(yr)} a month</h2><p>Every model on every plan. Ends ${saleDay()}.</p><div class="po-c" role="timer" aria-label="Offer ends ${saleDay()}">${['days', 'hours', 'min', 'sec'].map(k => `<span><b data-t="${k}">00</b>${k}</span>`).join('')}</div></div></section>` : ''}
     <div class="pr-h"><div><h1>All plans</h1><p>For one person or a whole team</p></div><div class="pr-c"><div class="seg" role="group" aria-label="Who it is for"><button type="button" data-act="who" data-v="">Just me</button><button type="button" data-act="who" data-v="1">My team</button></div>${billing()}</div></div>
     <div class="pls" role="group" aria-label="Plans" data-pls></div>
-    <p class="pr-n">Prices in US dollars. <a href="#plans" data-act="to-faq">How do credits work?</a></p>
+    <p class="pr-n">Prices in US dollars. <button type="button" class="lk" data-act="to-faq">How do credits work?</button></p>
     <section class="pf"><div class="pr-h"><div><h2>Find your plan</h2><p>Three questions, one answer</p></div></div><div class="pf-g"><ol class="pf-q">
       <li><h3>What will you make?</h3><p>Pick as many as you like</p><div class="pf-m">${MAKE.map(([k, t, i]) => `<button type="button" role="checkbox" data-act="make-kind" data-v="${k}"><i>${ic('check')}</i>${ic(i)}<b>${t}</b></button>`).join('')}</div></li>
       <li><h3>How much each month?</h3><p>Slide to change it</p><div class="pf-s"><input id="pf" type="range" min="0" max="50" step="1" aria-label="Films a month"><p>${ic('clap')}<span><b data-of></b></span><small data-cf></small></p><input id="pp" type="range" min="0" max="400" step="5" aria-label="Pictures a month"><p>${ic('pics')}<span><b data-op></b></span><small data-cp></small></p></div></li>
@@ -728,7 +738,13 @@ function plansPage() {
     <section class="cmp" data-cmp><div class="pr-h"><div><h2>Compare plans</h2><p>What a month of credits makes</p></div>${billing()}</div><div class="cmp-t" tabindex="0" role="region" aria-label="Plans side by side"></div><button class="sl-btn sl-btn--48 cmp-m" type="button" data-act="cmp-more">${ic('down')}<span>Compare everything</span></button></section>
     <section class="faq" data-faq><h2>Questions, answered</h2>${FAQ.map(([a, b]) => `<details name="faq"><summary>${a}${ic('down')}</summary><p>${b}</p></details>`).join('')}</section></div>${foot()}`;
   $$('.pf-s input', main).forEach(i => i.addEventListener('input', () => { want = { films: +$('#pf').value, pics: +$('#pp').value }; drawPlans(1); })); $('#pf').value = want.films; $('#pp').value = want.pics; drawPlans();
-  const po = $('.po', main); if (po && !calm.matches) sparks(po, $('canvas', po), 1)(12);
+  const po = $('.po', main);
+  if (po) {
+    const end = new Date(PLANS.saleEnds + 'T23:59:59'), b = $$('[data-t]', po);
+    const tick = () => { const s = Math.max(0, Math.floor((end - Date.now()) / 1000)); [s / 86400, s / 3600 % 24, s / 60 % 60, s % 60].forEach((v, i) => { const x = String(Math.floor(v)).padStart(2, '0'); if (b[i].textContent !== x) b[i].textContent = x; }); };
+    tick(); const h = setInterval(tick, 1000); live.push(() => clearInterval(h));
+  }
+  if (po && !calm.matches) sparks(po, $('canvas', po), 1)(12);
 }
 /* digits that roll into place, each on its own reel */
 function odo(el, n) {
@@ -750,10 +766,12 @@ function drawPlans(only) {
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href="#plans"]'); if (a) short_ = +a.dataset.need || 0; }, true);
 const NAV = [['home', 'Spaces'], ['discover', 'Discover'], ['apps', 'Apps']];
 const hide = () => $$('[popover]:popover-open').forEach(p => p.hidePopover());
+/* The sound file loads late; its switch must not lie until then. */
+try { $('[data-sl-mute]').setAttribute('aria-pressed', localStorage.getItem('sloosh-muted') === '1'); } catch {}
 function shell() {
   $('[data-nav]').innerHTML = '<i class="slide" aria-hidden="true"></i>' + NAV.map(([h, t]) => h === 'apps' ? `<button type="button" data-apps aria-expanded="false" aria-controls="pop-apps" data-tab="apps">${nav(h)}<span>${t}</span></button>` : `<a href="#${h}" data-tab="${h}">${nav(h)}<span>${t}</span></a>`).join('');
   $('[data-tabs]').innerHTML = NAV.map(([h, t]) => `<a href="#${h}" data-tab="${h}">${nav(h)}${t}</a>`).join('');
-  const c = $('[data-credits]'); c.innerHTML = `<span><span class="coin"><i></i></span>${plan === 'free' ? '<u class="mt"><i></i></u>' : `<b>${have()}</b>`}</span>${plan === 'free' ? '<em>Get Pro</em>' : ''}`; c.setAttribute('aria-label', plan === 'free' ? 'Your free credits. See plans' : `${have()} credits left. See plans`); c.hidden = plan === 'new'; $$('[data-new]').forEach(e => { e.hidden = plan !== 'new'; }); $('#pop-apps').innerHTML = appMenu();
+  const c = $('[data-credits]'); c.innerHTML = `<span><span class="coin"><i></i></span>${plan === 'free' ? '<u class="lv"><i></i></u>' : `<b>${have()}</b>`}</span>${plan === 'free' ? '<em>Get Pro</em>' : ''}`; c.setAttribute('aria-label', plan === 'free' ? 'Your free credits. See plans' : `${have()} credits left. See plans`); c.hidden = plan === 'new'; $$('[data-new]').forEach(e => { e.hidden = plan !== 'new'; }); $('#pop-apps').innerHTML = appMenu();
   $('[data-menu]').innerHTML = `<button type="button" data-act="share">${ic('plus')}Share a Space</button><a href="${SITE}/mcp" target="_blank" rel="noopener">${ic('link')}Connect your agent</a><button type="button" data-act="coins">${ic('coin')}How coins work</button><a href="#plans">${ic('gift')}Plans</a>`;
   $$('[data-plan-seg] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === plan)); $$('[data-ver-seg] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === AB.version)); mark();
 }
@@ -777,11 +795,13 @@ function shrink(file) {
   });
 }
 
+/* What you own has changed: a wall kept from before, or the one on screen now, must be drawn again. */
+const stale = () => { delete kept.home; if (shown === 'home') shown = null; };
 function openShare(from = '') {
   let media = null;
-  open(`<form class="form" novalidate>${hd('Share how you made it')}<div class="drop"><div data-drop><b>Add your picture or video</b></div><input type="file" id="sh-file" accept="image/*,video/*" aria-label="Your picture or video"></div>
+  open(`<form class="form" novalidate>${hd('Share how you made it')}<div class="drop"><div data-drop>${ic('pics')}<b>Add your picture or video</b></div><input type="file" id="sh-file" accept="image/*,video/*" aria-label="Your picture or video"></div>
     <label for="sh-name">Name</label><div class="sl-input"><input id="sh-name" maxlength="60" autocomplete="off"></div><label for="sh-prompt">Prompt</label><textarea class="area" id="sh-prompt" maxlength="8000"></textarea>
-    <label for="sh-from">Started from</label><select class="area" id="sh-from">${picker(from, 'My own idea')}</select><p class="err" role="alert" hidden></p><div class="dfoot"><button class="sl-btn sl-btn--primary" type="submit">${ic('plus')}Share it</button><span class="quiet">Saved in this browser only.</span></div></form>`);
+    <label for="sh-from">Started from</label><select class="area" id="sh-from">${picker(from, 'My own idea')}</select><p class="err" role="alert" hidden></p><div class="dfoot up"><button class="sl-btn sl-btn--primary sl-btn--48" type="submit">${ic('plus')}Share it</button><span class="quiet">Saved in this browser only.</span></div></form>`);
   const drop = $('.drop', dlg), file = $('#sh-file'), err = $('.err', dlg), say = (m, el) => { err.hidden = !m; err.textContent = m || ''; el?.focus(); };
   const take = async f => { if (!f) return; try { media = await shrink(f); $('[data-drop]', dlg).innerHTML = `<img src="${media.img}" alt="Your upload">`; say(''); } catch { media = null; say('That file didn’t open. Try a JPG, PNG or MP4.'); } };
   file.addEventListener('change', () => take(file.files[0]));
@@ -792,7 +812,7 @@ function openShare(from = '') {
     if (!media) return say('Add a picture or video first.', file); if (!name) return say('Give it a name.', $('#sh-name')); if (!prompt) return say('Add the prompt.', $('#sh-prompt'));
     const s = { k: 'mine-' + Date.now().toString(36), type: 'mine', name, prompt, from: f, kinds: find(f)?.kinds || [], out: [], ...media };
     if (!store.set('mine', [s, ...mine])) return say('This browser is out of room. Try a smaller picture.');
-    mine = [s, ...mine]; seed = 0; homeChip = 'Recent picks'; delete kept.home; dlg.close(); toast('Shared. Only you can see it.'); location.hash = 'space-' + s.k;
+    mine = [s, ...mine]; seed = 0; homeChip = 'Recent picks'; stale(); dlg.close(); toast('Shared. Only you can see it.'); location.hash = 'space-' + s.k;
   });
 }
 
@@ -842,16 +862,16 @@ const ACT = {
   copy: async b => { if ((await recipes(), 1) && await copy(ask(find(b.dataset.k)), `Copied. Paste it in ${(a => a.k === 'any' ? 'your agent' : a.name)(agentOf(find(b.dataset.k)))}.`)) { ticked(b); AB.log('handoff', { k: b.dataset.k, agent: 'copy' }); } },
   go: (b, e) => onward(e), agent: b => { if (job?.agent) job.agent = b.dataset.v; else store.set('agent', b.dataset.v); picks.hidePopover(); dock(job, true); $('[data-go]', dockEl).focus({ preventScroll: true }); },
   key: b => { if (b.dataset.t !== undefined) reel?.seek(+b.dataset.t + .03); else line2?.pick(+b.dataset.v); },
-  recipe: b => { const o = b.getAttribute('aria-expanded') !== 'true', x = $('.rx-b'); b.setAttribute('aria-expanded', o); x.classList.toggle('open', o); x.firstElementChild.inert = !o; },
+  recipe: b => { const o = b.getAttribute('aria-expanded') !== 'true', x = $('.rx-b'); b.setAttribute('aria-expanded', o); x.classList.toggle('is-open', o); x.firstElementChild.inert = !o; },
   mix: b => { const k = b.dataset.v, was = picked.includes(k); picked = was ? picked.filter(v => v !== k) : [...picked, k]; window.Sloosh?.sound?.play?.(was ? 'off' : 'on', 'd'); b.closest('[data-bench]')._mix.draw(was ? 0 : picked.length - 1); },
   clip: b => b.closest('[data-bench]')._mix.show(+b.dataset.v), sheet: () => copy(sheet, 'Shot sheet copied.'),
-  close: () => dlg.close(), share: b => openShare(b.dataset.from), run: b => openRun(b.dataset.k || job?.k), make: b => startRun(b.dataset.k), shorter: async b => { const k = b.dataset.k, w = less(RUN.get(k).what); if (!w) return; RUN.cancel(k); await RUN.ask(k, w); startRun(k); }, refine: b => refine(b.dataset.k), again: b => { RUN.ask(b.dataset.k, runOf(find(b.dataset.k))); },
+  look: b => { q.value = b.dataset.v; q.dispatchEvent(new Event('input', { bubbles: true })); }, close: () => dlg.close(), share: b => openShare(b.dataset.from), run: b => openRun(b.dataset.k || job?.k), make: b => startRun(b.dataset.k), shorter: async b => { const k = b.dataset.k, w = less(RUN.get(k).what); if (!w) return; RUN.cancel(k); await RUN.ask(k, w); startRun(k); }, refine: b => refine(b.dataset.k), again: b => { RUN.ask(b.dataset.k, runOf(find(b.dataset.k))); },
   bill: b => { const at = $$('.bill').indexOf(b); yearly = !yearly; drawPlans(); $$('.bill')[at]?.focus({ preventScroll: true }); }, who: b => { team = !!b.dataset.v; drawPlans(); if (!calm.matches) $$('.pc', main).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 40, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' })); },
   'make-kind': b => { const m = MAKE.find(x => x[0] === b.dataset.v), on = makes.includes(m[0]), d = on ? -1 : 1; makes = on ? makes.filter(k => k !== m[0]) : [...makes, m[0]]; want = { films: Math.max(0, Math.min(50, want.films + d * m[3])), pics: Math.max(0, Math.min(400, want.pics + d * m[4])) }; $('#pf').value = want.films; $('#pp').value = want.pics; drawPlans(1); },
   need: b => { needsToo[b.dataset.v] = !needsToo[b.dataset.v]; drawPlans(1); }, 'cmp-more': b => { const c = $('[data-cmp]'), on = c.classList.toggle('all'); $('span', b).textContent = on ? 'Show less' : 'Compare everything'; b.setAttribute('aria-expanded', on); if (!on) c.scrollIntoView({ block: 'start', behavior: 'instant' }); },
   'to-faq': (b, e) => { e?.preventDefault?.(); const d = $$('[data-faq] details')[1]; d.open = true; d.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); }, checkout: b => AB.log('checkout_click', { plan: b.dataset.k }), app: b => AB.log('app_open', { app: b.dataset.k }), signup: b => { AB.log('signup_click'); if (b.dataset.k) store.set('wait', b.dataset.k); },
   ver: b => { AB.set(b.dataset.v); delete kept.home; shell(); const to = landing(); if (nowHash === to && to === 'home') { shown = null; render('home'); } else location.hash = to; },
-  'add-post': openPost, unpost: b => { myPosts = myPosts.filter(s => s.k !== b.dataset.k); store.set('posts', myPosts); location.hash = 'kind-from-x'; toast('Removed.'); },
+  'add-post': openPost, unpost: b => { stale(); myPosts = myPosts.filter(s => s.k !== b.dataset.k); store.set('posts', myPosts); location.hash = 'kind-from-x'; toast('Removed.'); },
   plan: b => { delete kept.home; plan = b.dataset.v; store.set('plan', plan); shell(); if (nowHash === 'home') { shown = null; render('home'); } else if (nowHash === 'plans') plansPage(); else dock(); const w = store.get('wait', ''); if (w && plan !== 'new') { store.set('wait', ''); openRun(w); } },
   'home-chip': b => { homeChip = b.dataset.v; seed = 0; press(b); drawHome(); }, shuffle: () => { seed = 1 + Math.floor(Math.random() * 1e6); drawHome(); },
   coins: openCoins,
@@ -859,9 +879,9 @@ const ACT = {
   to: b => $(`[data-sec="${b.dataset.v}"]`).scrollIntoView({ behavior: calm.matches ? 'instant' : 'smooth' }), side: b => { const r = $('.row-x', b.closest('section')); r.scrollBy({ left: +b.dataset.v * r.clientWidth * .8, behavior: calm.matches ? 'instant' : 'smooth' }); },
   'no-sale': () => { store.set('sale', 'off'); $('.sale').hidden = true; $('.mark').focus({ preventScroll: true }); },
   step: b => step(+b.dataset.v),
-  example: b => { $$('.strip.pics button').forEach(o => o.setAttribute('aria-current', o === b)); $('.open').style.setProperty('--r', b.dataset.r); const v = $('[data-film]'); if (v) { v._whole = false; v.dataset.src = v.src = `media/${b.dataset.v}.mp4`; reel.use(b.dataset.v); v.poster = `media/${b.dataset.v}.webp`; v.play().catch(() => {}); } else $('.media img').src = `media/${b.dataset.v}.webp`; },
+  example: b => { $$('.strip.pics button').forEach(o => o.setAttribute('aria-current', o === b)); $('.open').style.setProperty('--r', b.dataset.r); $('.open').style.setProperty('--ground', ground(b.dataset.v)); const v = $('[data-film]'); if (v) { v._whole = false; v.dataset.src = v.src = `media/${b.dataset.v}.mp4`; reel.use(b.dataset.v); v.poster = `media/${b.dataset.v}.webp`; v.play().catch(() => {}); } else $('.media img').src = `media/${b.dataset.v}.webp`; },
   'lesson-step': b => showStep(lessons.find(l => 'lesson-' + l.k === nowHash), +b.dataset.v),
-  remove: b => { const old = mine, k = b.dataset.k; mine = mine.filter(s => s.k !== k); delete kept.home; store.set('mine', mine); viaClick = 'key'; location.hash = 'home'; toast('Removed.', ['Undo', () => { mine = old; store.set('mine', mine); location.hash = 'space-' + k; }]); },
+  remove: b => { const old = mine, k = b.dataset.k; mine = mine.filter(s => s.k !== k); stale(); store.set('mine', mine); viaClick = 'key'; location.hash = 'home'; toast('Removed.', ['Undo', () => { mine = old; stale(); store.set('mine', mine); location.hash = 'space-' + k; }]); },
 };
 const ticked = b => { const u = $('use', b); if (!u) return; const old = u.getAttribute('href'); if (old === '#i-check') return; u.setAttribute('href', '#i-check'); b.classList.add('did'); setTimeout(() => { u.setAttribute('href', old); b.classList.remove('did'); }, 1400); };
 /* Small clicks for the small things. Big keys already have their own. */

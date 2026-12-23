@@ -10,6 +10,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="config.js"></script>
 <script src="ab.js"></script>
+<script src="grounds.js" defer></script>
 <link rel="stylesheet" href="sloosh.css">
 <link rel="stylesheet" href="site.css">
 <script defer src="data.js"></script>
@@ -43,14 +44,14 @@
 <div id="pop-apps" class="pop pop--apps" popover aria-label="Apps"></div>
 <div id="pop-menu" class="pop pop--menu" popover aria-label="Menu">
   <div data-menu></div>
-  <div class="row"><span>Click sounds</span><button class="sl-mute" type="button" data-sl-mute aria-pressed="false" aria-label="Turn sound off"><svg class="on"><use href="#i-sound"/></svg><svg class="off"><use href="#i-mute"/></svg></button></div>
+  <div class="row"><span><svg aria-hidden="true"><use href="#i-sound"/></svg>Click sounds</span><button class="sl-mute" type="button" data-sl-mute aria-pressed="false" aria-label="Turn sound off"><svg class="on"><use href="#i-sound"/></svg><svg class="off"><use href="#i-mute"/></svg></button></div>
   <div class="legal"><a href="https://sloosh.ai/terms-of-use" target="_blank" rel="noopener">Terms</a><a href="https://sloosh.ai/privacy-policy" target="_blank" rel="noopener">Privacy</a></div>
   <div class="row demo"><span>Preview as</span><div class="seg" data-plan-seg><button type="button" data-act="plan" data-v="new">New</button><button type="button" data-act="plan" data-v="free">Free</button><button type="button" data-act="plan" data-v="pro">Pro</button></div></div>
   <div class="row demo"><span>Home version</span><div class="seg" data-ver-seg><button type="button" data-act="ver" data-v="a">A</button><button type="button" data-act="ver" data-v="b">B</button><button type="button" data-act="ver" data-v="c">C</button></div></div>
 </div>
 <main id="main" tabindex="-1"></main>
 <nav class="tabs" aria-label="Main, bottom" data-tabs></nav>
-<div class="dock" data-dock hidden><button class="sl-btn sl-btn--primary dock-r" type="button" data-act="run" data-runb hidden></button>
+<div class="dock" data-dock hidden><button class="sl-btn sl-btn--primary sl-btn--48 dock-r" type="button" data-act="run" data-runb hidden></button>
   <div class="dock-b"><a class="sl-btn sl-btn--48" data-act="go" data-go></a><button class="sl-btn sl-btn--48 dock-up" type="button" popovertarget="pop-agent" aria-haspopup="menu" aria-expanded="false" aria-label="Pick another agent"><svg aria-hidden="true"><use href="#i-up"/></svg></button></div><span class="vh" role="status" data-said></span></div>
 <div id="pop-agent" class="pop pop--menu pop--agent" popover role="menu" aria-label="Pick your agent"><div data-agents></div><hr><a role="menuitem" href="https://sloosh.ai/mcp" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-link"/></svg>Connect Sloosh to it</a></div>
 <div class="toasts" role="status" aria-live="polite"></div>
