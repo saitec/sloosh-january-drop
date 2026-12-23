@@ -1,0 +1,25 @@
+{
+    "name": "sloosh-taste",
+    "displayName": "Sloosh taste",
+    "version": "0.1.0",
+    "description": "Commit to one clear creative choice before you spend, and get a separate read-only review after. Both skills are free.",
+    "author": {
+        "name": "ShopOS",
+        "url": "https://sloosh.ai"
+    },
+    "homepage": "https://sloosh.ai/mcp",
+    "license": "MIT",
+    "keywords": [
+        "sloosh",
+        "taste",
+        "creative-direction",
+        "design-review",
+        "quality"
+    ],
+    "icon": "./assets/sloosh.png",
+    "repository": "https://github.com/Shop-OS/sloosh-plugin",
+    "privacyPolicyUrl": "https://sloosh.ai/privacy-policy",
+    "dependencies": [
+        "sloosh"
+    ]
+}

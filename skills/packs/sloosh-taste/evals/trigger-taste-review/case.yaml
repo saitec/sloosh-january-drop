@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-taste-review
+description: A request to judge finished ads loads taste-review.
+tags: [trigger]
+runs: 2
