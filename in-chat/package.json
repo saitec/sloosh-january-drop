@@ -1,0 +1,22 @@
+{
+  "name": "sloosh-mcp-experience",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "The Sloosh MCP experience: one card, one state machine, one server.",
+  "scripts": {
+    "start": "node server/index.js",
+    "http": "node server/index.js --http",
+    "build": "node build.js",
+    "pack": "node pack.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "2.1.3",
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
+  }
+}
