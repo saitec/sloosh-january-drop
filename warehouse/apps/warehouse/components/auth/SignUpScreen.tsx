@@ -141,7 +141,7 @@ function SignedInAlready({ invite }: { invite: string }): ReactElement {
   return (
     <AuthFrame
       k="signed-in"
-      critter="bird-preen"
+      toy="gum"
       title={["You’re already", "signed in"]}
       text="Sign out first. We’ll bring you back to the invitation."
     >

@@ -1,6 +1,6 @@
 "use client";
 
-import { WIPE } from "@/components/ui/Screen";
+import { THROUGH } from "@/components/ui/Screen";
 import { useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
@@ -37,7 +37,7 @@ export function ConnectStep({ org }: { org: SetupOrg }): ReactElement {
       await getToken({ skipCache: true });
       await qc.invalidateQueries({ queryKey: qk.me });
       await qc.invalidateQueries({ queryKey: qk.all(org.id) });
-      router.push("/", { transitionTypes: WIPE });
+      router.push("/", { transitionTypes: THROUGH });
     } catch (e) {
       setFinishing(false);
       showToast({ text: orgErrorText(e), tone: "error" });
@@ -47,7 +47,7 @@ export function ConnectStep({ org }: { org: SetupOrg }): ReactElement {
   return (
     <SetupShell
       step="connect"
-      critter={connected.length > 0 ? "dog-wag" : undefined}
+      toy={connected.length > 0 ? "crate" : undefined}
       title={
         connected.length > 0
           ? [`${CONNECT_APPS[connected[0] ?? app]} can see`, org.name]

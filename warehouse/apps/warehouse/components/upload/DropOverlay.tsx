@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useWorkspace, useWs } from "@/lib/hooks";
 import { getUi, useUi } from "@/lib/store";
 import { wallFolderBySlug } from "@/lib/folders";
-import { Critter } from "@/components/ui/Critter";
+import { Toy } from "@/components/ui/Toy";
 import { openFor, type Here } from "@/components/dialogs/subject";
 import { useCachedFolder, placeOf } from "@/components/folder/data";
 import { dropText } from "@/components/folder/files";
@@ -136,7 +136,7 @@ export function DropOverlay(): ReactElement | null {
   const branded = document.documentElement.dataset["brand"] !== undefined;
   return (
     <div className="drop" aria-hidden="true">
-      <Critter id="dog-wag" ground={branded ? "brand" : "yellow"} />
+      <Toy id="crate" />
       <h2>{t.title}</h2>
       {t.sub ? <p>{t.sub}</p> : null}
     </div>

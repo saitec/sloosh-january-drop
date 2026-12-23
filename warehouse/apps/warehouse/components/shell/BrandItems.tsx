@@ -1,6 +1,6 @@
 "use client";
 
-import { WIPE } from "@/components/ui/Screen";
+import { THROUGH } from "@/components/ui/Screen";
 import { useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, useClerk } from "@clerk/nextjs";
@@ -80,7 +80,7 @@ export function BrandItems({ me }: { me: Me }): ReactElement | null {
           onClick={() => {
             closeMenu();
             setNewBrandFromMenu(true);
-            router.push(NEW_BRAND_PATH, { transitionTypes: WIPE });
+            router.push(NEW_BRAND_PATH, { transitionTypes: THROUGH });
           }}
         />
       ) : null}

@@ -11,7 +11,8 @@
 - Continue with Claude on every page.
 - "How does it work?" shows it in three small mock screens.
 - "What's new?" has `/synthesized`, a skill that finds new skills, workflows and options in the brand's files.
-- Critters keep you company while things load, when a folder is empty and when something fails.
+- Small drawn objects keep you company: a crate your brand drops into, a gumball machine for an empty folder, a plug when you connect, a plug out of its socket when something fails. They hold still for anyone who asked for less motion.
+- Set-up fades to black, then eases into the Warehouse.
 - Light and dark, as two buttons.
 
 **Better**

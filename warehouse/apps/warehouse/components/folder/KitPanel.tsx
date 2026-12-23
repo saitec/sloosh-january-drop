@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { openFor, type Here } from "@/components/dialogs/subject";
 import { Btn } from "@/components/ui/Btn";
 import { COPIED_MS, copyText } from "@/components/ui/CopyRow";
-import { Critter } from "@/components/ui/Critter";
+import { Toy } from "@/components/ui/Toy";
 import { Empty } from "@/components/ui/Empty";
 import { Icon } from "@/components/ui/Icon";
 import { ReadPill } from "@/components/ui/ReadPill";
@@ -178,7 +178,7 @@ export function KitPanel({
   if (blank)
     return (
       <Empty
-        critter={kit.status === "failed" ? "lizard" : "cat-yawn"}
+        toy={kit.status === "failed" ? "unplugged" : "gum"}
         title={
           kit.status === "failed"
             ? "We couldn’t read the brand"
@@ -193,7 +193,7 @@ export function KitPanel({
     <div className="kit">
       {building ? (
         <div className="wait" role="status">
-          <Critter id="dog-sniff" />
+          <Toy id="toaster" />
           <p>Reading the brand. This takes a few minutes.</p>
         </div>
       ) : null}

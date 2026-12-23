@@ -8,18 +8,15 @@ import { inkOn } from "@/lib/brand-theme";
 export function BrandHero({
   name,
   kit,
-  waiting,
   pic,
 }: {
   name: string;
   kit: KitView | null;
-  /** The kit is on its way. */
-  waiting: boolean;
   /** Undefined while it loads, null when the brand has no picture. */
   pic: string | null | undefined;
 }): ReactElement {
-  const own = kit ? coloursOf(kit)[0]?.hex : undefined;
-  const ground = own ?? (waiting ? undefined : "#FECC15");
+  // The brand's own first colour. With none yet, a plain card: Sloosh yellow never fills a panel.
+  const ground = kit ? coloursOf(kit)[0]?.hex : undefined;
   return (
     <Link
       className="hero"

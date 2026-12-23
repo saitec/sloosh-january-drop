@@ -389,7 +389,7 @@ export function FileDrawer({
         text="Deleted files wait in the Trash."
         action="Back to the folder"
         icon="left"
-        critter="cat-yawn"
+        toy="gum"
         onAction={close}
         onClose={close}
         closeRef={closeRef}
@@ -402,7 +402,7 @@ export function FileDrawer({
         text={userError(res.error).text}
         action="Try again"
         icon="sync"
-        critter="lizard"
+        toy="unplugged"
         onAction={retry}
         onClose={close}
         closeRef={closeRef}

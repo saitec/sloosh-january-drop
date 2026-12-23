@@ -15,7 +15,7 @@
 <circle cx="16" cy="148" r="6" fill="#0A0A0A"/>
 <rect x="48" y="112" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
 <text x="116.0" y="146.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Loading</text>
-<text x="116.0" y="164.0" font-size="11" fill="#5C5C5C" text-anchor="middle">critter or blank cards</text>
+<text x="116.0" y="164.0" font-size="11" fill="#5C5C5C" text-anchor="middle">3D object or blank cards</text>
 <rect x="480" y="112" width="136" height="72" rx="8" fill="#FECC15" stroke="#0A0A0A" stroke-width="1.2"/>
 <text x="548.0" y="146.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Ready</text>
 <text x="548.0" y="164.0" font-size="11" fill="#0A0A0A" text-anchor="middle">the page</text>
@@ -25,6 +25,6 @@
 <rect x="480" y="224" width="136" height="64" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
 <text x="548.0" y="254.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Error</text>
 <text x="548.0" y="272.0" font-size="11" fill="#5C5C5C" text-anchor="middle">the lizard</text>
-<text x="696" y="144" font-size="12" fill="#5C5C5C">One critter at a time, one line,</text>
+<text x="696" y="144" font-size="12" fill="#5C5C5C">One object at a time, one line,</text>
 <text x="696" y="162" font-size="12" fill="#5C5C5C">one button.</text>
 </svg>
