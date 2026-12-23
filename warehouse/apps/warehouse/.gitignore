@@ -1,0 +1,10 @@
+.next/
+next-env.d.ts
+.env.*
+# The template is committed: it lists the vars a deploy reads. Real values
+# never land here.
+!.env.example
+.turbo
+
+# clerk configuration (can include secrets)
+/.clerk/
