@@ -1,0 +1,24 @@
+{
+    "name": "sloosh-social",
+    "displayName": "Sloosh social",
+    "version": "0.3.2",
+    "description": "Make social content with Sloosh: carousels, Reels and Shorts clips, YouTube thumbnails, musical greeting cards and remixes of social posts. The assistant asks for your approval before any paid work.",
+    "author": {
+        "name": "ShopOS",
+        "url": "https://sloosh.ai"
+    },
+    "homepage": "https://sloosh.ai/mcp",
+    "license": "MIT",
+    "keywords": [
+        "sloosh",
+        "social-media",
+        "carousel",
+        "reels",
+        "youtube",
+        "thumbnails"
+    ],
+    "icon": "./assets/sloosh.png",
+    "repository": "https://github.com/Shop-OS/sloosh-plugin",
+    "privacyPolicyUrl": "https://sloosh.ai/privacy-policy",
+    "dependencies": ["sloosh"]
+}

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-start
+description: A full launch set of catalog images, ads and clips for Shopify hero products loads start.
+tags: [trigger]
+runs: 2
