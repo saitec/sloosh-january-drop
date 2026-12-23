@@ -98,3 +98,6 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke
 @media (max-width:700px){.in{padding-top:86px}h1{font-size:clamp(30px,8.4vw,36px)}.cat{max-height:min(42dvh,330px)}.coin{max-height:300px}.foot .cat{max-height:230px}}
 @media (max-width:700px) and (max-height:700px){.mark{left:28px;top:28px}.mark img{width:67px;height:30px}.in{padding-top:66px}h1{font-size:28px}.cat{flex:1;height:auto;min-height:90px}}
 @media (max-height:500px) and (min-width:701px){.side{padding:8px}.mark{left:28px;top:24px}.mark img{width:67px;height:30px}.in{width:420px;margin-inline:auto;padding-inline:0}.in{flex:1}}
+/* two quiet buttons side by side, and a wrong code you can't miss */
+.pair{grid-template-columns:1fr 1fr}.pair .sl-btn{padding:0 10px;font-size:16px}.note[role=alert]:not(:empty){color:var(--paper);font-weight:600}.digits.bad kbd{box-shadow:inset 0 0 0 2px var(--paper)}
+@media (max-width:360px){.pair .sl-btn{font-size:14px}}
