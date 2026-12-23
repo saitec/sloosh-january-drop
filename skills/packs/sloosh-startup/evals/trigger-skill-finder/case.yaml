@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-skill-finder
+description: A request for an outside skill loads skill-finder.
+tags: [trigger]
+runs: 2

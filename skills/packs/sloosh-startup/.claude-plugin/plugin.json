@@ -1,0 +1,25 @@
+{
+    "name": "sloosh-startup",
+    "displayName": "Sloosh startup",
+    "version": "0.1.0",
+    "description": "Take a startup from a website to a weekly rhythm: brand truth, the next best step, and vetted outside skills when Sloosh has none. All skills are free.",
+    "author": {
+        "name": "ShopOS",
+        "url": "https://sloosh.ai"
+    },
+    "homepage": "https://sloosh.ai/mcp",
+    "license": "MIT",
+    "keywords": [
+        "sloosh",
+        "startup",
+        "positioning",
+        "marketing",
+        "find-skills"
+    ],
+    "icon": "./assets/sloosh.png",
+    "repository": "https://github.com/Shop-OS/sloosh-plugin",
+    "privacyPolicyUrl": "https://sloosh.ai/privacy-policy",
+    "dependencies": [
+        "sloosh"
+    ]
+}

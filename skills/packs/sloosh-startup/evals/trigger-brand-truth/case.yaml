@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-brand-truth
+description: A request for positioning and proof loads brand-truth.
+tags: [trigger]
+runs: 2
