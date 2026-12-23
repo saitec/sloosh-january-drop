@@ -29,6 +29,7 @@ First at the top. The order is my first pass, by how much a brand would feel it 
 | 5 | [**The new Warehouse**](warehouse/) | Their files and rules live in one place that looks like them | Real code, made-up data | A check on real data, then a merge |
 | 6 | [**Creator coins**](creator-coins/) | Makers earn when a new person remixes their work | Works as a demo | A decision on what coins buy |
 | 7 | [**Shell**](shell/) | One screen for a brand and the team working for it | Internal pilot, sample data | One real brand to try it with |
+| 8 | [**Creator earnings**](creator-earnings/) | Makers set a price on any Space and get paid | Prototype, made-up sales | A yes from legal, finance and tax, then real payouts |
 
 ## A closer look
 
@@ -77,6 +78,12 @@ Share a Space. Earn one coin for each new person who remixes it. The same person
 A shared screen where a brand and the company working for it see the same work, and whose turn it is. This one is an internal pilot, so expect it to change.
 
 ![Shell](pictures/shell.webp)
+
+### 8. Creator earnings
+
+Publish any file as a Space, pick a price, keep all of it. It sits on top of Spaces Remix, so it can be tried or dropped on its own.
+
+![Creator earnings](pictures/creator-earnings.webp)
 
 ### Also in here: the critters lab
 
