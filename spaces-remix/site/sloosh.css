@@ -47,7 +47,8 @@ body { margin: 0; font-family: var(--font-sans); background: var(--background); 
 .sl-btn:active, .sl-btn.is-pressed { transform: translateY(var(--lip-h)); box-shadow: 0 0 0 0 var(--lipc); }
 .sl-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 .sl-btn .cost { font-weight: 800; padding: 3px 6px; border-radius: 6px; background: color-mix(in oklab, var(--on) 16%, transparent); }
-.sl-btn--primary { --face: var(--brand-accent); --on: var(--brand-accent-foreground); --lipc: var(--brand-accent-edge); }
+/* a slightly darker foot, never a flat slab */
+.sl-btn--primary { background-image: linear-gradient(180deg, transparent 42%, rgb(175 135 5 / .26)); --face: var(--brand-accent); --on: var(--brand-accent-foreground); --lipc: var(--brand-accent-edge); }
 .sl-btn--ghost { --lip-h: 0px; background: transparent; --on: var(--foreground); }
 .sl-btn--ghost:hover, .sl-btn--ghost.is-hover { background: var(--muted); }
 .sl-btn[disabled] { --face: var(--muted); --on: var(--disabled-foreground); --lip-h: 0px; cursor: not-allowed; background: var(--muted); transform: none; }
