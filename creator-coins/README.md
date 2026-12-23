@@ -18,7 +18,8 @@ In code, a Space keeps a list of who remixed it. Its coins are the length of tha
 
 | File | What it does |
 |---|---|
-| `site/coin.js` | The 3D coin, drawn with [Zdog](https://zzz.dog) (MIT). Drag it, press it, or call `spin()` |
+| `site/coin.js` | The 3D coin, S on one side and the sparkle on the other, drawn with [Zdog](https://zzz.dog) (MIT). Drag it, press it, or call `spin()` |
+| `site/critter.js` | How a critter moves when you press it. No library |
 | `site/index.html` | The demo |
 | `site/img/coin.svg` | One still coin, for small sizes |
 
