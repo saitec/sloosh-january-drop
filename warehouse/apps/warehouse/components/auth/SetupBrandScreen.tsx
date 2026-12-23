@@ -89,7 +89,7 @@ export function SetupBrandScreen({
   }
 
   return (
-    <AuthFrame k="new-brand" critter="hen" title={["Set up", "a new brand"]}>
+    <AuthFrame k="new-brand" toy="crate" title={["Set up", "a new brand"]}>
       <form
         ref={root}
         className="form"

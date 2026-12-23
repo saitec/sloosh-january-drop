@@ -205,7 +205,7 @@ function Failed({
 }): ReactElement {
   return (
     <Empty
-      critter="lizard"
+      toy="unplugged"
       role="alert"
       title={`We couldn’t open ${name}`}
       text={userError(error).text}
@@ -361,7 +361,7 @@ function FolderPage({
   } else if (!has) {
     body = (
       <Empty
-        critter="cat-yawn"
+        toy="gum"
         title={`Nothing in ${name} yet`}
         text={emptyText(wallSlug ?? "")}
       >

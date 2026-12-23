@@ -250,8 +250,8 @@ export function SignInScreen({ query }: SignInScreenProps): ReactElement {
   return (
     <AuthFrame
       k={k}
-      critter={sent ? "mouse-sniff" : "bird-tilt"}
-      title={sent ? ["Check", "your inbox"] : ["Sign in to", "Warehouse"]}
+      toy={sent ? "mail" : "crate"}
+      title={sent ? ["Check", "your inbox"] : ["Continue to", "Warehouse"]}
       text={
         sent ? (
           <>
@@ -387,7 +387,7 @@ function destination(query: string): string {
 /** A short wait while Clerk finishes a sign-in that happened elsewhere (Google, an invitation). */
 export function SigningIn(): ReactElement {
   return (
-    <AuthFrame k="busy" critter="dog-wag" title={["Signing", "you in"]}>
+    <AuthFrame k="busy" toy="crate" title={["Signing", "you in"]}>
       <p className="otp__note" role="status">
         <Eyes />
         One moment…

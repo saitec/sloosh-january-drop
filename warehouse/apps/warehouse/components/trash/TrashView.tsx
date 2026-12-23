@@ -91,10 +91,10 @@ export function TrashView(): ReactElement {
 
   let body: ReactNode;
   if (empty) {
-    body = <Empty critter="cat-groom" title={TRASH_EMPTY} />;
+    body = <Empty toy="gum" title={TRASH_EMPTY} />;
   } else if (q.isError && !q.data) {
     body = (
-      <Empty critter="lizard" role="alert" title={TRASH_FAILED}>
+      <Empty toy="unplugged" role="alert" title={TRASH_FAILED}>
         <Btn
           label="Try again"
           icon="sync"
