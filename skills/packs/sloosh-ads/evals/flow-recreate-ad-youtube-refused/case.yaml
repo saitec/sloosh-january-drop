@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: flow-recreate-ad-youtube-refused
+description: A YouTube link is not imported; the reply asks the user to upload the video file and spends nothing.
+tags: [flow]
+runs: 2

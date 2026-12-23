@@ -1,0 +1,25 @@
+{
+    "name": "sloosh-ads",
+    "displayName": "Sloosh performance ads",
+    "version": "0.5.0",
+    "description": "Plan, write, make and test performance ads with Sloosh: ad concepts, copy at volume, short video scripts, hook grids, before and after, comparison, testimonial, sale banner, reference remix, recreated and creator-style video ads, brand growth teardowns, plus test plans and results retros. The assistant asks for your approval before any paid work.",
+    "author": {
+        "name": "ShopOS",
+        "url": "https://sloosh.ai"
+    },
+    "homepage": "https://sloosh.ai/mcp",
+    "license": "MIT",
+    "keywords": [
+        "sloosh",
+        "ads",
+        "performance-marketing",
+        "ad-creative",
+        "ad-copy",
+        "creative-testing",
+        "ugc"
+    ],
+    "icon": "./assets/sloosh.png",
+    "repository": "https://github.com/Shop-OS/sloosh-plugin",
+    "privacyPolicyUrl": "https://sloosh.ai/privacy-policy",
+    "dependencies": ["sloosh"]
+}

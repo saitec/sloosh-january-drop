@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: flow-recreate-ad-insufficient-credits
+description: When the breakdown start answers insufficient_credits, the reply gives the message and the credits link, does not retry and generates nothing.
+tags: [flow]
+runs: 2

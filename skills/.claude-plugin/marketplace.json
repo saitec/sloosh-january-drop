@@ -1,0 +1,92 @@
+{
+    "name": "sloosh",
+    "owner": {
+        "name": "ShopOS",
+        "url": "https://sloosh.ai"
+    },
+    "metadata": {
+        "description": "Sloosh gives any agent taste: product images, ad variants, product videos, Sloosh Spaces and creative iteration, plus packs for Shopify stores, stylised motion films, launch films, performance ads, video, image editing, ecommerce and marketplace images, brand, social content, creative strategy, startups, taste, studio sound and dubbing, and Warehouse care."
+    },
+    "plugins": [
+        {
+            "name": "sloosh",
+            "source": "./plugins/sloosh",
+            "description": "Create product images, ad variants, short videos and voiceovers, run and build Sloosh Spaces from chat and edit videos with Calypso. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-ads",
+            "source": "./packs/sloosh-ads",
+            "description": "Plan, write, make and test performance ads with Sloosh: ad concepts, copy at volume, short video scripts, hook grids, before and after, comparison, testimonial, sale banner, reference remix and creator-style video ads, plus test plans and results retros. Never posts ads or reads ad accounts. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-blender",
+            "source": "./packs/sloosh-blender",
+            "description": "Plan a shot in your own Blender with Claude, then turn the previz into a finished video with Sloosh that follows its camera move. Blender runs in the background on your computer. Works in Claude Code only, with Node.js 20 or later and Blender 4.2 or later. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-brand",
+            "source": "./packs/sloosh-brand",
+            "description": "Build and keep a brand with Sloosh: a brand kit from your site or guide, logos, icon sets, brand boards, moodboards, mockups, social profile kits, logo animations and brand checks. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-ecommerce",
+            "source": "./packs/sloosh-ecommerce",
+            "description": "Make marketplace and storefront images with Sloosh: Amazon listing sets, white-background images, multi-angle shots, colourways, ghost mannequin, try-on, lookbooks, food photos, room scenes and collection banners. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-image",
+            "source": "./packs/sloosh-image",
+            "description": "Edit and finish your images with Sloosh: retouch, swap and relight backgrounds, reframe and outpaint, transfer a reference style, and upscale. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-launch-film",
+            "source": "./packs/sloosh-launch-film",
+            "description": "Direct and render a SaaS or product launch film with Remotion on your own computer, cut to your voiceover, with a match cut on every scene change. Sloosh makes the missing stills and clips, and the assistant asks for your approval before any paid work. Needs a coding agent that runs local commands."
+        },
+        {
+            "name": "sloosh-motion",
+            "source": "./packs/sloosh-motion",
+            "description": "Stylised short motion films rendered on your computer: product reveals, beat-synced edits, software walkthroughs, kinetic typography, glitch, dot-matrix and morph films, and edits of your own talking-to-camera footage, with Sloosh stills and clips for the missing shots. Needs a coding agent that runs local commands. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-shopify",
+            "source": "./packs/sloosh-shopify",
+            "description": "Catalog images, launch ads with copy and product page videos for the products in a Shopify store, made with Sloosh from a saved brand kit. Reads products only and never changes the store. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-social",
+            "source": "./packs/sloosh-social",
+            "description": "Make social content with Sloosh: carousels, Reels and Shorts clips, and YouTube thumbnails. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-startup",
+            "source": "./packs/sloosh-startup",
+            "description": "Take a startup from a website to a weekly rhythm: brand truth, the next best step, and vetted outside skills when Sloosh has none. All skills are free."
+        },
+        {
+            "name": "sloosh-strategy",
+            "source": "./packs/sloosh-strategy",
+            "description": "Plan creative work with Sloosh: a creative strategy from a brief, competitor creative teardowns, launch campaign plans and a campaign run across rounds. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-studio",
+            "source": "./packs/sloosh-studio",
+            "description": "Make music, sound, dubs, cheap video drafts, recurring characters, reusable Spaces and explainer videos with Sloosh. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-taste",
+            "source": "./packs/sloosh-taste",
+            "description": "Commit to one clear creative choice before you spend, and get a separate read-only review after. Both skills are free."
+        },
+        {
+            "name": "sloosh-video",
+            "source": "./packs/sloosh-video",
+            "description": "Make product films, animations, morphs, motion copies, talking-head clips, captions and video edits and extensions with Sloosh. The assistant asks for your approval before any paid work."
+        },
+        {
+            "name": "sloosh-warehouse",
+            "source": "./packs/sloosh-warehouse",
+            "description": "Keep what your team decides. Save decision traces and approved rules to the Sloosh Warehouse, tidy it, map it for agents and review each week. All skills are free. One hook prints a reminder."
+        }
+    ]
+}
