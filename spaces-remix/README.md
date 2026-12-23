@@ -18,7 +18,7 @@ Then go to http://localhost:4703. No build and nothing to install.
 | `site/brand.js` | Ads and techniques |
 | `site/posts.js` | Posts from X, each with its lesson |
 | `site/discover.js` | What the models can do |
-| `site/config.js` | What sits behind an invite |
+| `site/config.js` | What sits behind an invite, and the picture on the sign-up card (`coin` or `cat`) |
 | `site/app.js`, `site/site.css` | The pages and how they look |
 | `site/coin.js` | The 3D coin, drawn with [Zdog](https://zzz.dog) |
 | `tools/use.cjs`, `tools/new.cjs` | Checks that use the site like a person would |

@@ -1,5 +1,5 @@
 /* Takes one screenshot of each post in site/posts.js from X's own embed. EXE=... node tools/posts.cjs [id ...] */
-const { chromium } = require('/Users/saitec/Claude/warehouse-ui/shopos-ui-dev/node_modules/.pnpm/playwright-core@1.60.0/node_modules/playwright-core');
+const { chromium } = require(process.env.PW || 'playwright-core');
 const fs = require('fs'), path = require('path'), out = path.join(__dirname, '../site/media/posts'); fs.mkdirSync(out, { recursive: true });
 global.window = {}; require('../site/posts.js');
 (async () => {

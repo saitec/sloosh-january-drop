@@ -32,7 +32,7 @@ Everything else on the page is there to make someone want to press it.
 
 1. **Everything becomes a Space.** An ad, a camera move, a brand look, a post from X.
 2. **Lessons on other people's work.** We show a screenshot, credit the maker and link to the post. Anyone can teach how to remake it.
-3. **Signing up is the first win.** 20 free credits, two buttons, on one of the first three cards, and in the button at the top.
+3. **Signing up is the first win.** Free credits, two buttons, on one of the first three cards, and in the button at the top.
 4. **More agents, same button.** A new agent is one more line in the arrow's menu.
 5. **Less web app every month.** If an agent can do it better, move it there.
 

@@ -1,5 +1,5 @@
 /* Uses the site the way a person would. node tools/use.cjs <outdir> [baseURL] */
-const { chromium } = require('/Users/saitec/Claude/warehouse-ui/shopos-ui-dev/node_modules/.pnpm/playwright-core@1.60.0/node_modules/playwright-core');
+const { chromium } = require(process.env.PW || 'playwright-core');
 const fs = require('fs'), out = process.argv[2], base = process.argv[3] || 'http://localhost:4702/'; fs.mkdirSync(out, { recursive: true });
 const exe = process.env.EXE; let bad = 0, n = 0; const ok = (t, v, x = '') => { n++; if (!v) bad++; if (!v) console.log('FAIL', t, x); };
 const args = ['--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'], w = ms => new Promise(r => setTimeout(r, ms));

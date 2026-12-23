@@ -81,7 +81,7 @@ function dock(j = job, turn = false) {
   const a = agent(), text = job.text(), go = $('[data-go]', dockEl), href = a.url && (encodeURIComponent(text).length < 7000 ? a.url + encodeURIComponent(text) : new URL(a.url).origin);
   go.classList.remove('done'); go.innerHTML = logo(a.k) + label('Continue with ' + a.name, 'send').replace(/^<svg.*?<\/svg>/, ''); if (turn) go.querySelector('.lb').classList.add('turn');
   if (href) { go.href = href; go.target = '_blank'; go.rel = 'noopener'; go.removeAttribute('role'); } else { go.removeAttribute('href'); go.removeAttribute('target'); go.setAttribute('role', 'button'); go.tabIndex = 0; }
-  const n0 = job.need || 0, short = $('[data-short]', dockEl); const fresh = plan === 'new'; short.hidden = !fresh && !(n0 > have()); short.classList.toggle('join-n', fresh); document.body.toggleAttribute('data-short-of', !short.hidden); short.innerHTML = fresh ? `${ic('gift')}20 free credits <u>Sign up</u>` : `${ic('bolt')}${n0 - have()} credits short. <u>Get more</u>`;
+  const n0 = job.need || 0, short = $('[data-short]', dockEl); const fresh = plan === 'new'; short.hidden = !fresh && !(n0 > have()); short.classList.toggle('join-n', fresh); document.body.toggleAttribute('data-short-of', !short.hidden); short.innerHTML = fresh ? `${ic('gift')}Free credits <u>Continue</u>` : `${ic('bolt')}${n0 - have()} credits short. <u>Get more</u>`;
   $('[data-agents]').innerHTML = AGENTS.map(o => `<button type="button" role="menuitemradio" aria-checked="${o === a}" data-act="agent" data-v="${o.k}">${logo(o.k)}<span>${o.k === 'any' ? 'Another agent' : o.name}</span><b>${ic('check')}</b>${o.url ? '' : '<em>Copy</em>'}</button>`).join('');
   $('[data-run]').hidden = !job.run; if (job.run) $('[data-run]').href = job.run;
 }
@@ -120,7 +120,7 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting && !calm.matches && !v._held) { if (!v.src && v.dataset.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
 }), { rootMargin: '60px' });
 const rolled = window.IntersectionObserver && new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { rolled.unobserve(e.target); e.target.classList.add('roll'); } }), { threshold: .6 });
-const mint = root => { $$('[data-coin]', root).forEach(e => window.Coin?.(e)); $$('.mk-n,.rain', root).forEach(e => rolled.observe(e)); };
+const mint = root => { $$('[data-coin]', root).forEach(e => window.Coin?.(e, { scroll: e.dataset.coin === 'scroll' })); $$('.mk-n,.rain', root).forEach(e => rolled.observe(e)); };
 const wake = root => mint(root) || $$('.jn', root).forEach(c => lit.observe(c)) || $$('video[data-loop]', root).forEach(v => { if (!v.dataset.on) { v.dataset.on = 1; v.addEventListener('playing', () => v.classList.add('ready'), { once: true }); } seen.observe(v); });
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function film(root, s, on = () => {}) {
@@ -183,7 +183,9 @@ const pic = (s, o = s.out[0], moving = s.video) => `<div class="pic"><img src="$
 const av = by => `<i class="av">${esc((by || 'You')[0])}</i>`;
 /* The first thing a new visitor can do. It leans toward the pointer in layers: card, words, cat. */
 const JOIN = `${SITE}/sign-up`, G = '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.600-.2-2.300H12v4.500h6.500a5.500 5.500 0 0 1-2.400 3.600v3h3.900c2.300-2.100 3.500-5.200 3.500-8.800z"/><path fill="#34A853" d="M12 24c3.200 0 6-1.100 8-2.900l-3.900-3c-1.100.7-2.500 1.200-4.100 1.200-3.100 0-5.800-2.100-6.700-5H1.300v3.100A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.300 14.300a7.200 7.200 0 0 1 0-4.600V6.600h-4a12 12 0 0 0 0 10.800z"/><path fill="#EA4335" d="M12 4.800c1.800 0 3.300.6 4.600 1.800L20 3.100A12 12 0 0 0 1.300 6.600l4 3.100c.9-2.900 3.600-4.900 6.700-4.900z"/></svg>';
-const joinCard = i => `<article class="tile in join" style="--i:${i % 6}"><div class="jn" data-tilt><i class="jn-x" aria-hidden="true"></i><div class="jn-t"><h2>Your first <em>20</em> credits are free</h2><div class="jn-c"><i></i><img src="img/cat-key.webp" alt="" width="590" height="640"></div><div class="jn-b"><a class="sl-btn sl-btn--48 g-b" href="${JOIN}" target="_blank" rel="noopener" aria-label="Continue with Google">${G}<span>Continue with&nbsp;</span>Google</a><a class="sl-btn sl-btn--48" href="${JOIN}" target="_blank" rel="noopener">${ic('mail')}Use email</a></div></div><div class="jn-s" aria-hidden="true"><i></i></div></div></article>`;
+/* The picture on the sign-up card. 'coin' turns as you scroll, 'cat' is the first version. ?card=cat shows it. */
+const ART = new URLSearchParams(location.search).get('card') || window.SLOOSH_CONFIG.card;
+const joinCard = i => `<article class="tile in join" style="--i:${i % 6}"><div class="jn" data-tilt><i class="jn-x" aria-hidden="true"></i><div class="jn-t"><h2>Your first credits are <em>free</em></h2>${ART === 'cat' ? '<div class="jn-c"><i></i><img src="img/cat-key.webp" alt="" width="590" height="640"></div>' : '<div class="jn-c jn-k"><span class="c3" data-coin="scroll"></span></div>'}<div class="jn-b"><a class="sl-btn sl-btn--48 g-b" href="${JOIN}" target="_blank" rel="noopener" aria-label="Continue with Google">${G}<span>Continue with&nbsp;</span>Google</a><a class="sl-btn sl-btn--48" href="${JOIN}" target="_blank" rel="noopener">${ic('mail')}Use email</a></div></div><div class="jn-s" aria-hidden="true"><i></i></div></div></article>`;
 /* A light runs across it when it comes into view, then again now and then while you scroll. */
 const gleam = c => { const t = performance.now(); if (calm.matches || !c?.isConnected || t - (c._t || -9e9) < 2600) return; c._t = t; c.classList.remove('shine'); void c.offsetWidth; c.classList.add('shine'); };
 const lit = new IntersectionObserver(es => es.forEach(e => { e.target._in = e.isIntersecting; if (e.isIntersecting) gleam(e.target); }), { threshold: .5 });
@@ -277,7 +279,7 @@ function home() {
     <div class="flow" data-flow></div><div class="end" data-end></div>${foot()}`; drawHome();
 }
 /* New here: the third card is the way in. */
-const firstLook = l => { const t = l.map(asTile); if (plan === 'new' && homeChip === 'Recent picks' && !seed) t.splice(innerWidth < 620 ? 1 : 2, 0, { join: 1, r: innerWidth < 620 ? .62 : .86 }); return t; };
+const firstLook = l => { const t = l.map(asTile); if (plan === 'new' && homeChip === 'Recent picks' && !seed) t.splice(innerWidth < 620 ? 1 : 2, 0, { join: 1, r: innerWidth < 760 ? .62 : .8 }); return t; };
 const xShelf = () => shelf('x', 'Seen on X', posts().slice(0, 10).map((s, i) => `<div class="xs">${postTile(s, i)}</div>`).join(''), `<a class="sl-btn" href="#kind-from-x">${ic('next')}See all</a>`);
 function drawHome() {
   let l = homeList(); if (seed) l = mix(l, seed);

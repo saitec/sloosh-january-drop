@@ -1,5 +1,5 @@
 // usage: node shots.cjs outdir width height route...   full-page screenshots plus overflow, image and console checks
-const { chromium } = require('/Users/saitec/Claude/warehouse-ui/shopos-ui-dev/node_modules/.pnpm/playwright-core@1.60.0/node_modules/playwright-core');
+const { chromium } = require(process.env.PW || 'playwright-core');
 const fs=require('fs'),path=require('path');
 const base=process.env.HOME+'/Library/Caches/ms-playwright/chromium-1259';
 const find=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()){const r=find(p);if(r)return r}else if(/MacOS\/(Google Chrome for Testing|Chromium)$/.test(p))return p}};

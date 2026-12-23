@@ -1,5 +1,5 @@
 // node render.cjs <out dir> [name,name] [preview]   needs EXE and the site served on 4702
-const { chromium } = require('/Users/saitec/Claude/warehouse-ui/shopos-ui-dev/node_modules/.pnpm/playwright-core@1.60.0/node_modules/playwright-core'), fs = require('fs'), { spawn } = require('child_process'), path = require('path');
+const { chromium } = require(process.env.PW || 'playwright-core'), fs = require('fs'), { spawn } = require('child_process'), path = require('path');
 const LEN = { type: 6, dots: 6, draw: 6, cuts: 6, wall: 6, circle: 5.4, loud: 5.4 }, out = process.argv[2], names = (process.argv[3] || Object.keys(LEN).join()).split(','), pre = process.argv[4]; fs.mkdirSync(out, { recursive: true });
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.EXE }), p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
