@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: no-trigger-captions
+description: Same-language captions do not load a studio skill.
+tags: [trigger, negative]
+runs: 2

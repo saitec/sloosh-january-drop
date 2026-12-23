@@ -1,0 +1,26 @@
+{
+    "name": "sloosh-studio",
+    "displayName": "Sloosh studio",
+    "version": "0.1.0",
+    "description": "Make music, sound, dubs, cheap video drafts, recurring characters, reusable Spaces and explainer videos with Sloosh. The assistant asks for your approval before any paid work.",
+    "author": {
+        "name": "ShopOS",
+        "url": "https://sloosh.ai"
+    },
+    "homepage": "https://sloosh.ai/mcp",
+    "license": "MIT",
+    "keywords": [
+        "sloosh",
+        "music",
+        "dubbing",
+        "explainer",
+        "spaces",
+        "characters"
+    ],
+    "icon": "./assets/sloosh.png",
+    "repository": "https://github.com/Shop-OS/sloosh-plugin",
+    "privacyPolicyUrl": "https://sloosh.ai/privacy-policy",
+    "dependencies": [
+        "sloosh"
+    ]
+}

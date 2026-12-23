@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-explainer-video
+description: A product explainer loads explainer-video.
+tags: [trigger]
+runs: 2

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-recurring-cast
+description: A face that keeps changing loads recurring-cast.
+tags: [trigger]
+runs: 2

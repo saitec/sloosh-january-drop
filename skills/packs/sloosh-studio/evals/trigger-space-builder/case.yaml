@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-space-builder
+description: Turning a result into a team tool loads space-builder.
+tags: [trigger]
+runs: 2
