@@ -1,0 +1,12 @@
+{
+  "regions": ["bom1"],
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "dev": true,
+      "stg": true,
+      "main": true
+    }
+  },
+  "ignoreCommand": "npx turbo-ignore warehouse"
+}

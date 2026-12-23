@@ -1,0 +1,16 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": [
+        "CLERK_SECRET_KEY",
+        "MEMORY_API_ORIGIN",
+        "PRO_BACKEND_URL",
+        "SPACELAB_MCP_SLOOSH_CONTROL_ORIGIN",
+        "NEXT_PUBLIC_*"
+      ],
+      "passThroughEnv": ["VERCEL"]
+    }
+  }
+}

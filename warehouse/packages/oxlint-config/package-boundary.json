@@ -1,0 +1,48 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["./react.json"],
+  "plugins": ["eslint", "typescript", "react", "nextjs"],
+  "rules": {
+    "nextjs/no-img-element": "warn"
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["@/**"],
+                "message": "A workspace package must not import from an app. Depend on a @repo package from its package.json instead."
+              },
+              {
+                "group": ["**/apps/**"],
+                "message": "A workspace package must not import from an app."
+              },
+              {
+                "group": ["**/server/**", "./server/**", "../server/**"],
+                "message": "server/ is Node-only. Import it from a route handler, not from package code."
+              }
+            ]
+          }
+        ],
+        "no-restricted-properties": [
+          "warn",
+          {
+            "object": "process",
+            "property": "env",
+            "message": "A workspace package does not read process.env. Read configuration through appKitEnv()."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/server/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
+}
