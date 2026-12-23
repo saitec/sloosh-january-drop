@@ -24,7 +24,7 @@ const agentGo = () => { const a = me.agent; return go(logo(a.k), 'Continue with 
 const agentAlt = () => { const a = me.agent; return `<a class="sl-btn" ${a.open ? `href="${a.open}" target="_blank" rel="noopener"` : 'href="#add"'} data-act="agent">${logo(a.k)}<span>Continue with ${a.name}</span></a>`; };
 const google = big => big ? go(G, 'Continue with Google', 'href="#in" data-act="google"', false, has('google')) : `<a class="sl-btn${has('google')}" href="#in" data-act="google">${G}<span>Continue with Google</span></a>`;
 const mail = offer => `<form class="mail${has('email')}${isEmail(me.email) ? ' ok' : ''}" novalidate><label class="vh" for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@brand.com" value="${esc(me.email)}" aria-describedby="note"><button type="submit" aria-label="Continue with email">${ic('right')}</button></form><p class="note" id="note" role="status">${offer ? `Work emails get ${BONUS} credits` : ''}</p>`;
-const cat = k => `<div class="cat"><i></i><img src="${mascot(k)}" alt="" width="520" height="520">${CAST[k].length > 1 ? `<button type="button" data-act="hop" data-k="${k}" aria-label="Meet another mascot"></button>` : ''}</div>`;
+const cat = k => `<div class="cat" data-toybox><i class="ob" data-ob="${TOY[k]}" aria-hidden="true"></i><button type="button" data-act="hop" data-poke aria-label="Play"></button></div>`;
 { const a = AGENTS.find(x => 'agent-' + x.k === last.get()); if (a) me.agent = a; }
 const SCREENS = {
   door: () => `<h1 tabindex="-1"><span class="wide">Your first credits are <em>free</em></span><span class="phone">Let’s get started</span></h1>${cat('door')}${agentGo()}<div class="alt">${google()}${mail(true)}</div>`,
@@ -34,13 +34,11 @@ const SCREENS = {
   /* a throwaway email: a joke, then a better offer */
   caught: () => `<h1 tabindex="-1">Ah ah ah! No farming credits.</h1><p class="to">There’s an easier way. Tell us why you need more, and we’ll happily send some freebies.</p>${cat('caught')}${go('', 'Book a quick call', BOOK ? `href="${BOOK}" target="_blank" rel="noopener"` : 'href="#caught" data-act="book"')}<div class="alt"><button class="sl-btn" type="button" data-act="real"><span>Use my real email</span></button></div>`,
   add: () => { const a = me.agent; return `<h1 tabindex="-1">${a.how}</h1>${a.copy ? `<button class="cmd" type="button" data-act="cmd" aria-label="Copy it again"><span>${esc(a.copy)}</span>${ic('copy')}</button><div class="fill"></div>` : cat('add')}${go(ic('check'), 'Done', 'href="#in" data-act="linked"')}${a.open ? `<div class="alt"><a class="sl-btn" href="${a.open}" target="_blank" rel="noopener">${ic('out')}<span>Open ${a.name} again</span></a></div>` : ''}<button class="plain" type="button" data-act="door">Go back</button>`; },
-  in: () => { const a = me.agent; return `<h1 tabindex="-1">${me.back ? 'Welcome back' : isWork(me.email) ? `You’re in, with <em>${BONUS}</em>` : 'You’re in'}</h1><div class="coin" data-coin></div>${me.linked ? go(logo(a.k), a.start ? 'Start in ' + a.name : 'Copy your first line', a.start ? `href="${a.start + encodeURIComponent(FIRST)}" target="_blank" rel="noopener"` : 'href="#in" data-act="first"') : agentGo()}<div class="alt"><a class="sl-btn" href="${SPACES}" target="_blank" rel="noopener">${ic('look')}<span>Look around</span></a></div>`; }
+  in: () => { const a = me.agent; return `<h1 tabindex="-1">${me.back ? 'Welcome back' : isWork(me.email) ? `You’re in, with <em>${BONUS}</em>` : 'You’re in'}</h1><div class="coin" data-coin></div>${me.linked ? go(logo(a.k), a.start ? 'Start in ' + a.name : 'Copy your first line', a.start ? `href="${a.start + encodeURIComponent(FIRST)}" target="_blank" rel="noopener"` : 'href="#in" data-act="first"') : agentGo()}<div class="alt"><a class="sl-btn" href="${SPACES}" target="_blank" rel="noopener">${ic('look')}<span>Use on web</span></a></div>`; }
 };
 let screen = '';
 const need = src => need[src] ||= new Promise((ok, no) => document.head.append(Object.assign(document.createElement('script'), { src, onload: ok, onerror: no })));
-const pop = () => { const c = $('.cat'), i = c && $('img', c); if (!i) return; if (!i.getAttribute('src')) i.src = mascot('door'); i.decode().catch(() => {}).then(() => { c.classList.add('here'); if (!still) window.Critter?.up(i, $('i', c)); near(screen); }); };
-/* the rest of this screen's critters, fetched and decoded before anyone presses */
-const READY = {}, face1 = src => READY[src] ||= Object.assign(new Image(520, 520), { src }), near = k => (window.requestIdleCallback || setTimeout)(() => CAST[k]?.length > 1 && CAST[k].forEach(n => face1(`mascots/${n}.webp`).decode().catch(() => {})));
+const pop = () => window.Ob?.mount(inn);
 function show(first) {
   const [s, a] = location.hash.slice(1).split('-'); screen = SCREENS[s] ? s : 'door'; if (screen === 'door' && last.get()) screen = 'login';
   const named = AGENTS.find(x => x.k === a); if (named) me.agent = named;
@@ -48,7 +46,7 @@ function show(first) {
   const draw = () => {
     if (!(first === true && screen === 'door' && $('h1'))) inn.innerHTML = SCREENS[screen](); /* the door is already in the page */
     inn.dataset.s = screen; document.documentElement.classList.remove('hold'); document.title = { door: 'Continue', login: 'Welcome back', code: 'Check your email', caught: 'Nice try', add: 'Add Sloosh', in: 'You’re in' }[screen] + ' · Sloosh'; pop();
-    const c = $('[data-coin]'); if (c) need('zdog.js').then(() => need('coin.js')).then(() => c.isConnected && window.Coin(c));
+    const c = $('[data-coin]'); if (c) need('coin.js').then(() => c.isConnected && window.Coin(c));
     if (first !== true) (screen === 'code' ? $('#code') : $('h1')).focus({ preventScroll: true });
     if (screen === 'code') digits(); if (screen === 'door' || screen === 'in') setTimeout(gleam, 500);
   };
@@ -63,7 +61,7 @@ function digits() { const i = $('#code'), k = [...document.querySelectorAll('.di
 
 const actions = {
   agent: () => { const a = me.agent; last.set('agent-' + a.k); if (a.copy) copy(a.copy); setTimeout(() => to('add'), a.open ? 60 : 0); },
-  hop: b => { const k = b.dataset.k, box = b.parentElement; TURN[k]++; const now = [...box.querySelectorAll('img')].at(-1), next = face1(mascot(k)).cloneNode(); Critter.swap(box, now, next); sound('tap'); },
+  hop: () => sound('tap'),
   google: () => { last.set('google'); me.back = screen === 'login'; me.linked = me.linked || me.back; sound('on'); }, linked: () => { me.linked = true; sound('on'); },
   again: () => toast('Sent again'), cmd: () => copy(me.agent.copy), first: () => copy(FIRST, 'Copied. Paste it in ' + me.agent.name), door: () => to('door'),
   book: () => toast('Your booking link goes here'), real: () => { me.email = ''; to('door'); setTimeout(() => $('#email')?.focus(), 320); }
@@ -116,5 +114,5 @@ function play() { const id = ++run, a = adding(); side.classList.toggle('joining
   if (!Film.ready) build(); Film.agent(logo(me.agent.k)); if (still) Film.seek(HOLD); else Film.play(); }
 
 addEventListener('hashchange', show); show(true); if (!PHONE.matches) film(); PHONE.addEventListener('change', () => window.Film ? play() : PHONE.matches || film());
-/* once the door is up: sounds, the coin, and the mascots of the next two screens */
-(window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => { need('sloosh-sounds.js'); need('zdog.js').then(() => need('coin.js')); ['code', 'add'].forEach(k => { new Image().src = mascot(k); }); }, { timeout: 4000 });
+/* once the door is up: sounds and the coin */
+(window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => { need('sloosh-sounds.js'); need('coin.js'); }, { timeout: 4000 });

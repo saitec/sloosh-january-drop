@@ -37,7 +37,7 @@ Jump to a screen with the end of the address: `#door`, `#code`, `#caught`, `#add
 | `site/words.js` | Every word, number, link and agent |
 | `site/app.js`, `site/app.css` | The screens and how they look |
 | `site/film.js` | The film: every move, on one clock |
-| `site/mascots` | Seventeen critters. A different one waits each visit |
+| `site/objects.js` | The objects, in SVG: the same file as [Spaces Remix](../spaces-remix/) |
 | `tools/walk.cjs` | Clicks through every screen at ten sizes |
 | `tools/door.cjs` | Writes the first screen into `index.html`, so it shows before any script runs. Run it after changing the words |
 | `tools/shots.cjs` | Takes the pictures |
@@ -56,4 +56,4 @@ An earlier version, built with React and Stageshow, is on the [`sign-up` branch]
 
 Two ideas in the film come from Codrops, with our own code: the [leaning wall](https://tympanus.net/codrops/2024/10/16/staggered-3d-grid-animations-with-scroll-triggered-effects) and the [trailing pictures](https://tympanus.net/codrops/2025/04/28/animating-in-frames-repeating-image-transition/).
 
-Claude, ChatGPT, Codex, Cursor and Google marks belong to their owners. Agent marks are from lobehub/lobe-icons (MIT). The coin uses Zdog (MIT). Clicks are by Josh Comeau (MIT).
+Claude, ChatGPT, Codex, Cursor and Google marks belong to their owners. Agent marks are from lobehub/lobe-icons (MIT).  Clicks are by Josh Comeau (MIT).

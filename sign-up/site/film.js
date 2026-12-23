@@ -82,11 +82,11 @@ const Film = (() => {
     [run, wave].forEach(r => move(r, [[0, { x: W / 2 }], [t0, { x: W / 2 }], [t0 + 9 * gap, { x: W / 2 - per * 9 }]])); el('head', '', lanes);
 
     /* everything it makes, at once */
-    const GRID = small ? [[0, 0, 1, 2, 'v:anime', 'Film'], [1, 0, 2, 1, 'v:coupe', 'Film'], [3, 0, 1, 1, 'toy', 'Character'], [1, 1, 1, 1, 'ad-hat', 'Ad'], [2, 1, 1, 1, 'm:mole-laptop', ''], [3, 1, 1, 1, 'street', 'Poster']]
-      : [[0, 0, 1, 2, 'v:anime', 'Film'], [1, 0, 2, 1, 'v:coupe', 'Car film'], [3, 0, 1, 1, 'toy', 'Character'], [1, 1, 1, 1, 'ad-hat', 'Ad'], [2, 1, 1, 2, 'street', 'Poster'], [3, 1, 1, 1, 'm:mole-laptop', ''], [0, 2, 2, 1, 'v:sax', 'Music video'], [3, 2, 1, 1, 'pixelfood', 'Icons']];
+    const GRID = small ? [[0, 0, 1, 2, 'v:anime', 'Film'], [1, 0, 2, 1, 'v:coupe', 'Film'], [3, 0, 1, 1, 'toy', 'Character'], [1, 1, 1, 1, 'ad-hat', 'Ad'], [2, 1, 1, 1, 'm:toaster', ''], [3, 1, 1, 1, 'street', 'Poster']]
+      : [[0, 0, 1, 2, 'v:anime', 'Film'], [1, 0, 2, 1, 'v:coupe', 'Car film'], [3, 0, 1, 1, 'toy', 'Character'], [1, 1, 1, 1, 'ad-hat', 'Ad'], [2, 1, 1, 2, 'street', 'Poster'], [3, 1, 1, 1, 'm:toaster', ''], [0, 2, 2, 1, 'v:sax', 'Music video'], [3, 2, 1, 1, 'pixelfood', 'Icons']];
     const C = 4, Q = small ? 2 : 3, pad = small ? 6 : 10, uw = (W - pad * (C + 1)) / C, uh = (H - pad * (Q + 1)) / Q;
     GRID.forEach(([c, r, w, h, k, tag], i) => { const bw = uw * w + pad * (w - 1), bh = uh * h + pad * (h - 1), x = pad + c * (uw + pad) + bw / 2 - W / 2, yy = pad + r * (uh + pad) + bh / 2 - H / 2, [kind, name] = k.includes(':') ? k.split(':') : ['', k];
-      const e = mid(el('cell' + (kind === 'm' ? ' mas' : ''), kind === 'm' ? `<img src="mascots/${name}.webp" alt="">` : pic(name) + (tag ? `<div class="tag">${tag}</div>` : '')), bw, bh); if (kind === 'v') { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' }); v.dataset.src = `media/${name}-loop.mp4`; v.from = 18.5; v.to = 23.9; e.querySelector('img').after(v); videos.push(v); }
+      const e = mid(el('cell' + (kind === 'm' ? ' mas' : ''), kind === 'm' ? `<i class="ob" data-ob="${name}"></i>` : pic(name) + (tag ? `<div class="tag">${tag}</div>` : '')), bw, bh); if (kind === 'm') window.Ob?.mount(e); if (kind === 'v') { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' }); v.dataset.src = `media/${name}-loop.mp4`; v.from = 18.5; v.to = 23.9; e.querySelector('img').after(v); videos.push(v); }
       const a = 20.45 + i * .06, z = 23.2 + i * .035; move(e, [[a, { x: x * .15, y: yy * .15, s: .3, r: (i % 2 ? 1 : -1) * 14, o: 0 }, out], [a + .12, { x: x * .4, y: yy * .4, s: .5, r: (i % 2 ? 1 : -1) * 8 }, out], [a + .85, { x, y: yy }], [z, { x, y: yy }, io], [z + .5, { x: 0, y: 0, s: .1, o: 0 }]]); });
 
     }
