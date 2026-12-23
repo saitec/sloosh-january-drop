@@ -1,4 +1,6 @@
-# Sloosh, January 2027
+# Sloosh Spaces Remix
+
+January 2027 edition.
 
 **The web app becomes the place where people find Spaces and use them.**
 
@@ -29,8 +31,8 @@ Everything else on the page is there to make someone want to press it.
 ## Where we go next
 
 1. **Everything becomes a Space.** An ad, a camera move, a brand look, a post from X.
-2. **Lessons on other people's work.** The post stays with its maker and plays from X. Anyone can teach how to remake it.
-3. **Signing up is the first win.** 20 free credits, two buttons, on one of the first three cards.
+2. **Lessons on other people's work.** We show a screenshot, credit the maker and link to the post. Anyone can teach how to remake it.
+3. **Signing up is the first win.** 20 free credits, two buttons, on one of the first three cards, and in the button at the top.
 4. **More agents, same button.** A new agent is one more line in the arrow's menu.
 5. **Less web app every month.** If an agent can do it better, move it there.
 
@@ -41,7 +43,7 @@ Everything else on the page is there to make someone want to press it.
 - Few words. If a picture says it, cut the sentence.
 - Always say "about" for credits. Every remake costs a different amount.
 - Coins and credits are separate. Coins count people, credits pay for making.
-- Credit the maker, link to the original, never copy someone's video.
+- Credit the maker, link to the original, never copy someone's video. A screenshot of the post is enough.
 
 ## Still to decide
 

@@ -1,6 +1,8 @@
-# Sloosh 2027
+# Sloosh Spaces Remix
 
-Everything we are making for Sloosh, in one place. Each edition is its own folder.
+Find a Space you like, remix it with your own agent, and earn coins when people remix yours.
+
+This is also the one home for our other Sloosh work. Each edition is its own folder.
 
 | Folder | What it is |
 |---|---|

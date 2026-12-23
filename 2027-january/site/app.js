@@ -121,7 +121,7 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: '60px' });
 const rolled = window.IntersectionObserver && new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { rolled.unobserve(e.target); e.target.classList.add('roll'); } }), { threshold: .6 });
 const mint = root => { $$('[data-coin]', root).forEach(e => window.Coin?.(e)); $$('.mk-n,.rain', root).forEach(e => rolled.observe(e)); };
-const wake = root => mint(root) || $$('video[data-loop]', root).forEach(v => { if (!v.dataset.on) { v.dataset.on = 1; v.addEventListener('playing', () => v.classList.add('ready'), { once: true }); } seen.observe(v); });
+const wake = root => mint(root) || $$('.jn', root).forEach(c => lit.observe(c)) || $$('video[data-loop]', root).forEach(v => { if (!v.dataset.on) { v.dataset.on = 1; v.addEventListener('playing', () => v.classList.add('ready'), { once: true }); } seen.observe(v); });
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function film(root, s, on = () => {}) {
   const v = $('video[data-film]', root), box = $('[data-tl]', root); if (!v) return;
@@ -183,10 +183,15 @@ const pic = (s, o = s.out[0], moving = s.video) => `<div class="pic"><img src="$
 const av = by => `<i class="av">${esc((by || 'You')[0])}</i>`;
 /* The first thing a new visitor can do. It leans toward the pointer in layers: card, words, cat. */
 const JOIN = `${SITE}/sign-up`, G = '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.600-.2-2.300H12v4.500h6.500a5.500 5.500 0 0 1-2.400 3.600v3h3.900c2.300-2.100 3.500-5.200 3.500-8.800z"/><path fill="#34A853" d="M12 24c3.200 0 6-1.100 8-2.900l-3.900-3c-1.100.7-2.500 1.200-4.100 1.200-3.100 0-5.800-2.100-6.700-5H1.300v3.100A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.300 14.300a7.200 7.200 0 0 1 0-4.600V6.600h-4a12 12 0 0 0 0 10.800z"/><path fill="#EA4335" d="M12 4.800c1.800 0 3.300.6 4.600 1.800L20 3.100A12 12 0 0 0 1.300 6.600l4 3.100c.9-2.900 3.600-4.900 6.700-4.900z"/></svg>';
-const joinCard = i => `<article class="tile in join" style="--i:${i % 6}"><div class="jn" data-tilt><div class="jn-t"><h2>Your first 20 credits are free</h2><img src="img/cat-key.webp" alt="" width="590" height="640"><div class="jn-b"><a class="sl-btn sl-btn--48 g-b" href="${JOIN}" target="_blank" rel="noopener" aria-label="Continue with Google">${G}<span>Continue with&nbsp;</span>Google</a><a class="sl-btn sl-btn--48" href="${JOIN}" target="_blank" rel="noopener">${ic('mail')}Use email</a></div></div></div></article>`;
+const joinCard = i => `<article class="tile in join" style="--i:${i % 6}"><div class="jn" data-tilt><i class="jn-x" aria-hidden="true"></i><div class="jn-t"><h2>Your first <em>20</em> credits are free</h2><div class="jn-c"><i></i><img src="img/cat-key.webp" alt="" width="590" height="640"></div><div class="jn-b"><a class="sl-btn sl-btn--48 g-b" href="${JOIN}" target="_blank" rel="noopener" aria-label="Continue with Google">${G}<span>Continue with&nbsp;</span>Google</a><a class="sl-btn sl-btn--48" href="${JOIN}" target="_blank" rel="noopener">${ic('mail')}Use email</a></div></div><div class="jn-s" aria-hidden="true"><i></i></div></div></article>`;
+/* A light runs across it when it comes into view, then again now and then while you scroll. */
+const gleam = c => { const t = performance.now(); if (calm.matches || !c?.isConnected || t - (c._t || -9e9) < 2600) return; c._t = t; c.classList.remove('shine'); void c.offsetWidth; c.classList.add('shine'); };
+const lit = new IntersectionObserver(es => es.forEach(e => { e.target._in = e.isIntersecting; if (e.isIntersecting) gleam(e.target); }), { threshold: .5 });
+addEventListener('scroll', () => { const c = $('.jn'); if (c?._in) gleam(c); }, { passive: true });
 const X = '<svg class="x-l" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z"/></svg>';
-/* X's own still, linked, not copied. Where it can't load, the lesson's name fills the tile. */
-const postTile = (s, i) => `<article class="tile in xp" style="--i:${i % 6};--tone:${s.tone || '#262626'}"><a href="#space-${s.k}" data-piece="${s.k}" aria-label="${esc(s.name)}, from a post by @${esc(s.at)}"><div class="pic"><b>${esc(s.name)}</b>${s.thumb ? `<img src="${esc(s.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div></a><span class="xp-l">${X}@${esc(s.at)}</span><button class="take" type="button" data-act="copy" data-k="${s.k}" aria-label="Copy ${esc(s.name)} for your agent">${ic('copy')}Copy</button></article>`;
+/* One screenshot of the post. If there isn't one, the lesson's name fills the tile. */
+const shot = s => `<b>${esc(s.name)}</b>${s.shot ? `<img src="${esc(s.shot)}" alt="Post by @${esc(s.at)} on X" loading="lazy">` : ''}`;
+const postTile = (s, i) => `<article class="tile in xp" style="--i:${i % 6}"><a href="#space-${s.k}" data-piece="${s.k}" aria-label="${esc(s.name)}, from a post by @${esc(s.at)}"><div class="pic">${shot(s)}</div></a><span class="xp-l">${X}${esc(s.shot ? s.name : '@' + s.at)}</span><button class="take" type="button" data-act="copy" data-k="${s.k}" aria-label="Copy ${esc(s.name)} for your agent">${ic('copy')}Copy</button></article>`;
 /* A tile is {s, r} for a Space, with o for another picture of it or shot for one shot. */
 function tile(t, i) {
   if (t.join) return joinCard(i); if (t.s.type === 'post') return postTile(t.s, i);
@@ -365,12 +370,8 @@ function lineUp(s) {
   return { pick(i) { clearTimeout(timer); go(i); } };
 }
 let line2 = null;
-/* A post, played by X itself. X tells us its height when it's up; if that never comes, the still or the name stays, with a way out to X. */
-const embed = s => `<div class="xe" data-xe style="--tone:${s.tone || '#262626'}"><a class="xe-f" href="https://x.com/${esc(s.at)}/status/${esc(s.id)}" target="_blank" rel="noopener"><b>${esc(s.name)}</b>${s.thumb ? `<img src="${esc(s.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="sl-btn sl-btn--48">${X}Watch on X</span></a><iframe title="Post by @${esc(s.at)}" src="https://platform.twitter.com/embed/Tweet.html?id=${esc(s.id)}&theme=dark&dnt=true&hideThread=true" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" allowfullscreen></iframe></div>`;
-function wakePost() {
-  const box = $('[data-xe]'), f = $('iframe', box), hear = e => { if (e.source !== f.contentWindow || e.origin !== 'https://platform.twitter.com') return; const m = e.data?.['twttr.embed'], h = m?.method === 'twttr.private.resize' && m.params?.[0]?.height; if (h > 80) { f.style.height = Math.min(3000, h) + 'px'; box.classList.add('live'); } };
-  addEventListener('message', hear); live.push(() => removeEventListener('message', hear));
-}
+/* The post itself: our screenshot, and a way to the real thing. */
+const embed = s => `<a class="xe" href="https://x.com/${esc(s.at)}/status/${esc(s.id)}" target="_blank" rel="noopener">${shot(s)}${s.shot ? '' : `<span class="sl-btn sl-btn--48">${X}Watch on X</span>`}</a>`;
 function openPost() {
   open(`<form class="form" novalidate>${hd('Add a post')}<label for="po-u">Link to the post</label><div class="sl-input"><input id="po-u" inputmode="url" autocomplete="off" placeholder="x.com/name/status/…"></div><label for="po-n">What will people learn?</label><div class="sl-input"><input id="po-n" maxlength="48" autocomplete="off"></div><label for="po-s">How to remix it, one step a line</label><textarea class="area" id="po-s" rows="5" maxlength="1200"></textarea><p class="err" role="alert" hidden></p><div class="dfoot"><button class="sl-btn sl-btn--primary" type="submit">${ic('plus')}Add it</button><span class="quiet">Saved in this browser only.</span></div></form>`);
   const err = $('.err', dlg), say = (m, el) => { err.hidden = false; err.textContent = m; el.focus(); };
@@ -397,7 +398,7 @@ function space(s, shotN) {
     ${kids.length ? `<section class="also"><div class="also-h"><h2 class="ph2">You made from this</h2></div><div class="grid" data-kids></div></section>` : ''}
     <section class="also"><div class="also-h"><h2 class="ph2">More like this</h2>${s.type === 'mine' || s.type === 'post' ? '' : `<button class="sl-btn sl-btn--ghost" type="button" data-act="share" data-from="${s.k}">${ic('plus')}Share your version</button>`}</div><div class="grid" data-like></div></section>`;
   const keep = trail; fill($('[data-like]'), like.map(asTile), { batch: 6 }); if (kids.length) fill($('[data-kids]'), kids.map(asTile), {}); trail = keep.includes(s.k) ? keep : (films.includes(s) ? films : s.type === 'post' ? posts() : all()).map(t => t.k);
-  if (s.type === 'post') wakePost(s); line2 = lineUp(s); if (moving) { reel = film(main, s, line2.clock); if (shotN && s.shots?.[shotN - 1]) reel.seek(s.shots[shotN - 1].at + .03); }
+  line2 = lineUp(s); if (moving) { reel = film(main, s, line2.clock); if (shotN && s.shots?.[shotN - 1]) reel.seek(s.shots[shotN - 1].at + .03); }
   dock({ text: () => ask(s), need: c, run: /mine|tech|post/.test(s.type) ? '' : `${SITE}/${s.type === 'space' ? 'spaces' : 'templates'}` });
 }
 
@@ -691,20 +692,26 @@ document.addEventListener('keydown', e => {
 const LINES = ['<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C8 7 7 3 9.500 3S12 7 12 7s0-4 2.500-4S16 7 12 7z"/>', '<path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>', '<circle cx="12" cy="14" r="7"/><path d="M10 7V4.500h4V7M5.500 13l3 2 3.500-2 3.500 2 3-2"/>', '<path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200 3.800 16.800M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>', '<path d="M12 3 7 9.500h2.500L5.500 15h13l-4-5.500H17zM12 15v6"/>'];
 function sale() { if (store.get('sale', '') !== 'off') $('.sale').hidden = false; }
 
-/* ---------- opening: one frame cuts through the nine, splits, and each piece flies to its place ---------- */
+/* ---------- opening: one frame cuts through work you haven't seen here lately, splits, and each piece flies to its place ---------- */
+/* Eight small stills a visit (about 20 KB each). The deck is shuffled once and dealt in order, so nothing repeats until all of it has been seen. */
+function deal() {
+  const all = spaces.flatMap(s => s.shots?.length && s.type === 'recipe' ? s.shots.map((_, i) => `media/${s.k}-${i + 1}.webp`) : []); let d = store.get('deck', []).filter(u => all.includes(u));
+  if (d.length < 8) d = [...d, ...mix(all.filter(u => !d.includes(u)), 1 + Math.floor(Math.random() * 1e6))]; store.set('deck', d.slice(8)); return d.slice(0, 8);
+}
 async function intro() {
-  let had = false; try { had = sessionStorage.getItem('sloosh-in'); sessionStorage.setItem('sloosh-in', '1'); } catch { had = window.name === 'sloosh-in'; window.name = 'sloosh-in'; }
-  if (had || calm.matches || nowHash !== 'home' || document.visibilityState === 'hidden') return;
+  if (calm.matches || nowHash !== 'home' || document.visibilityState === 'hidden') return;
   const tiles = $$('[data-flow] .grid:first-child .tile').slice(0, 9); if (tiles.length < 9) return;
   const el = document.createElement('div'); el.className = 'intro'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i class="bg"></i><div class="cut"></div>'; document.body.append(el);
   let gone = false; const end = () => { if (gone) return; gone = true; el.remove(); ev.forEach(t => removeEventListener(t, end, true)); }, ev = ['pointerdown', 'keydown', 'wheel', 'touchstart']; ev.forEach(t => addEventListener(t, end, { capture: true, passive: true }));
-  const srcs = tiles.map(t => $('img', t).src), pics = srcs.map(s => Object.assign(new Image(), { src: s, alt: '' }));
-  await Promise.race([Promise.all(pics.map(p => p.decode().catch(() => {}))), new Promise(r => setTimeout(r, 1100))]); if (gone) return;
-  const ready = pics.filter(p => p.complete && p.naturalWidth); if (ready.length < 5) return end();
+  const srcs = tiles.map(t => t.matches('.join') ? '' : $('img', t).src), pics = deal().map(s => Object.assign(new Image(), { fetchPriority: 'high', src: s, alt: '' })), land = Promise.all(srcs.filter(Boolean).map(s => Object.assign(new Image(), { src: s }).decode().catch(() => {})));
+  await Promise.race([Promise.all(pics.map(p => p.decode().catch(() => {}))), new Promise(r => setTimeout(r, 900))]); if (gone) return;
+  const ready = pics.filter(p => p.complete && p.naturalWidth); if (ready.length < 4) return end();
   const cut = $('.cut', el); cut.append(...ready); const wait = ms => new Promise(r => setTimeout(r, ms));
-  for (let i = 0; i < 9; i++) { ready.forEach((p, j) => { p.style.visibility = j === i % ready.length ? 'visible' : 'hidden'; }); await wait(i < 2 ? 150 : 92); if (gone) return; }
+  for (let i = 0; i < 8; i++) { ready.forEach((p, j) => { p.style.visibility = j === i % ready.length ? 'visible' : 'hidden'; }); await wait(i < 2 ? 150 : 92); if (gone) return; }
+  await Promise.race([land, wait(500)]); if (gone) return;
   const f = cut.getBoundingClientRect(), cw = f.width / 3, ch = f.height / 3, last = [];
   tiles.forEach((t, i) => {
+    if (!srcs[i]) return;
     const r = t.getBoundingClientRect(), d = document.createElement('div'); d.className = 'fly'; d.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; d.innerHTML = `<img src="${srcs[i]}" alt="">`; el.append(d);
     const c = i % 3, w = Math.floor(i / 3), k = Math.max(cw / r.width, ch / r.height), ix = (r.width - cw / k) / 2, iy = (r.height - ch / k) / 2;
     const at = g => `translate(${f.left + c * cw + (c - 1) * g + cw / 2 - r.left - r.width / 2}px,${f.top + w * ch + (w - 1) * g + ch / 2 - r.top - r.height / 2}px) scale(${k})`, clip = `inset(${iy}px ${ix}px round ${8 / k}px)`;
@@ -714,8 +721,8 @@ async function intro() {
 }
 $$('.top~[popover]:not(#pop-agent)').forEach(p => p.addEventListener('beforetoggle', e => { if (e.newState === 'open') p.style.top = $('.top').getBoundingClientRect().bottom + 2 + 'px'; }));
 /* The next picture is fetched as soon as a pointer rests on it, so opening never waits. */
-document.addEventListener('pointerover', e => { const a = e.target.closest?.('a[data-piece]'); if (!a || a._got) return; a._got = 1; const s = find(a.dataset.piece); if (s && s.type !== 'mine') new Image().src = `media/${s.out[0]}.webp`; }, { passive: true });
+document.addEventListener('pointerover', e => { const a = e.target.closest?.('a[data-piece]'); if (!a || a._got) return; a._got = 1; const s = find(a.dataset.piece); if (s?.out[0]) new Image().src = `media/${s.out[0]}.webp`; }, { passive: true });
 addEventListener('resize', () => place($('.links [aria-current]')));
-sale(); shell(); go().then(intro);
+sale(); shell(); go().then(intro).catch(() => {}).finally(() => { document.documentElement.classList.add('up'); const c = $('.jn'); if (c?._in) { c._t = 0; gleam(c); } });
 })();
 

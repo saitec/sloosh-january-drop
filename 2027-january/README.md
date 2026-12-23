@@ -1,4 +1,4 @@
-# January edition
+# Sloosh Spaces Remix, January 2027
 
 A working design of the new Sloosh web app. Read [the thesis](THESIS.md) first.
 
@@ -33,10 +33,14 @@ Then go to http://localhost:4703. No build and nothing to install.
 
 ## Posts from X
 
-They play from X's own embed, so they need a normal web page. Inside a claude.ai artifact X is blocked, and each post shows its lesson's name and a **Watch on X** button instead.
+Each post is one screenshot in `site/media/posts`, with a link to the real thing. To add one, put it in `site/posts.js`, then:
+
+```bash
+EXE=/path/to/chrome node tools/posts.cjs POST_ID
+```
 
 ## Before it goes public
 
-Some pictures and films come from other places, such as model makers' own demos. Get permission or replace them first. The agent and Google marks belong to their owners.
+Some pictures and films come from other places, such as model makers' own demos and the X screenshots. Get permission or replace them first. The agent and Google marks belong to their owners.
 
 Icons: [Lobe Icons](https://github.com/lobehub/lobe-icons), MIT. Zdog: MIT. Outfit and JetBrains Mono: Open Font Licence, in `site/fonts`.
