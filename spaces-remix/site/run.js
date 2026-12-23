@@ -7,7 +7,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const backend = {
     preview: true,
-    quote: async ({ model, secs, pictures }) => { const r = window.SLOOSH_PLANS.rate; return Math.ceil(pictures ? pictures * r.picture : secs * (/^Kling/.test(model) ? r.kling : r.second)); },
+    quote: async ({ model, secs, pictures, fee = 0 }) => { const r = window.SLOOSH_PLANS.rate; return fee + Math.ceil(pictures ? pictures * r.picture : secs * (/^Kling/.test(model) ? r.kling : r.second)); },
     start: async job => ({ id: 'preview-' + job.k + '-' + Date.now().toString(36) }),
     watch: async (id, on) => { await wait(900); on({ state: 'making', p: 0 }); const T = 7000, t0 = performance.now(); for (;;) { const p = Math.min(1, (performance.now() - t0) / T); on({ state: 'making', p }); if (p === 1) break; await wait(160); } on({ state: 'done' }); }
   };

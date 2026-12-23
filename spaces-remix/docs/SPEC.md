@@ -21,7 +21,7 @@ Everything in this spec is judged by that one number (section 7).
 | 3 | Run on Sloosh and Continue with your agent are equal | Two buttons, one above the other, same width and height, bottom right | Measured sizes differ by 0 px |
 | 4 | Some things can't run on Sloosh | 3D shows only the agent button, set to ChatGPT | No Run button on any 3D Space |
 | 5 | One click gives the first result, refining happens in the agent | Run flow that ends in "Want to refine it?" | No chat box anywhere in the web app |
-| 6 | Spaces arrive as monthly drops | One tab in Spaces, first in the row, with 3D and Animation under it. 3D first | Adding a drop is one object in `drops.js` |
+| 6 | Spaces arrive as monthly drops | 3D and Animation are the first two tabs in Spaces, in yellow | Adding a drop is one object in `drops.js` |
 | 7 | Warehouse set-up is never forced | Offered while the first thing is being made, for more free credits | It never blocks a step |
 | 8 | Get Pro is one flow | Credits, sale, "short of credits", Get Pro and Plans all open the same screen | One function draws every price |
 | 9 | Keep the web features | Apps holds all of them, and each says how to start | Every app in the live menu is in ours |
@@ -66,7 +66,7 @@ Proof: one plan is picked at a time, one main button, every number comes from `p
 Proof: every app has a first step written as something she does.
 
 **S10. This month.** A returning person sees a new drop with a new look.
-Proof: one tab in Spaces, two themes under it, 3D first. `#drop-3d` and `#drop-animation` link straight to them.
+Proof: 3D and Animation come first in the row. `#drop-3d` and `#drop-animation` link straight to them.
 
 **S11. Phone.** All of the above with one thumb.
 Proof: both buttons are full width, one above the other, on a solid bar. Nothing overflows at 320.
@@ -131,10 +131,11 @@ So **the free credits on sign-up cover one 5 second Kling run**. That is the fir
 
 ## 5. Screens
 
-- **Spaces.** A row of tabs, then the feed. The first tab is the drop. Work leads, words are labels.
-- **The drop tab.** A small disco ball you can spin, 3D or Animation, one line on how it's made, then the grid. Our own 3D objects come before posts from X, which are mostly text.
+- **Spaces.** A row of tabs, then the feed. 3D and Animation come first. Work leads, words are labels.
+- **3D and Animation.** One line on how it's made, then the grid. Our own 3D objects come before posts from X, which are mostly text.
 - **A Space.** Stage left, short rail right, timeline under it. Run on Sloosh above Continue with your agent. A maker's coins always say "earned", so nobody reads them as a price.
-- **Discover.** What each model can do. Same as before, with more room at the sides.
+- **Discover.** One big film with a maker beside it, every model, templates by type, what people post, and the news. Templates are our own films in formats we saw elsewhere; each links to the original.
+- **Yellow.** One small accent in a view: the main button, a tick, a coin. Never a whole panel. The main button gets slightly darker at its foot.
 - **Apps.** Warehouse is a crate your logo, colours, type and photos drop into. Your agent is four keys. Then six features with pictures, nine quick jobs, and prompt sheets, which is where Lessons went.
 - **Plans.** Two sliders, a pile of coins that grows, the plan that fits, one button. The four plans sit below.
 
@@ -144,13 +145,13 @@ Width: `--edge: max(12px, 7vw)` from 900 px up, capped so content never passes 1
 
 | Piece | File | Made with | Runs when |
 |---|---|---|---|
-| Coin | `coin.js` | Zdog, SVG | on screen. It rests on the sparkle |
-| Coin pile, brand crate | `things.js` | Zdog, canvas | on screen and something moves |
+| Coin, coin pile | `coin.js`, `toy.js` | canvas, flat tones | on screen. It rests on the sparkle |
+| Crate, letterbox, plug and the rest | `objects.js` | SVG | on screen, once each, then again when pressed |
 | Disco ball | `ball.js` | canvas, flat tones | on screen. Drag to spin |
 | Film clearing out of dots | `dots.js` | WebGL | only while a run is being made |
 | Rolling digits | `odo()` in `app.js` | CSS | a slider moves |
 
-Zdog loads when a page needs it, never before the first picture. Without canvas or WebGL the pages still work.
+They load when a page needs them, never before the first picture. Without canvas or WebGL the pages still work.
 
 ## 6. Speed budget
 

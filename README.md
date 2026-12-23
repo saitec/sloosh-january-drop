@@ -36,13 +36,13 @@ First at the top. The order is my first pass, by how much a brand would feel it 
 
 One door for everyone, new or returning. Pick Claude or another agent, Google, or email. It remembers which one you used last. Work emails get 50% more credits. On a phone it is just the door, with nothing to wait for.
 
-Press the critter and it ducks out of sight. Someone else pops up. Try to farm credits with a throwaway email and you meet the raccoon.
+Press the object and it plays again. Try to farm credits with a throwaway email and you meet a fake nose and glasses.
 
 ![Ah ah ah! No farming credits](sign-up/site/shots/caught-wide.webp)
 
 ### 2. Spaces Remix
 
-A Space is finished work you can use again: the result, the steps and the request behind it. Find one, press **Run on Sloosh** for one click, or **Continue with Claude** to make it your own. This month's drop is a tab: 3D and Animation. Read [what we believe](spaces-remix/THESIS.md) and [how it's built](spaces-remix/docs/SPEC.md).
+A Space is finished work you can use again: the result, the steps and the request behind it. Find one, press **Run on Sloosh** for one click, or **Continue with Claude** to make it your own. 3D and Animation come first, and Discover has 44 templates to start from. Read [what we believe](spaces-remix/THESIS.md) and [how it's built](spaces-remix/docs/SPEC.md).
 
 **Three front doors to test:** add `?v=a`, `?v=b` or `?v=c` to the address.
 
