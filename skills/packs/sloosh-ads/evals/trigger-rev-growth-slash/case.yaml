@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-rev-growth-slash
+description: A bare /rev-growth prompt with a brand, relationship and market loads rev-growth, not plain web research.
+tags: [trigger]
+runs: 2
