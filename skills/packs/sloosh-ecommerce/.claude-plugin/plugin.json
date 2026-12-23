@@ -1,0 +1,24 @@
+{
+    "name": "sloosh-ecommerce",
+    "displayName": "Sloosh ecommerce",
+    "version": "0.1.3",
+    "description": "Make marketplace and storefront images with Sloosh: Amazon listing sets, white-background images, multi-angle shots, colourways, ghost mannequin, try-on, lookbooks, food photos, room scenes and collection banners. The assistant asks for your approval before any paid work.",
+    "author": {
+        "name": "ShopOS",
+        "url": "https://sloosh.ai"
+    },
+    "homepage": "https://sloosh.ai/mcp",
+    "license": "MIT",
+    "keywords": [
+        "sloosh",
+        "ecommerce",
+        "amazon",
+        "product-photography",
+        "fashion",
+        "marketplace"
+    ],
+    "icon": "./assets/sloosh.png",
+    "repository": "https://github.com/Shop-OS/sloosh-plugin",
+    "privacyPolicyUrl": "https://sloosh.ai/privacy-policy",
+    "dependencies": ["sloosh"]
+}
