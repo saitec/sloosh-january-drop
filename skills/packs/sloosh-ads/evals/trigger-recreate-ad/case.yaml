@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-recreate-ad
+description: A request to make an ad like a shared Instagram Reel for the user's own product loads recreate-ad.
+tags: [trigger]
+runs: 2
