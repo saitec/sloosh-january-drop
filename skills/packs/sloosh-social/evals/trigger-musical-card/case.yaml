@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trigger-musical-card
+description: An animated greeting with an original song for one person loads musical-card.
+tags: [trigger]
+runs: 2
