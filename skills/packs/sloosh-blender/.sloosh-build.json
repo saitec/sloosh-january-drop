@@ -1,0 +1,22 @@
+{
+    "generatedFrom": "Shop-OS/shopos-backend-ts apps/spacelab-mcp/plugins",
+    "files": {
+        "packs/sloosh-blender/.claude-plugin/plugin.json": "695fdd862119faa7e27a69504edecd729f734eeeafb794cea9c3948890d5669d",
+        "packs/sloosh-blender/.mcp.json": "b221ca3a6962dcd6a3dcd08b9073f78d6f04507a2fbadfaaefad0dedbabd761f",
+        "packs/sloosh-blender/LICENSE": "c83345781c3f0bbfdbec98959117d197ea95712b141cc1f23f612fd62d7ed82f",
+        "packs/sloosh-blender/README.md": "b1d7eb0c2e8fc93a369fd8d42f82f297e61f87e9d5aac72ca75ab4cb129e2511",
+        "packs/sloosh-blender/assets/sloosh.png": "04015771db60ecee2a255396226c6a7a30c62c1d28f90a0d13604a0d60b2ee92",
+        "packs/sloosh-blender/evals/no-trigger-photo-clip/case.yaml": "f7b2e54ef9181c2bf7a125f3acde158baa1aaf82693e80653ac1dcb048755a38",
+        "packs/sloosh-blender/evals/no-trigger-photo-clip/graders/no-pack-skill.md": "3efb862718540a440514d4e06e70fd216b2ef3697e6d4024e96c38885fe9244a",
+        "packs/sloosh-blender/evals/no-trigger-photo-clip/prompt.md": "6e89790024b46c59de71f27254c3a5d94cd813273fed325223b4d15e1b3b0586",
+        "packs/sloosh-blender/evals/no-trigger-product-turntable/case.yaml": "b83b78fccdfc3798d0bbd281e265d0f2549bcdacae848a127185e8f894a5f8be",
+        "packs/sloosh-blender/evals/no-trigger-product-turntable/graders/no-pack-skill.md": "3efb862718540a440514d4e06e70fd216b2ef3697e6d4024e96c38885fe9244a",
+        "packs/sloosh-blender/evals/no-trigger-product-turntable/prompt.md": "9c9aa76d1908f2ab5eff0324881d2f5874084bad2449c385cd60fcb108c99fbd",
+        "packs/sloosh-blender/evals/trigger-blender-previz/case.yaml": "a242d34285d6df71896c9f0fe44ec6e0175f10e8990651325d2a36cfffb1da16",
+        "packs/sloosh-blender/evals/trigger-blender-previz/graders/no-generate.md": "b6c9a0f1d3bae21786c87194a0ab780545accdf07af25392a6dee8f8260c963b",
+        "packs/sloosh-blender/evals/trigger-blender-previz/graders/skill-blender-previz.md": "beb0c5fc32f70e5c29faff31d06bb9044ce3979113ac18c22d40228c5f0fd441",
+        "packs/sloosh-blender/evals/trigger-blender-previz/prompt.md": "a1f86b4dfa79f290e5b98e7cef3a28e663e937c811dd47e785d24dfbc35ced92",
+        "packs/sloosh-blender/servers/sloosh-blender.mcpb": "2c46a8fdd07134b2ca0eb030b90a2486c7127d8598f0896c961702478eaaab51",
+        "packs/sloosh-blender/skills/blender-previz/SKILL.md": "7c2c8aeed331cbf41a1fc5798c9d9923c2290cc069a311fbd103f9dcf47d1032"
+    }
+}

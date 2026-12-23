@@ -1,0 +1,25 @@
+{
+    "name": "sloosh-blender",
+    "displayName": "Sloosh for Blender",
+    "version": "0.1.2",
+    "description": "Plan a shot in your own Blender with Claude, then turn the previz into a finished video with Sloosh that follows its camera move. Blender runs in the background on your computer. Works in Claude Code only, with Node.js 20 or later and Blender 4.2 or later. The assistant asks for your approval before any paid work.",
+    "author": {
+        "name": "ShopOS",
+        "url": "https://sloosh.ai"
+    },
+    "homepage": "https://sloosh.ai/mcp",
+    "license": "MIT",
+    "keywords": [
+        "sloosh",
+        "blender",
+        "previz",
+        "camera-move",
+        "3d",
+        "video"
+    ],
+    "icon": "./assets/sloosh.png",
+    "repository": "https://github.com/Shop-OS/sloosh-plugin",
+    "privacyPolicyUrl": "https://sloosh.ai/privacy-policy",
+    "dependencies": ["sloosh"],
+    "mcpServers": ["./.mcp.json", "./servers/sloosh-blender.mcpb"]
+}
