@@ -42,9 +42,11 @@ Press the critter and it ducks out of sight. Someone else pops up. Try to farm c
 
 ### 2. Spaces Remix
 
-A Space is finished work you can use again: the result, the steps and the request behind it. Find one, press **Continue with Claude**, and make your own. Read [what we believe](spaces-remix/THESIS.md).
+A Space is finished work you can use again: the result, the steps and the request behind it. Find one, press **Run on Sloosh** for one click, or **Continue with Claude** to make it your own. This month's drop is a tab: 3D and Animation. Read [what we believe](spaces-remix/THESIS.md) and [how it's built](spaces-remix/docs/SPEC.md).
 
-**One idea to decide on:** the coin on the sign-up card turns as you scroll, with the S on one side and the sparkle on the other. Add `?card=cat` to the address to see the first version, with the cat.
+**Three front doors to test:** add `?v=a`, `?v=b` or `?v=c` to the address.
+
+**One idea to decide on:** the coin on the sign-up card turns as you scroll, with the sparkle on the front and the S on the back. Add `?card=cat` to the address to see the first version, with the cat.
 
 ![Spaces Remix](pictures/spaces-remix.webp)
 

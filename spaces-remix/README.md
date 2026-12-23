@@ -1,6 +1,6 @@
 # Sloosh Spaces Remix, January 2027
 
-A working design of the new Sloosh web app. Read [the thesis](THESIS.md) first.
+A working design of the new Sloosh web app. Read [the thesis](THESIS.md) first, then [the build spec](docs/SPEC.md): stories, states, speed and the test.
 
 ## Open it
 
@@ -10,6 +10,10 @@ node tools/range.cjs
 
 Then go to http://localhost:4703. No build and nothing to install.
 
+## Three front doors
+
+Add `?v=a` for Spaces, `?v=b` for Discover first, or `?v=c` for Spaces with the apps on top. The menu can switch them too. Everything behind the door is the same.
+
 ## Where things are
 
 | File | What it holds |
@@ -18,9 +22,15 @@ Then go to http://localhost:4703. No build and nothing to install.
 | `site/brand.js` | Ads and techniques |
 | `site/posts.js` | Posts from X, each with its lesson |
 | `site/discover.js` | What the models can do |
-| `site/config.js` | What sits behind an invite, and the picture on the sign-up card (`coin` or `cat`) |
+| `site/drops.js` | The monthly drop. Add one object for the next one |
+| `site/apps.js` | What's in Apps |
+| `site/plans.js` | Every price, copied from sloosh.ai on 23 December 2026 |
+| `site/run.js` | One-click runs. Three functions to connect to the real thing |
+| `site/ab.js`, `tools/ab.cjs` | Who sees which front door, and the maths to read the result |
+| `site/config.js` | The sign-up card's picture (`coin` or `cat`), and where test events go |
 | `site/app.js`, `site/site.css` | The pages and how they look |
-| `site/coin.js` | The 3D coin, drawn with [Zdog](https://zzz.dog) |
+| `site/coin.js`, `site/things.js` | The coin, the coin pile and the brand crate, drawn with [Zdog](https://zzz.dog) |
+| `site/ball.js` | The disco ball |
 | `tools/use.cjs`, `tools/new.cjs` | Checks that use the site like a person would |
 
 ## What is real and what is not
@@ -28,8 +38,9 @@ Then go to http://localhost:4703. No build and nothing to install.
 - **Real:** the Spaces, their pictures and films, the model names, plans and prices, the sign-up link, the posts on X.
 - **Estimates:** credits per remake, and coins, which are worked out from remake counts.
 - **Drafts by Sloosh:** the lessons beside X posts. We worked them out from the post, not from its maker.
-- **Only in your browser:** saves, shared Spaces, added posts, replies, and the New, Free and Pro preview.
-- **Not wired:** sign-in, payments, coins. The invite gate runs in the browser, so check codes on a server before launch.
+- **Only in your browser:** saves, shared Spaces, added posts, test events, and the New, Free and Pro preview.
+- **Preview only:** Run on Sloosh shows every step but makes nothing and spends nothing. It plays the original film.
+- **Not wired:** sign-in, payments, coins, and the extra credits for setting up a Warehouse.
 
 ## Posts from X
 

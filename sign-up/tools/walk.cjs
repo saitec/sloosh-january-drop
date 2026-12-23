@@ -1,10 +1,10 @@
 /* Click through every screen the way a person would. node tools/walk.cjs, with site/ served on 4703.
-   Needs playwright-core; set PW to its path and EXE to a Chromium if they aren't the usual ones. */
+   PART=0 to 9 runs one screen size, so they can go side by side. Needs playwright-core; set PW to its path and EXE to a Chromium if they aren't the usual ones. */
 const { chromium } = require(process.env.PW || 'playwright-core'); const URL_ = process.env.URL_ || 'http://localhost:4703/';
 let good = 0, all = 0; const ok = (n, v) => { all++; if (v) good++; else console.log('NO ', n); };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.EXE });
-  for (const [w, h] of [[1440, 900], [1280, 720], [1024, 768], [1920, 1080], [390, 844], [375, 667], [360, 640], [320, 640], [768, 1024], [844, 390]]) {
+  for (const [w, h] of [[1440, 900], [1280, 720], [1024, 768], [1920, 1080], [390, 844], [375, 667], [360, 640], [320, 640], [768, 1024], [844, 390]].filter((_, i) => !process.env.PART || i % 10 === +process.env.PART)) {
     const c = await b.newContext({ viewport: { width: w, height: h }, permissions: ['clipboard-read', 'clipboard-write'], hasTouch: w < 700, isMobile: w < 700 }), p = await c.newPage(), bad = []; const T = `${w}x${h} `;
     p.on('pageerror', e => bad.push(e.message)); p.on('response', r => r.status() > 399 && bad.push(r.url())); await c.route(/^https:|^cursor:/, r => r.fulfill({ body: 'away' }));
     const h1 = () => p.textContent('h1'), at = s => p.waitForFunction(s => document.querySelector('.in').dataset.s === s, s, { timeout: 4000 }).then(() => true, () => false);

@@ -4,29 +4,31 @@ January 2027 edition.
 
 **The web app becomes the place where people find Spaces and use them.**
 
-That is all it has to do. The making happens in Claude, ChatGPT or whichever agent someone already uses.
+Sloosh is a creative harness brands trust. It gives any agent taste. If you have an agent, you make things there. If you don't, one click makes the first one here.
 
 ## What we believe
 
 1. **People start from something they like.** So the work comes first, not an empty box.
 2. **A Space is work you can use again.** It holds the result, the steps and the request that made it.
-3. **The agent is where work gets made.** The web app hands over a good starting point and gets out of the way.
+3. **The first result is one click away. The rest happens in your agent.** No chat box in the web app.
 4. **Taste comes from people.** Someone finds it, someone makes it, someone teaches it. They can be three different people.
 5. **Good work should pay its maker.** Share a Space and earn a coin for every new person who makes something from it.
 
-## The one thing on every Space
+## The two buttons on every Space
 
-A big white button, bottom right: **Continue with Claude**. The arrow beside it changes the agent.
+One above the other, the same size: **Run on Sloosh**, with its price in coins, and **Continue with Claude**. The arrow changes the agent.
 
-Everything else on the page is there to make someone want to press it.
+3D is the exception. It's built in code, so it only says **Continue with ChatGPT**.
+
+Everything else on the page is there to make someone want to press one.
 
 ## Three places
 
 | Place | What it is for |
 |---|---|
-| **Spaces** | Work by creators, ready to use. Also ads, techniques, and posts from X with a lesson |
+| **Spaces** | Work by creators, ready to use. The first tab is this month's drop: 3D and Animation for December |
 | **Discover** | What each model can do |
-| **Discussions** | Talking and learning. By invite for now |
+| **Apps** | Everything else Sloosh does, starting with the Warehouse |
 
 ## Where we go next
 
@@ -38,16 +40,16 @@ Everything else on the page is there to make someone want to press it.
 
 ## Rules we keep
 
-- One main button. No prompt box beside the steps.
+- Two buttons, stacked. No prompt box beside the steps.
 - Steps are a timeline, not a paragraph.
 - Few words. If a picture says it, cut the sentence.
 - Always say "about" for credits. Every remake costs a different amount.
-- Coins and credits are separate. Coins count people, credits pay for making.
+- The coin is the picture for credits everywhere. Coins a maker earned always say "earned".
 - Credit the maker, link to the original, never copy someone's video. A screenshot of the post is enough.
 
 ## Still to decide
 
-1. What a coin can be spent on.
+1. Whether a coin you earn is worth one credit. They look the same now, so people will expect it.
 2. How we check that a new person is a real person.
 3. Who picks the posts from X, and what happens when a maker asks us to remove one.
-4. When Discussions opens to everyone.
+4. Which front door wins: Spaces, Discover, or Spaces with the apps on top. [The test](docs/SPEC.md) starts on 11 January.
