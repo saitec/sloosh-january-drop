@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sloosh</title>
+<meta name="claude:search" content="A working redesign of Sloosh, the front page of taste for the internet. People find creative work called Spaces, then make their own in one click or continue in Claude, ChatGPT or another agent. December has a themed drop with two sides, 3D and Animation. Apps shows everything else Sloosh does and where to start. One plans page works out which plan fits what you make. Three versions of the home page are ready to test against each other.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only dark">
+<link rel="preload" href="fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="config.js"></script>
+<script src="ab.js"></script>
+<link rel="stylesheet" href="sloosh.css">
+<link rel="stylesheet" href="site.css">
+<script defer src="data.js"></script>
+<script defer src="discover.js"></script>
+<script defer src="brand.js"></script>
+<script defer src="posts.js"></script>
+<script defer src="drops.js"></script>
+<script defer src="templates.js"></script>
+<script defer src="plans.js"></script>
+<script defer src="apps.js"></script>
+<script defer src="logos.js"></script>
+<script defer src="run.js"></script>
+<script defer src="earn.js"></script>
+<script defer src="app.js"></script>
+<link rel="stylesheet" href="earn.css">
+</head>
+<body data-theme="dark">
+<a class="skip" href="#main" data-skip>Skip to the work</a>
+<aside class="sale" aria-label="New Year offer" hidden><canvas aria-hidden="true"></canvas><a class="sale-a" href="#plans"><b>First month from $1</b><span class="sale-d" aria-hidden="true"></span><span class="sale-n"></span><span class="sale-g"><svg aria-hidden="true"><use href="#i-gift"/></svg>See plans</span></a><button type="button" data-act="no-sale" aria-label="Hide this offer"><svg aria-hidden="true"><use href="#i-x"/></svg></button></aside>
+<header class="top">
+  <nav class="bar" aria-label="Main">
+    <div class="lead"><a class="mark" href="#home" aria-label="Sloosh, home"><img src="img/sloosh-wordmark.svg" width="67" height="30" alt="Sloosh"></a>
+    <div class="links" data-nav></div></div>
+    <label class="find"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search work, models, creators" aria-label="Search"><kbd>/</kbd></label>
+    <div class="tools">
+      <button class="round find-open" type="button" data-act="find" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+      <a class="credits" href="#plans" data-credits></a>
+      <a class="sl-btn sl-btn--primary go-up" href="https://sloosh.ai/sign-up" target="_blank" rel="noopener" data-new data-act="signup" aria-label="Continue. Free credits"><span class="su"><span>Free credits</span><span>Continue</span></span></a>
+      <button class="round menu-b" type="button" popovertarget="pop-menu" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </nav>
+</header>
+<div id="pop-apps" class="pop pop--apps" popover aria-label="Apps"></div>
+<div id="pop-menu" class="pop pop--menu" popover aria-label="Menu">
+  <div data-menu></div>
+  <div class="row"><span>Click sounds</span><button class="sl-mute" type="button" data-sl-mute aria-pressed="false" aria-label="Turn sound off"><svg class="on"><use href="#i-sound"/></svg><svg class="off"><use href="#i-mute"/></svg></button></div>
+  <div class="legal"><a href="https://sloosh.ai/terms-of-use" target="_blank" rel="noopener">Terms</a><a href="https://sloosh.ai/privacy-policy" target="_blank" rel="noopener">Privacy</a></div>
+  <div class="row demo"><span>Preview as</span><div class="seg" data-plan-seg><button type="button" data-act="plan" data-v="new">New</button><button type="button" data-act="plan" data-v="free">Free</button><button type="button" data-act="plan" data-v="pro">Pro</button></div></div>
+  <div class="row demo"><span>Home version</span><div class="seg" data-ver-seg><button type="button" data-act="ver" data-v="a">A</button><button type="button" data-act="ver" data-v="b">B</button><button type="button" data-act="ver" data-v="c">C</button></div></div>
+</div>
+<main id="main" tabindex="-1"></main>
+<nav class="tabs" aria-label="Main, bottom" data-tabs></nav>
+<div class="dock" data-dock hidden><button class="sl-btn sl-btn--primary dock-r" type="button" data-act="run" data-runb hidden></button>
+  <div class="dock-b"><a class="sl-btn sl-btn--48" data-act="go" data-go></a><button class="sl-btn sl-btn--48 dock-up" type="button" popovertarget="pop-agent" aria-haspopup="menu" aria-expanded="false" aria-label="Pick another agent"><svg aria-hidden="true"><use href="#i-up"/></svg></button></div><span class="vh" role="status" data-said></span></div>
+<div id="pop-agent" class="pop pop--menu pop--agent" popover role="menu" aria-label="Pick your agent"><div data-agents></div><hr><a role="menuitem" href="https://sloosh.ai/mcp" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-link"/></svg>Connect Sloosh to it</a></div>
+<div class="toasts" role="status" aria-live="polite"></div>
+<dialog id="dlg" class="dlg" aria-labelledby="dlg-h"></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="icons"></defs></svg>
+<noscript><p style="padding:24px">Sloosh needs JavaScript to show the work.</p></noscript>
+</body>
+</html>
