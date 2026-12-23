@@ -1,0 +1,49 @@
+<svg viewBox="0 0 1080 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="app-title app-desc" width="1080" height="336" font-family="Outfit, system-ui, sans-serif">
+<title id="app-title">The whole app</title><desc id="app-desc">From signing in to an open file, with set-up and the no-brand page on the way.</desc>
+<rect width="100%" height="100%" fill="#FAFAFA"/><defs><marker id="app-a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0 0, 8 4, 0 8" fill="#0A0A0A"/></marker></defs>
+<path d="M 22 164 L 48 164" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#app-a)"/>
+<path d="M 184 152 L 264 152" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#app-a)"/>
+<path d="M 264 176 L 184 176" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#app-a)"/>
+<path d="M 400 164 L 480 164" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#app-a)"/>
+<path d="M 616 152 L 696 152" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#app-a)"/>
+<path d="M 696 176 L 616 176" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#app-a)"/>
+<path d="M 832 152 L 912 152" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#app-a)"/>
+<path d="M 912 176 L 832 176" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#app-a)"/>
+<path d="M 332 128 L 332 56 Q 332 48 340 48 L 372 48" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#app-a)"/>
+<path d="M 508 48 L 540 48 Q 548 48 548 56 L 548 128" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#app-a)"/>
+<path d="M 332 200 L 332 248" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#app-a)"/>
+<text x="224.0" y="144" font-size="11" fill="#5C5C5C" text-anchor="middle">Signed in</text>
+<text x="224.0" y="192" font-size="11" fill="#5C5C5C" text-anchor="middle">Signed out</text>
+<text x="440.0" y="156" font-size="11" fill="#5C5C5C" text-anchor="middle">Brand ready</text>
+<text x="656.0" y="144" font-size="11" fill="#5C5C5C" text-anchor="middle">Open</text>
+<text x="656.0" y="192" font-size="11" fill="#5C5C5C" text-anchor="middle">Back</text>
+<text x="872.0" y="144" font-size="11" fill="#5C5C5C" text-anchor="middle">Open</text>
+<text x="872.0" y="192" font-size="11" fill="#5C5C5C" text-anchor="middle">Close</text>
+<text x="322" y="92" font-size="11" fill="#5C5C5C" text-anchor="end">Not set up yet</text>
+<text x="558" y="92" font-size="11" fill="#5C5C5C" text-anchor="start">Finished</text>
+<text x="342" y="228" font-size="11" fill="#5C5C5C" text-anchor="start">No brand</text>
+<circle cx="16" cy="164" r="6" fill="#0A0A0A"/>
+<rect x="48" y="128" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="116.0" y="162.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Sign in</text>
+<text x="116.0" y="180.0" font-size="11" fill="#5C5C5C" text-anchor="middle">code or Google</text>
+<rect x="264" y="128" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="332.0" y="162.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Opening</text>
+<text x="332.0" y="180.0" font-size="11" fill="#5C5C5C" text-anchor="middle">finds the brand</text>
+<rect x="480" y="128" width="136" height="72" rx="8" fill="#FECC15" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="548.0" y="162.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Warehouse</text>
+<text x="548.0" y="180.0" font-size="11" fill="#0A0A0A" text-anchor="middle">home</text>
+<rect x="696" y="128" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="764.0" y="162.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Folder</text>
+<text x="764.0" y="180.0" font-size="11" fill="#5C5C5C" text-anchor="middle">or a moodboard</text>
+<rect x="912" y="128" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="980.0" y="162.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">File</text>
+<text x="980.0" y="180.0" font-size="11" fill="#5C5C5C" text-anchor="middle">opens on top</text>
+<rect x="372" y="16" width="136" height="64" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="440.0" y="46.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Set-up</text>
+<text x="440.0" y="64.0" font-size="11" fill="#5C5C5C" text-anchor="middle">staff only, 4 steps</text>
+<rect x="264" y="248" width="136" height="64" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="332.0" y="278.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">No Warehouse</text>
+<text x="332.0" y="296.0" font-size="11" fill="#5C5C5C" text-anchor="middle">ask for an invite</text>
+<text x="480" y="276" font-size="12" fill="#5C5C5C">Every page also opens Search, the brand, Settings and Trash,</text>
+<text x="480" y="294" font-size="12" fill="#5C5C5C">and carries on in your agent.</text>
+</svg>

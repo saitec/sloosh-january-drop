@@ -1,0 +1,36 @@
+<svg viewBox="0 0 1080 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="setup-title setup-desc" width="1080" height="176" font-family="Outfit, system-ui, sans-serif">
+<title id="setup-title">Set-up</title><desc id="setup-desc">Four steps, each with a way back. The read carries on while you do the rest.</desc>
+<rect width="100%" height="100%" fill="#FAFAFA"/><defs><marker id="setup-a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0 0, 8 4, 0 8" fill="#0A0A0A"/></marker></defs>
+<path d="M 22 84 L 48 84" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#setup-a)"/>
+<path d="M 184 72 L 264 72" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#setup-a)"/>
+<path d="M 264 96 L 184 96" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#setup-a)"/>
+<path d="M 400 72 L 480 72" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#setup-a)"/>
+<path d="M 480 96 L 400 96" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#setup-a)"/>
+<path d="M 616 72 L 696 72" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#setup-a)"/>
+<path d="M 696 96 L 616 96" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#setup-a)"/>
+<path d="M 832 84 L 912 84" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#setup-a)"/>
+<text x="224.0" y="64" font-size="11" fill="#5C5C5C" text-anchor="middle">Read it</text>
+<text x="224.0" y="112" font-size="11" fill="#5C5C5C" text-anchor="middle">Back</text>
+<text x="440.0" y="64" font-size="11" fill="#5C5C5C" text-anchor="middle">Continue</text>
+<text x="440.0" y="112" font-size="11" fill="#5C5C5C" text-anchor="middle">Back</text>
+<text x="656.0" y="64" font-size="11" fill="#5C5C5C" text-anchor="middle">Continue</text>
+<text x="656.0" y="112" font-size="11" fill="#5C5C5C" text-anchor="middle">Back</text>
+<text x="872.0" y="76" font-size="11" fill="#5C5C5C" text-anchor="middle">Open</text>
+<rect x="48" y="48" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="116.0" y="82.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Your brand</text>
+<text x="116.0" y="100.0" font-size="11" fill="#5C5C5C" text-anchor="middle">name and website</text>
+<rect x="264" y="48" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="332.0" y="82.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Reading</text>
+<text x="332.0" y="100.0" font-size="11" fill="#5C5C5C" text-anchor="middle">a few minutes</text>
+<rect x="480" y="48" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="548.0" y="82.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Your files</text>
+<text x="548.0" y="100.0" font-size="11" fill="#5C5C5C" text-anchor="middle">or skip</text>
+<rect x="696" y="48" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="764.0" y="82.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Connect</text>
+<text x="764.0" y="100.0" font-size="11" fill="#5C5C5C" text-anchor="middle">any agent</text>
+<rect x="912" y="48" width="136" height="72" rx="8" fill="#FECC15" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="980.0" y="82.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Warehouse</text>
+<text x="980.0" y="100.0" font-size="11" fill="#0A0A0A" text-anchor="middle">home</text>
+<circle cx="16" cy="84" r="6" fill="#0A0A0A"/>
+<text x="264" y="152" font-size="12" fill="#5C5C5C">The read runs on the server, so Continue never waits for it.</text>
+</svg>

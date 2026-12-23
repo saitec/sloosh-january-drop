@@ -1,0 +1,31 @@
+<svg viewBox="0 0 1080 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="source-title source-desc" width="1080" height="232" font-family="Outfit, system-ui, sans-serif">
+<title id="source-title">One source being read</title><desc id="source-desc">Website, Instagram, YouTube or Meta ads: waiting, reading, then in, failed or skipped.</desc>
+<rect width="100%" height="100%" fill="#FAFAFA"/><defs><marker id="source-a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0 0, 8 4, 0 8" fill="#0A0A0A"/></marker></defs>
+<path d="M 22 68 L 48 68" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#source-a)"/>
+<path d="M 184 68 L 264 68" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#source-a)"/>
+<path d="M 400 68 L 480 68" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#source-a)"/>
+<path d="M 332 104 L 332 144" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#source-a)"/>
+<path d="M 400 180 L 480 180" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#source-a)"/>
+<path d="M 264 180 L 124 180 Q 116 180 116 172 L 116 104" fill="none" stroke="#0A0A0A" stroke-width="1.4" marker-end="url(#source-a)"/>
+<text x="224.0" y="60" font-size="11" fill="#5C5C5C" text-anchor="middle">Starts</text>
+<text x="440.0" y="60" font-size="11" fill="#5C5C5C" text-anchor="middle">Done</text>
+<text x="342" y="128" font-size="11" fill="#5C5C5C" text-anchor="start">Can’t read</text>
+<text x="440.0" y="172" font-size="11" fill="#5C5C5C" text-anchor="middle">Skip</text>
+<text x="190" y="196" font-size="11" fill="#5C5C5C" text-anchor="middle">Try again</text>
+<circle cx="16" cy="68" r="6" fill="#0A0A0A"/>
+<rect x="48" y="32" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="116.0" y="73.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Waiting</text>
+<rect x="264" y="32" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="332.0" y="66.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Reading</text>
+<text x="332.0" y="84.0" font-size="11" fill="#5C5C5C" text-anchor="middle">counts files</text>
+<rect x="480" y="32" width="136" height="72" rx="8" fill="#FECC15" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="548.0" y="66.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">In</text>
+<text x="548.0" y="84.0" font-size="11" fill="#0A0A0A" text-anchor="middle">files are filed</text>
+<rect x="264" y="144" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="332.0" y="178.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Failed</text>
+<text x="332.0" y="196.0" font-size="11" fill="#5C5C5C" text-anchor="middle">says so</text>
+<rect x="480" y="144" width="136" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.2"/>
+<text x="548.0" y="185.0" font-size="15" font-weight="600" fill="#0A0A0A" text-anchor="middle">Skipped</text>
+<text x="696" y="64" font-size="12" fill="#5C5C5C">Try again reads the whole brand again</text>
+<text x="696" y="82" font-size="12" fill="#5C5C5C">and uses credits, so it asks first.</text>
+</svg>
