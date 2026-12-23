@@ -102,7 +102,7 @@ Owner:
 
 ## Opening things
 
-This repo is private. Ask Sai if you need to be added.
+This repo is public, so anyone can open it.
 
 Most folders open as a plain page. For example:
 
