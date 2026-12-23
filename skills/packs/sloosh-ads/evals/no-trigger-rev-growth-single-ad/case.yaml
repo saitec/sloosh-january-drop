@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: no-trigger-rev-growth-single-ad
+description: One shared ad to break down and remake does not load rev-growth.
+tags: [trigger, negative]
+runs: 2

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: flow-rev-growth-no-ads
+description: A brand with no ads reports no ads as a seen finding, not a failure, and builds no paid-ads play on missing evidence.
+tags: [flow]
+runs: 2
