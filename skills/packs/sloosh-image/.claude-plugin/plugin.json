@@ -1,0 +1,24 @@
+{
+    "name": "sloosh-image",
+    "displayName": "Sloosh image editing",
+    "version": "0.1.3",
+    "description": "Edit and finish your images with Sloosh: retouch, swap and relight backgrounds, reframe and outpaint, transfer a reference style, and upscale. The assistant asks for your approval before any paid work.",
+    "author": {
+        "name": "ShopOS",
+        "url": "https://sloosh.ai"
+    },
+    "homepage": "https://sloosh.ai/mcp",
+    "license": "MIT",
+    "keywords": [
+        "sloosh",
+        "image-editing",
+        "retouch",
+        "background",
+        "upscale",
+        "outpaint"
+    ],
+    "icon": "./assets/sloosh.png",
+    "repository": "https://github.com/Shop-OS/sloosh-plugin",
+    "privacyPolicyUrl": "https://sloosh.ai/privacy-policy",
+    "dependencies": ["sloosh"]
+}
