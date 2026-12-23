@@ -5,6 +5,7 @@ Everything we are making for Sloosh, in one place. Each edition is its own folde
 | Folder | What it is |
 |---|---|
 | [`2027-january`](2027-january/) | **The January edition.** The web app as a place to find and use Spaces. Start with [the thesis](2027-january/THESIS.md) |
+| [`front-door`](front-door/) | New sign up and login screens in three versions, with before and after |
 | [`shell`](shell/) | One shared screen between a brand and the company working for it. Samples only |
 | [`in-chat`](in-chat/) | Sloosh inside Claude, ChatGPT and other chat apps. Pretend credits |
 
