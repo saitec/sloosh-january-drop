@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><base href="http://localhost:4720/"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<style>
+*{margin:0;box-sizing:border-box}body{font-family:Outfit,sans-serif;background:#444;--y:#FECC15;--k:#0A0A0A;--w:#F7F5EF;--q:#A6A299;color:var(--w)}
+section{position:relative;width:1600px;overflow:hidden;background:var(--k)}h1{font-weight:800;letter-spacing:-.045em;line-height:.96}
+svg{display:block}
+#hero{height:760px}#hero h1{position:absolute;left:80px;top:248px;font-size:124px}#hero p{position:absolute;left:84px;top:540px;font-size:36px;line-height:48px;color:var(--q);width:640px}#hero .sp{position:absolute;right:-260px;top:-120px;width:1000px}#hero img{position:absolute;right:300px;bottom:40px;width:260px}#hero b{position:absolute;left:84px;top:80px;font-weight:600;font-size:28px}
+#shops{height:880px;padding:72px 64px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;background:var(--k)}
+.w{position:relative;height:736px;margin-top:0;border-radius:40px;padding:40px;background:#1B1A18}.w.y{background:var(--y);color:var(--k)}.w small{font-size:24px;font-weight:600;opacity:.72}.w h1{font-size:46px;margin:8px 0 32px;font-weight:700;white-space:nowrap}.w ul{padding:0;list-style:none;display:grid;gap:12px}.w li{display:flex;align-items:baseline;gap:16px;padding:16px 24px;border-radius:20px;background:#2B2925;font-size:26px;font-weight:600;white-space:nowrap}.w.y li{background:var(--k);color:var(--w)}.w li i{font-style:normal;font-weight:400;font-size:21px;color:var(--q)}.w p{position:absolute;left:40px;bottom:40px;width:216px;font-size:26px;line-height:32px;font-weight:500}.w img{position:absolute;right:16px;bottom:24px;height:136px}
+#grow{height:900px;background:var(--y);color:var(--k)}#grow svg{position:absolute;inset:0}#grow text{font-family:Outfit;font-weight:700;font-size:34px;letter-spacing:-.02em}#grow .s{font-weight:500;font-size:24px;letter-spacing:0}
+.card{height:1000px;display:grid;place-content:center;justify-items:start;padding:0 120px;justify-content:start}.card.y{background:var(--y);color:var(--k)}.card h1{font-size:144px;max-width:1240px}.card p{font-size:44px;margin-top:32px;font-weight:500;opacity:.8}.card img{position:absolute;right:88px;bottom:72px;height:260px}
+</style>
+<section id="hero"><svg class="sp" viewBox="0 0 1000 1000"><path id="sp" fill="none" stroke="#FECC15" stroke-width="44" stroke-linecap="round"/></svg><b>shell &nbsp;0.1 alpha</b><h1>Every brand<br>has a shell.</h1><p>Software that grows around what one brand wants.</p></section>
+<section id="shops">
+<div class="w"><small>Workshop 1</small><h1>Pack the harness</h1><ul><li>Warehouse <i>what the brand knows</i></li><li>Skills <i>how to do a job</i></li><li>Workflows <i>jobs in order</i></li><li>Routines <i>jobs on a day</i></li></ul><p>You leave with a plugin and an MCP, installed.</p><img src="critters/hedgehog-swatches.webp"></div>
+<div class="w"><small>Workshop 2</small><h1>Solve one problem</h1><ul><li>One problem <i>said in a line</i></li><li>One number <i>that should move</i></li><li>Build it together <i>in the room</i></li><li>First outputs <i>judged by the brand</i></li></ul><p>You leave with work, and a number to beat.</p><img src="critters/octopus-tools.webp"></div>
+<div class="w y"><small>Workshop 3</small><h1>Set up the shell</h1><ul><li>One company <i>owns the outcome</i></li><li>One screen <i>you both share</i></li><li>Your look <i>from your own CSS</i></li><li>Yours to edit <i>from day one</i></li></ul><p>You leave with software that starts to grow.</p><img src="critters/snail-flag.webp"></div></section>
+<section id="grow"><svg viewBox="0 0 1600 900" id="g"></svg></section>
+<section class="card" data-card="1"><h1>Every brand has a shell.</h1><p>0.1 alpha</p><img src="critters/snail-flag.webp"></section>
+<section class="card y" data-card="2"><h1>Workshop 1. Pack the harness.</h1><p>Warehouse, skills, workflows, routines.</p><img src="critters/hedgehog-swatches.webp"></section>
+<section class="card y" data-card="3"><h1>Workshop 2. Solve one problem.</h1><p>One outcome, and one company that owns it.</p><img src="critters/octopus-tools.webp"></section>
+<section class="card y" data-card="4"><h1>Workshop 3. Set up the shell.</h1><p>The software starts here.</p><img src="critters/snail-flag.webp"></section>
+<section class="card" data-card="5"><h1>One note teaches the next hundred.</h1></section>
+<section class="card" data-card="6"><h1>What customers say becomes work.</h1></section>
+<section class="card" data-card="7"><h1>Ask, and it changes.</h1></section>
+<section class="card y" data-card="8"><h1>Internal first. Storefront later.</h1><p>Sample work and numbers. Nothing is connected yet.</p><img src="critters/snail-flag.webp"></section>
+<script>
+const spiral = (cx, cy, a0, a1, k, r0 = 4) => { let d = ''; for (let a = a0; a <= a1; a += .04) { const r = r0 + a * k; d += (d ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); } return d; };
+document.getElementById('sp').setAttribute('d', spiral(500, 500, .2, Math.PI * 9.2, 15.5));
+// The shell as it grows: a solid line is what 0.1 has, a dashed line is what comes next.
+const cx = 800, cy = 450, k = 17.2, at = (a) => [cx + (4 + a * k) * Math.cos(a), cy + (4 + a * k) * Math.sin(a)], P = Math.PI, now = P * 4.5, end = P * 7;
+const S = [[P * 2.0, 'Harness', 'Workshop 1', 1220, 330], [P * 3.02, 'One problem', 'Workshop 2', 380, 330], [now, 'First shell', '0.1 alpha, this repo', 1220, 700], [P * 5.75, 'The brand’s own software', 'internal, connected', 1160, 130], [end, 'The storefront', 'external, on Shopify', 380, 600]];
+let h = `<path d="${spiral(cx, cy, .2, now, k)}" fill="none" stroke="#0A0A0A" stroke-width="28" stroke-linecap="round"/><path d="${spiral(cx, cy, now + .16, end, k)}" fill="none" stroke="#0A0A0A" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 24"/>`;
+S.forEach(([a, t, s, tx, ty], i) => { const [x, y] = at(a), left = tx < cx, on = i < 3; h += `<path d="M${x} ${y}L${tx + (left ? 16 : -16)} ${ty - 10}" stroke="#FECC15" stroke-width="10"/><path d="M${x} ${y}L${tx + (left ? 16 : -16)} ${ty - 10}" stroke="#0A0A0A" stroke-width="3"/><circle cx="${x}" cy="${y}" r="20" fill="${on ? '#FECC15' : '#FECC15'}" stroke="#0A0A0A" stroke-width="8"/><text x="${tx}" y="${ty}" text-anchor="${left ? 'end' : 'start'}">${t}</text><text class="s" x="${tx}" y="${ty + 34}" text-anchor="${left ? 'end' : 'start'}">${s}</text>`; });
+h += `<text class="s" x="64" y="836"><tspan font-weight="700">Solid line:</tspan> built in 0.1</text><text class="s" x="1536" y="836" text-anchor="end"><tspan font-weight="700">Dots:</tspan> planned</text>`;
+document.getElementById('g').innerHTML = h;
+</script>

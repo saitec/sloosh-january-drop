@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>Test host</title><style>body{margin:0;padding:20px;background:#262624;color:#fff;font:14px sans-serif}iframe{border:0;width:560px;height:200px;display:block}pre{white-space:pre-wrap}</style>
+<iframe id="f" sandbox="allow-scripts allow-same-origin"></iframe><pre id="log"></pre>
+<script type="module">
+// A small chat app: speaks the same protocol Claude does, to the real built card.
+import { Harness, LOOK_TIME } from "../core/harness.js"; import { DEMO, JOBS } from "../core/cards.js"; import { styleOf, HOSTS } from "../web/hosts.js";
+const q = new URLSearchParams(location.search), h = new Harness(DEMO[q.get("person") ?? "max"](), { rate: 3 }), f = document.getElementById("f");
+const wrap = (r) => ({ content: [{ type: "text", text: r.say }], structuredContent: { card: r.card, job: r.job, state: r.state, seq: r.seq }, _meta: r.pass ? { sloosh: { pass: r.pass } } : {} });
+const board = h.look(q.get("do") === "images" ? "image" : "video"); await new Promise((r) => setTimeout(r, LOOK_TIME / 3 + 50)); h.refresh(board.job);
+const looking = q.get("do") === "look", want = q.get("do") ?? "video", { card } = await import("../core/cards.js");
+const first = want === "account" ? h.account() : looking ? h.refresh(board.job) : JOBS[want] ? h.create(want, board.job) : { card: card(want, h.a), say: "", job: null };
+window.seen = []; window.fail = false; window.harness = h; document.documentElement.style.colorScheme = q.get("mode") ?? "dark"; const { page, ...variables } = HOSTS.claude[q.get("mode") ?? "dark"];
+addEventListener("message", (e) => {
+  const m = e.data; if (e.source !== f.contentWindow || !m?.method) return; seen.push(m.method + (m.params?.name ? ":" + (m.params.arguments.press ?? m.params.name) : ""));
+  const ok = (result) => f.contentWindow.postMessage({ jsonrpc: "2.0", id: m.id, result }, "*"), no = (message) => f.contentWindow.postMessage({ jsonrpc: "2.0", id: m.id, error: { code: -32000, message } }, "*"), tell = (method, params) => f.contentWindow.postMessage({ jsonrpc: "2.0", method, params }, "*");
+  if (m.method === "ui/initialize") ok({ protocolVersion: "2026-01-26", hostInfo: { name: "test", version: "1" }, hostCapabilities: { downloadFile: {} }, hostContext: { toolInfo: { tool: { name: looking ? "find_taste" : "create" } }, theme: q.get("mode") ?? "dark", styles: { variables }, displayMode: "inline", availableDisplayModes: ["inline", "fullscreen"] } });
+  else if (m.method === "ui/notifications/initialized") { tell("ui/notifications/tool-input", { arguments: {} }); setTimeout(() => tell("ui/notifications/tool-result", wrap(first)), looking ? 1800 : 0); }
+  else if (m.method === "ui/notifications/size-changed") f.style.height = m.params.height + 4 + "px";
+  else if (m.method === "tools/call") { if (window.fail) return no("down"); const a = m.params.arguments; try { ok(wrap(m.params.name === "sloosh_refresh" ? h.refresh(a.job) : h.press(a.press, a.job, a.pass, a.pick))); } catch (x) { no(x.message); } }
+  else if (m.method === "ui/request-display-mode") { ok({ mode: m.params.mode }); f.style.width = "900px"; tell("ui/notifications/host-context-changed", { displayMode: m.params.mode }); }
+  else if (m.id != null) { window.last = m; ok({}); }
+});
+f.src = "../dist/card.html";
+</script>

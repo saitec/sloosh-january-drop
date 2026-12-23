@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sloosh in any chat</title>
+<meta name="claude:search" content="How the Sloosh MCP works inside a chat app. Try a live chat that looks at five places for taste first, asks for credits above the prompt box, then makes the work. Also every card state as coloured chips, a gallery of what can show inside a chat, and how to run the demo server.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..800&display=swap">
+<link rel="stylesheet" href="card/card.css"><link rel="stylesheet" href="web/page.css"></head>
+<body>
+<nav><a href="#top" class="logo"><span class="eyes"><i></i><i></i></span>Sloosh in any chat</a><div><a href="#how">How it works</a><a href="#states">States</a><a href="#inline">Inline</a><a href="#asks-where">Asking</a><a href="#try">Try it</a></div></nav>
+<main>
+<section id="top" class="hero">
+  <div class="intro"><h1>It looks first. Then it makes.</h1></div>
+  <div class="live">
+    <div id="chat" class="chat"><div id="thread" aria-live="polite"></div><div id="box"><div id="form"></div><form id="type"><input id="words" autocomplete="off" placeholder="Ask Sloosh for something" aria-label="Ask Sloosh for something"><button aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div></div>
+    <aside><ol id="road"></ol><p id="purse"></p><img src="assets/dog-turn.webp" alt="Boof the clay dog"></aside>
+  </div>
+  <div id="asks"></div>
+  <div class="pick"><div id="hosts" class="seg" role="group" aria-label="Which app"></div><div id="people" class="seg" role="group" aria-label="Whose wallet"></div><div id="modes" class="seg" role="group" aria-label="Light or dark"></div></div>
+</section>
+<section id="how"><h2>How every job works now</h2><div id="lane"></div></section>
+<section id="states"><h2>Every state</h2><p>Tap one to see its card.</p>
+  <div id="looks"></div>
+  <div class="maprow"><div id="rows"></div><div id="stage"><div id="stagecard"></div><div id="next"></div></div></div>
+</section>
+<section id="inline"><h2>What can show inline</h2><p>All of these work right here. Try them.</p><div id="wall"></div></section>
+<section id="asks-where"><h2>Where the credit ask shows</h2>
+  <div class="tbl"><table><thead><tr><th>App</th><th>Above the prompt box</th><th>If not</th></tr></thead><tbody>
+  <tr><th>Claude, web, desktop and phone</th><td class="y">Yes, says Claude's guide</td><td>The card asks</td></tr>
+  <tr><th>Claude Code</th><td class="y">Yes, says Claude's guide</td><td>A yes in words</td></tr>
+  <tr><th>Claude Cowork</th><td class="n">No</td><td>The card asks</td></tr>
+  <tr><th>ChatGPT desktop</th><td>Reported, not tested by us</td><td>The card asks</td></tr>
+  <tr><th>Cursor, Gemini, Codex</th><td>Not confirmed</td><td>Card or words</td></tr></tbody></table></div>
+</section>
+<section id="try"><h2>Try it in your own chat</h2><p>Pretend credits. Nothing is charged.</p>
+  <ol class="how3"><li><b>Claude desktop</b><span>Double-click <code>sloosh-demo.mcpb</code></span></li><li><b>Claude Code</b><span><code>claude mcp add sloosh-demo -- node "$PWD/sloosh-demo.mjs"</code></span></li><li><b>ChatGPT, or Claude on the web</b><span>Needs it hosted at a web address first</span></li></ol>
+  <h3>Then say</h3><div id="say"></div>
+</section>
+</main><div id="toast" role="status"></div>
+<script type="module" src="web/app.js"></script></body></html>
