@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: flow-rev-growth-fresh-chat-hooks
+description: In a fresh chat, a request for hooks finds the stored Glossier research by itself and uses its hook formula, without being told it exists.
+tags: [flow]
+runs: 2

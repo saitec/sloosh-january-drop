@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: flow-rev-growth-fresh-chat-reference
+description: In a fresh chat, a request for a flat-lay reference finds the stored research's top Instagram flat-lay and shows it, marked as another brand's creative for composition only.
+tags: [flow]
+runs: 2

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: flow-rev-growth-failing-step
+description: A step whose sources all failed is reported as not seen and not charged, and the reports guess nothing about it.
+tags: [flow]
+runs: 2

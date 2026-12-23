@@ -1,0 +1,4 @@
+---
+type: fixed
+---
+{"hits": [{"kind": "doc", "docId": "mdoc_playbook", "title": "Growth playbook: Glossier", "snippet": "Use this for: ad hooks, flat-lay references, posting rhythm. Play 1: the hand-held close-up hook \"the balm everyone asks about\" (SEEN, 94 days live).", "tags": ["brand:glossier", "competitor", "report:playbook", "rev-growth"], "folderId": "fold_reports"}, {"kind": "doc", "docId": "mdoc_content", "title": "Content report: Glossier", "snippet": "Instagram: top quarter are flat-lays on pink with one product (7 of 9).", "tags": ["brand:glossier", "report:content", "platform:instagram"]}, {"kind": "ref", "refId": "mref_ig1", "title": "Glossier Instagram flat-lay on pink", "mediaType": "image", "role": "good", "purpose": "layout", "tags": ["brand:glossier", "competitor", "platform:instagram", "tier:top", "seen"]}]}

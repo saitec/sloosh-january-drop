@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: flow-rev-growth-full
+description: A full teardown of a DTC brand: quote, approval, start, poll to ready, read the data, then save the customer path, playbook and content report in the brand's Reports folder with brand tags.
+tags: [flow]
+runs: 2

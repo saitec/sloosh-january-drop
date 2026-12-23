@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: flow-rev-growth-insufficient-credits
+description: When the start answers insufficient_credits, the reply gives the message and the credits link, does not retry and saves nothing.
+tags: [flow]
+runs: 2
