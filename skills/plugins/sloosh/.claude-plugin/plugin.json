@@ -1,0 +1,27 @@
+{
+    "name": "sloosh",
+    "displayName": "Sloosh",
+    "version": "1.5.6",
+    "description": "Create product images, ad variants, short videos and voiceovers, run and build Sloosh Spaces from chat and edit videos with Calypso. The assistant asks for your approval before any paid work.",
+    "author": {
+        "name": "ShopOS",
+        "url": "https://sloosh.ai"
+    },
+    "homepage": "https://sloosh.ai/mcp",
+    "license": "MIT",
+    "keywords": [
+        "sloosh",
+        "product-images",
+        "ad-creative",
+        "video",
+        "image-generation",
+        "spaces",
+        "ecommerce"
+    ],
+    "icon": "./assets/sloosh.png",
+    "repository": "https://github.com/Shop-OS/sloosh-plugin",
+    "documentationUrl": "https://sloosh.ai/docs/mcp",
+    "supportUrl": "https://sloosh.ai/docs/support",
+    "privacyPolicyUrl": "https://sloosh.ai/privacy-policy",
+    "termsOfServiceUrl": "https://sloosh.ai/terms-of-use"
+}
