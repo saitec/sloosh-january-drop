@@ -26,7 +26,7 @@ const w = ms => new Promise(r => setTimeout(r, ms));
   const creator = async ({ ok, to, press, text, dlg, fits, pop, back, joined, $e, page }) => {
     ok('first screen shows work and one way in', await $e(() => document.querySelectorAll('.tile').length >= 9 && [...document.querySelectorAll('.bar [data-new]')].some(x => x.offsetWidth && /Continue/.test(x.textContent)))); await fits('home');
     ok('nobody is offered a log in', !/log ?in|sign ?in/i.test(await text('body')));
-    await to('#templates'); await press('.tpg a'); await w(900); ok('a template says what to do, then what you get', await $e(() => document.querySelectorAll('.kl li').length >= 4 && !!document.querySelector('.kl .got') && document.querySelectorAll('.wild a').length > 0)); await fits('template');
+    await to('#templates'); await press('.tpg canvas'); await w(900); ok('a template says what to do, then what you get', await $e(() => document.querySelectorAll('.kl li').length >= 4 && !!document.querySelector('.kl .got') && document.querySelectorAll('.wild a').length > 0)); await fits('template');
     const k = await $e(() => SLOOSH_TEMPLATES.items.find(t => t.run).k); await to('#space-' + k, 1100); await press('[data-runb]'); ok('a run is where they join', /free credits/i.test(await dlg())); ok('no number of free credits', !/\d+ free credits/i.test(await dlg()));
     ok('joining goes to sign up', /sloosh\.ai\/sign-up/.test(await $e(() => { return document.querySelector('dialog [data-act=signup]')?.href; }))); await page().keyboard.press('Escape');
     await joined('free'); await back('#space-' + k); ok('back where they were, now with credits', await $e(k => location.hash === '#space-' + k && !!document.querySelector('[data-credits]').offsetWidth, k));
