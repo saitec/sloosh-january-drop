@@ -173,7 +173,7 @@ function toast(msg, act) {
   clearTimeout(toastT); toastT = setTimeout(() => { const t = box.firstChild; if (t) { t.classList.add('out'); setTimeout(() => t.remove(), 220); } }, act ? 6000 : 3200);
 }
 const x = `<button class="round" type="button" data-act="close" aria-label="Close">${ic('x')}</button>`;
-function open(html) { dlg.classList.remove('rn'); dlg.innerHTML = `<div class="in-dlg">${html}</div>`; if (!dlg.open) dlg.showModal(); mint(dlg); }
+function open(html) { dlg.classList.remove('rn'); dlg.innerHTML = `<div class="in-dlg">${html}</div>`; if (!dlg.open) dlg.showModal(); else $('#dlg-h')?.focus({ preventScroll: true }); mint(dlg); }
 const hd = t => `<div class="hd"><h2 id="dlg-h" tabindex="-1" autofocus>${t}</h2>${x}</div>`;
 async function copy(text, msg) {
   try { await navigator.clipboard.writeText(text); toast(msg); return true; }
@@ -362,9 +362,9 @@ function home() {
 }
 /* The 3D posts people liked most, by the count on our screenshot of each. */
 const likes = n => n > 999 ? (n / 1000).toFixed(1) + 'K' : n, hot = () => itemsOf(DROP.tabs.find(d => d.agent)).filter(s => s.likes && s.shot && !/Opus/.test(s.with || '')).sort((a, b) => b.likes - a.likes).slice(0, 4);
-const astra = (L, go = '') => `<section class="lc lc-3d" aria-labelledby="lc-h"><canvas class="lc-l" data-light aria-hidden="true"></canvas><canvas class="lc-b" data-ball="24" data-hang role="img" aria-label="A mirror ball. Drag it to spin."></canvas>
+const astra = (L, go = '') => `<section class="lc lc-3d${go ? ' slim' : ''}" aria-labelledby="lc-h"><canvas class="lc-l" data-light aria-hidden="true"></canvas><canvas class="lc-b" data-ball="24" data-hang role="img" aria-label="A mirror ball. Drag it to spin."></canvas>
     <div class="lc-t"><h2 id="lc-h">${logo('chatgpt')}${esc(L.title)}</h2><p>${esc(L.line)}</p>${go}</div>
-    <div class="lc-p" role="group" aria-label="Trending in 3D"><h3>${X}Trending in 3D</h3><div>${hot().map((s, i) => `<a href="#space-${s.k}" data-piece="${s.k}" style="--r:${s.ratio};--i:${i}" aria-label="${esc(s.name)}, from a post by @${esc(s.at)}, ${likes(s.likes)} likes"><img src="${s.shot}" alt=""><span>${ic('send')}Make yours</span></a>`).join('')}</div></div></section>`;
+    ${go ? '' : `<div class="lc-p" role="group" aria-label="Trending in 3D"><h3>${X}Trending in 3D</h3><div>${hot().map((s, i) => `<a href="#space-${s.k}" data-piece="${s.k}" style="--r:${s.ratio};--i:${i}" aria-label="${esc(s.name)}, from a post by @${esc(s.at)}, ${likes(s.likes)} likes"><img src="${s.shot}" alt=""><span>${ic('send')}Make yours</span></a>`).join('')}</div></div>`}</section>`;
 /* The newest models get the first tabs, each opening on a card: what dropped, and how to use it. */
 function drawLaunch() {
   const el = $('[data-dt]', main), d = dropOf(homeChip); if (!d) { el.innerHTML = ''; el.dataset.k = ''; return; } if (el.dataset.k === d.k) return; el.dataset.k = d.k; const L = d.launch;
@@ -392,6 +392,7 @@ const adShelf = () => shelf('ads', 'Ads for your brand', WANTS.map(k => { const 
 
 /* Templates: formats that already work. A card is a picture, a name and one line. */
 const cover = s => /^t-(loud|cuts)$/.test(s.film) ? poster(s.film, 1).replace(/<(img|video)/g, '<$1 class="wide"') : s.draw ? `<canvas data-draw="${s.draw}" aria-hidden="true"></canvas>` : poster(s.film, 1);
+const lead = l => l.map((s, i) => i < 7 ? tplCard(s).replace('loading="lazy"', 'fetchpriority="high"') : tplCard(s)).join('');
 const tplCard = s => `<a class="tp" href="#space-${s.k}"${s.film ? ` data-piece="${s.k}"` : ''}><div class="pic">${cover(s)}</div><b>${esc(s.name)}</b><span>${esc(s.line)}</span></a>`;
 /* One from each kind, over and over, so the first row already shows the range. */
 const filmed = l => l.filter(t => t.film), drawn = l => l.filter(t => t.draw);
@@ -400,7 +401,7 @@ const tplShelf = () => shelf('templates', 'Start from a template', filmed(spread
 const tplChips = (on, act) => `<div class="chips" role="group" aria-label="Kind of template">${[{ k: '', name: 'All', icon: 'grid', n: TPL.items.length }, ...TPL.cats].map(c => act ? `<button class="chip" type="button" data-tc="${c.k}" aria-pressed="${c.k === on}">${ic(c.icon)}${c.name}</button>` : `<a class="chip" href="#templates${c.k && '-' + c.k}" aria-pressed="${c.k === on}">${ic(c.icon)}${c.name}</a>`).join('')}</div>`;
 function templates(k = '') {
   const c = TPL.cats.find(c => c.k === k), [name, url] = TPL.from[k] || TPL.from[''], l = c ? TPL.items.filter(t => t.cat === k) : spread();
-  main.innerHTML = `<div class="head"><div><h1>${c ? c.name : 'Templates'}</h1></div><a class="src" href="${url}" target="_blank" rel="noopener">Formats from ${name}${ic('out')}</a></div>${tplChips(k)}${filmed(l).length ? `<div class="tpg">${filmed(l).map(tplCard).join('')}</div>` : ''}${drawn(l).length ? `${filmed(l).length ? '<div class="sec"><h2>Drawn</h2></div>' : ''}<div class="tpg">${drawn(l).map(tplCard).join('')}</div>` : ''}${foot()}`; trail = [...filmed(l), ...drawn(l)].map(t => t.k); wake(main);
+  main.innerHTML = `<div class="head"><div><h1>${c ? c.name : 'Templates'}</h1></div><a class="src" href="${url}" target="_blank" rel="noopener">Formats from ${name}${ic('out')}</a></div>${tplChips(k)}${filmed(l).length ? `<div class="tpg led">${lead(filmed(l))}</div>` : ''}${drawn(l).length ? `${filmed(l).length ? '<div class="sec"><h2>Drawn</h2></div>' : ''}<div class="tpg">${drawn(l).map(tplCard).join('')}</div>` : ''}${foot()}`; trail = [...filmed(l), ...drawn(l)].map(t => t.k); wake(main);
 }
 /* Techniques you can string together. Tap them in the order you want. The film above plays the result. */
 let picked = ['t-circle', 't-dots', 't-loud'];
@@ -429,16 +430,16 @@ function openCoins() {
   open(`${hd('Earn coins')}<ol class="how"><li><img src="${still(s)}" alt=""><b>Share a Space</b></li><li><div class="lgs">${['claude', 'chatgpt', 'cursor', 'codex'].map(k => logo(k)).join('')}</div><b>People remix it</b></li><li><div><span class="c3" data-coin role="img" aria-label="A Sloosh coin"></span></div><b>You earn coins</b></li></ol><p class="quiet">Every new person counts. Totals here are estimates.</p><div class="dfoot up"><button class="sl-btn sl-btn--primary sl-btn--48" type="button" data-act="share">${ic('plus')}Share a Space</button></div>`);
 }
 function list(title, l, empty, head = '') {
-  main.innerHTML = `${head || `<div class="head"><div><h1>${esc(title)}</h1><p>${n(l.length, 'Space')}</p></div></div>`}<div class="flow" data-list></div><div class="end" data-end></div>`;
+  main.innerHTML = `${head || `<div class="head"><div><h1>${esc(title)}</h1><p>${n(l.length, 'Space')}</p></div></div>`}<div class="flow" data-list></div><div class="end" data-end></div>${foot()}`;
   mint(main); if (l.length) flow($('[data-list]'), l.map(asTile)); else $('[data-end]').outerHTML = empty || nil('Nothing here yet.', browse);
 }
 function maker(k) {
   const l = spaces.filter(s => s.by === k).sort((a, b) => (b.used || 0) - (a.used || 0));
-  list(k, l, '', `<div class="who-p"><h1>${esc(k)}</h1><div class="stats"><div><b>${coin(coins(k))}</b>earned</div><div><b>${l.length}</b>${l.length === 1 ? 'Space' : 'Spaces'}</div></div></div>`); andMore(l, 'From other creators');
+  list(k, l, '', `<div class="who-p"><div class="who-n">${av(k)}<h1>${esc(k)}</h1></div><div class="stats"><div><b>${coin(coins(k))}</b>earned</div><div><b>${l.length}</b>${l.length === 1 ? 'Space' : 'Spaces'}</div></div></div>`); if (l.length === 1) { const s = l[0]; $('[data-list]').outerHTML = `<section class="solo"><a href="#space-${s.k}" data-piece="${s.k}" style="--r:${s.ratio}" aria-label="${esc(s.name)}">${pic(s)}</a><div><h2>${esc(s.name)}</h2><p>${esc(s.line)}</p><a class="sl-btn paper sl-btn--48" href="#space-${s.k}">${ic('mix')}Make yours</a></div></section>`; wake(main); } andMore(l, 'From other creators');
 }
 const specs = m => `${m.max ? `<span>${m.max} s</span>` : ''}<span>${m.res}</span>${m.sound ? `<span>${ic('sound')}Sound</span>` : ''}${m.refs ? `<span>${ic('pics')}${m.refs} pictures</span>` : ''}`;
 function modelPage(m, name, l) {
-  list(name, l, nil('No films from this one here yet.', `<a class="sl-btn sl-btn--primary" href="${SITE}" target="_blank" rel="noopener">${ic('play')}Try it on Sloosh</a>`), m ? `<div class="who-p"><h1>${esc(name)}</h1><p>${esc(m.line)}</p><div class="stats">${m.max ? `<div><b>${m.max} s</b>longest</div>` : ''}<div><b>${m.res}</b>sharpest</div>${m.refs ? `<div><b>${m.refs}</b>pictures</div>` : ''}${m.video ? `<div><b>${m.sound ? 'Yes' : 'No'}</b>sound</div>` : ''}</div></div>` : '');
+  list(name, l, nil('No films from this one here yet.', `<a class="sl-btn sl-btn--primary" href="${SITE}" target="_blank" rel="noopener">${ic('play')}Try it on Sloosh</a>`), m ? `<div class="who-p"><div><h1>${esc(name)}</h1><p>${esc(m.line)}</p></div><div class="stats">${m.max ? `<div><b>${m.max} s</b>longest</div>` : ''}<div><b>${m.res}</b>sharpest</div>${m.refs ? `<div><b>${m.refs}</b>pictures</div>` : ''}${m.video ? `<div><b>${m.sound ? 'Yes' : 'No'}</b>sound</div>` : ''}${l.length ? `<a class="sl-btn paper sl-btn--48" href="${SITE}" target="_blank" rel="noopener">${ic('play')}Use on web</a>` : ''}</div></div>` : '');
 }
 const TRY = [['Food', 'fork'], ['Fashion', 'shirt'], ['Poster', 'pics'], ['Clay', 'snip'], ['Seedance', 'play'], ['Portrait', 'cam']];
 /* A short list never ends in an empty screen: more work follows it. */
@@ -458,6 +459,9 @@ function search() {
 }
 
 /* ---------- a Space, opened ---------- */
+/* What comes before and after stands either side of a tall or square piece, where empty bars used to be. */
+const runOn = s => trail.includes(s.k) ? trail : (films.includes(s) ? films : s.type === 'tpl' ? TPL.items : all()).map(t => t.k);
+const beside = s => { if (s.type === 'post' || s.ratio > 1.05) return ''; const l = runOn(s), i = l.indexOf(s.k); return l.length < 3 ? '' : [[-1, 'l', 'Previous'], [1, 'r', 'Next']].map(([d, c, t]) => { const o = find(l[(i + d + l.length) % l.length]); return !o || o.type === 'post' || !(o.img || o.out?.[0]) || o.draw ? '' : `<button class="nb nb-${c}" type="button" data-act="step" data-v="${d}" aria-label="${t}: ${esc(o.name)}"><img src="${still(o)}" alt=""><i>${ic(d < 0 ? 'prev' : 'next')}</i></button>`; }).join(''); };
 const splitKeys = (p, keys) => { let h = esc(p); (keys || []).forEach(k => { const e = esc(k); h = h.replace(e, () => `<mark>${e}</mark>`); }); return h; };
 const calmCaps = t => t.replace(/\b(?!VHS|CGI|CRT|RGB)[A-Z]{3,}\b/g, w => w[0] + w.slice(1).toLowerCase());
 const short = r => { const m = r.match(/^[^.]*?\.(?=\s|$)/); return calmCaps(m ? m[0] : r); };
@@ -516,7 +520,7 @@ const dye = new IntersectionObserver(es => es.forEach(e => { const p = e.target;
 const ready = () => need('tint.js').then(() => { if (wall.cv) return; wall.cv = document.createElement('canvas'); wall.cv._max = 960; wall.t = window.Tint?.(wall.cv, null); });
 function paintWall(at) { if (!colour) { $$('canvas.wt').forEach(c => { c.classList.add('go'); setTimeout(() => c.remove(), 240); }); return; } ready().then(() => { if (!wall.t) return toast('This browser can’t change colours. Open a Space to do it there.'); [...wall.on].forEach(p => { const r = p.getBoundingClientRect(); coat(p, calm.matches || !at ? 0 : Math.min(700, Math.hypot(r.left + r.width / 2 - at.x, r.top + r.height / 2 - at.y) * .55)); }); }); }
 const swatches = (on, name) => PAINT.map(([v, nm]) => `<button type="button" data-${name}="${v}" aria-pressed="${on === v}" aria-label="${nm[0].toUpperCase() + nm.slice(1)}" style="--b:${v}"></button>`).join('');
-const paintBar = () => `<div class="pb" data-pb><button class="chip pb-b" type="button" data-act="paint" aria-expanded="false"${colour ? ` style="--b:${colour}"` : ''}><i class="pb-d${colour ? ' one' : ''}" aria-hidden="true"><u></u><u></u><u></u></i><span>Your colour</span></button><div class="pb-s my-p" role="group" aria-label="Your colour">${swatches(colour, 'wall')}<label class="my-x"><input type="color" value="${colour || '#fecc15'}" data-wallx aria-label="Any colour">${ic('plus')}</label><label class="my-x pb-f"><input type="file" accept="image/*" data-wallf aria-label="Take it from your logo">${ic('pics')}</label><button type="button" class="pb-x" data-act="paint" data-v="off" aria-label="${colour ? 'Take the colour off' : 'Close'}">${ic('x')}</button></div></div>`;
+const paintBar = () => `<div class="pb" data-pb><button class="chip pb-b" type="button" data-act="paint" aria-label="Your colour" aria-expanded="false"${colour ? ` style="--b:${colour}"` : ''}><i class="pb-d${colour ? ' one' : ''}" aria-hidden="true"><u></u><u></u><u></u></i><span>Your colour</span></button><div class="pb-s my-p" role="group" aria-label="Your colour">${swatches(colour, 'wall')}<label class="my-x"><input type="color" value="${colour || '#fecc15'}" data-wallx aria-label="Any colour">${ic('plus')}</label><label class="my-x pb-f"><input type="file" accept="image/*" data-wallf aria-label="Take it from your logo">${ic('pics')}</label><button type="button" class="pb-x" data-act="paint" data-v="off" aria-label="${colour ? 'Take the colour off' : 'Close'}">${ic('x')}</button></div></div>`;
 function setColour(v, at) { colour = v; store.set('colour', v); const b = $('[data-pb]'); if (b) { const o = b.classList.contains('up'); b.outerHTML = paintBar(); $('[data-pb]').classList.toggle('up', o); $('.pb-b').setAttribute('aria-expanded', o); } paintWall(at); }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-wall]'); if (!b) return; const r = b.getBoundingClientRect(), v = b.dataset.wall; setColour(colour === v ? '' : v, { x: r.left, y: r.top }); $(`[data-wall="${v}"]`)?.focus({ preventScroll: true }); });
 document.addEventListener('change', e => { if (e.target.dataset?.wallx !== undefined) { const r = e.target.getBoundingClientRect(); setColour(e.target.value.toUpperCase(), { x: r.left, y: r.top }); } });
@@ -585,7 +589,7 @@ function space(s, shotN) {
   const stat = (i, v, say) => `<span class="st">${i}<i class="vh">${say} </i>${v}</span>`;
   const facts = [inDrop && `<a class="st" href="#drop-${inDrop.k}">${ic(SIGN[inDrop.name])}${esc(inDrop.name)}</a>`, s.secs && stat(ic('clock'), `${Math.round(s.secs)} s`, 'Length'), isT && stat(ic('pics'), s.shape, 'Shape'), s.type === 'tech' ? credit('Free') : s.type === 'space' ? credit('Varies') : '', s.model && `<a class="st" href="#model-${slug(s.model)}">${esc(s.model)}</a>`, parent && `<a class="st" href="#space-${parent.k}">${ic('mix')}${esc(parent.name)}</a>`].filter(Boolean);
   const like = isT ? [...TPL.items.filter(t => t.cat === s.cat && t !== s), ...spread().filter(t => t.cat !== s.cat)].slice(0, 6) : s.type === 'post' ? posts().filter(t => t !== s).slice(0, 6) : (films.includes(s) ? [...films, ...spaces.filter(t => t.video)] : spaces).filter(t => t.k !== s.k).map((t, i) => [t.kinds.filter(k => s.kinds.includes(k)).length * 3 + (t.video === s.video ? 1 : 0) + (t.model && t.model === s.model ? 1 : 0) - i / 100, t]).sort((a, b) => b[0] - a[0]).slice(0, 6).map(a => a[1]);
-  main.innerHTML = `<div class="open${s.draw ? ' drawn' : ''}${moving ? ' moving' : ''}${s.type === 'post' ? ' posted' : ''}" style="--r:${s.ratio};--ground:${ground(s.out[0])}"><div class="left"><div class="stage"><div class="media" data-vt="${s.k}">${src(s.out[0])}</div><div class="held" data-held></div>
+  main.innerHTML = `<div class="open${s.draw ? ' drawn' : ''}${moving ? ' moving' : ''}${s.type === 'post' ? ' posted' : ''}" style="--r:${s.ratio};--ground:${ground(s.out[0])}"><div class="left"><div class="stage"><div class="media" data-vt="${s.k}">${src(s.out[0])}</div>${beside(s)}<div class="held" data-held></div>
       <div class="ctl tl"><a class="round" href="#home" data-back aria-label="Back">${ic('back')}</a></div>
       <div class="ctl tr">${s.own ? `<button class="round" type="button" data-act="unpost" data-k="${s.k}" aria-label="Remove">${ic('x')}</button>` : s.type === 'mine' ? `<button class="round" type="button" data-act="remove" data-k="${s.k}" aria-label="Remove">${ic('x')}</button>` : ''}<button class="round" type="button" data-act="step" data-v="-1" aria-label="Previous">${ic('prev')}</button><button class="round" type="button" data-act="step" data-v="1" aria-label="Next">${ic('next')}</button></div>
       ${moving ? `<div class="ctl bl"><button class="round" type="button" data-act="play"></button>${s.type === 'tech' || /^[td]-/.test(s.out[0]) ? '' : '<button class="round" type="button" data-act="film-sound"></button>'}</div>` : ''}</div>
@@ -595,6 +599,7 @@ function space(s, shotN) {
     ${kids.length ? `<section class="also"><div class="also-h"><h2 class="ph2">You made from this</h2></div><div class="grid" data-kids></div></section>` : ''}
     <section class="also"><div class="also-h"><h2 class="ph2">More like this</h2>${isT || s.type === 'mine' || s.type === 'post' ? '' : `<button class="sl-btn sl-btn--ghost" type="button" data-act="share" data-from="${s.k}">${ic('plus')}Share your version</button>`}</div><div class="grid" data-like></div></section>`;
   const keep = trail; if (isT) { const g = $('[data-like]'); g.className = 'tpg'; g.innerHTML = like.map(tplCard).join(''); wake(g); } else fill($('[data-like]'), like.map(asTile), { batch: 6 }); if (kids.length) fill($('[data-kids]'), kids.map(asTile), {}); trail = keep.includes(s.k) ? keep : (films.includes(s) ? films : isT ? TPL.items : s.type === 'post' ? posts() : all()).map(t => t.k); if (s.draw) mint(main);
+  { const g = $('.stage', main); if (g.clientWidth - $('.media', g).offsetWidth < 90) $$('.nb', g).forEach(b => b.remove()); }
   if (carried && canChange(s) && Object.keys(own(s.k).to).length) { carried.className = 'tint on carry'; $('.media', main).append(carried); } carried = null;
   if (canChange(s)) makeYours($('[data-my]'), s); line2 = lineUp(s); if (moving) { reel = film(main, s, line2.clock); if (shotN && s.shots?.[shotN - 1]) reel.seek(s.shots[shotN - 1].at + .03); }
   const past = new IntersectionObserver(e => document.body.toggleAttribute('data-past', !e.at(-1).isIntersecting && e.at(-1).boundingClientRect.top < 0), { rootMargin: '0px 0px -170px' }); past.observe($('.rail', main)); live.push(() => { past.disconnect(); document.body.removeAttribute('data-past'); });
@@ -623,7 +628,7 @@ function discover() {
 }
 /* Two rows of templates. A kind you pick fills them; the rest is one click away. */
 function tplWall(el) {
-  const box = $('.tpg', el), draw = (k, move) => { const l0 = k ? TPL.items.filter(t => t.cat === k) : spread(), l = [...filmed(l0), ...drawn(l0)]; box.innerHTML = l.slice(0, 12).map(tplCard).join(''); wake(box); if (move && !calm.matches) [...box.children].forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: i * 22, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' })); };
+  const box = $('.tpg', el), draw = (k, move) => { const l0 = k ? TPL.items.filter(t => t.cat === k) : spread(), l = [...filmed(l0), ...drawn(l0)]; box.classList.add('led'); box.innerHTML = lead(l.slice(0, 9)); wake(box); if (move && !calm.matches) [...box.children].forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: i * 22, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' })); };
   el.addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (!b) return; $$('[data-tc]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); draw(b.dataset.tc, e.detail); }); draw('');
 }
 /* The stage. Films change through dots; a model we hold no film from gets its number on a board instead. It moves on by itself until you choose. */
@@ -710,8 +715,8 @@ function table(el) {
 
 /* ---------- lessons ---------- */
 function learn() {
-  main.innerHTML = `<div class="head"><h1>Prompt sheets</h1></div><div class="cards">${lessons.map(l => `<a class="card" href="#lesson-${l.k}"><div class="pic"><img src="media/${l.cover}.webp" alt="" loading="lazy"></div><h2>${esc(l.name)}</h2><p>${n(l.steps.length, 'step')}</p></a>`).join('')}
-    <button class="card" type="button" data-act="sheet"><div class="pic sheet">Shot<br>sheet</div><h2>Copy a blank shot sheet</h2><p>Fill it in, then paste it</p></button></div>`;
+  main.innerHTML = `<div class="head"><h1>Prompt sheets</h1></div><div class="cards">${lessons.map(l => `<a class="card" href="#lesson-${l.k}"><div class="pic"><img src="media/${l.cover}.webp" alt="" loading="lazy"></div><div class="card-t"><h2>${esc(l.name)}</h2><ol>${l.steps.map(s => `<li>${esc(s.h)}</li>`).join('')}</ol></div></a>`).join('')}
+    <button class="card blank" type="button" data-act="sheet"><span class="pic sheet" aria-hidden="true">${'<i></i>'.repeat(6)}</span><span class="card-t"><b>Blank shot sheet</b><span>Fill it in, then paste it</span><span class="sl-btn">${ic('copy')}Copy it</span></span></button></div>${foot()}`;
 }
 function lesson(l) {
   const pieceOf = k => find(k), i = lessons.indexOf(l), next = lessons[(i + 1) % lessons.length];
@@ -772,14 +777,14 @@ dlg.addEventListener('close', () => { if (dlg.open) return; if (runOpen && RUN.g
 const APPS = window.SLOOSH_APPS, appsIn = g => APPS.filter(a => a.group === g), out = (a, c = '') => `href="${a.url}" target="_blank" rel="noopener" data-act="app" data-k="${a.k}"${c ? ` class="${c}"` : ''}`;
 const appPic = a => `<img src="media/apps/${a.k}.webp" alt="" loading="lazy" style="object-position:${a.at || '50% 50%'}">`;
 const faces = () => ['claude', 'chatgpt', 'cursor', 'codex'].map(k => logo(k)).join('');
-const shade = a => `<a ${out(a, 'ad ad-' + a.k)}>${a.k === 'warehouse' ? '<i class="ob" data-ob="crate" aria-hidden="true"></i>' : `<img src="media/apps/${a.k}.webp" alt="" style="object-position:${a.at || '50% 50%'}">`}<span><b>${esc(a.name)}${a.isNew ? '<em>New</em>' : ''}</b><i><u>${esc(a.line)}</u></i></span></a>`;
+const shade = a => `<a ${out(a, 'ad ad-' + a.k)}>${a.k === 'warehouse' ? '<i class="ob" data-ob="crate" aria-hidden="true"></i>' : `<img src="media/apps/${a.k}.webp" alt="" loading="lazy" fetchpriority="low" style="object-position:${a.at || '50% 50%'}">`}<span><b>${esc(a.name)}${a.isNew ? '<em>New</em>' : ''}</b><i><u>${esc(a.line)}</u></i></span></a>`;
 const appMenu = () => `<div class="ad-in"><div class="ad-g">${[APPS[0], ...appsIn('make')].map(shade).join('')}</div><div class="ad-f"><a ${out(APPS[1])}>${faces()}<b>Use it in your agent</b></a><a href="#apps">See all apps${ic('next')}</a></div></div>`;
 const startCard = a => `<article class="st-k st-${a.k}"><h2>${esc(a.name)}</h2><p>${esc(a.line)}</p>${a.k === 'warehouse' ? '<i class="ob" data-ob="crate" role="img" aria-label="A logo, colours, type and a photo drop into a crate"></i>' : `<div class="st-f">${faces().replace(/<svg/g, '<span><svg').replace(/<\/svg>/g, '</svg></span>')}</div>`}<a ${out(a, 'sl-btn sl-btn--48' + (a.k === 'warehouse' ? '' : ' paper'))}>${ic(a.k === 'warehouse' ? 'home' : 'link')}${esc(a.cta)}</a></article>`;
 const appCard = a => `<a ${out(a, 'apc')}><div class="pic">${appPic(a)}</div><h3>${esc(a.name)}${a.isNew ? '<em>New</em>' : ''}</h3><p>${esc(a.line)}</p><span class="apc-f">${ic('send')}${esc(a.first)}</span></a>`;
 const appStrip = () => `<section class="astrip"><div class="sec"><h2>Start with anything</h2><a class="sl-btn" href="#apps">${ic('next')}All apps</a></div><div class="row-x">${[...appsIn('make')].map(a => `<a ${out(a, 'asc')}><div class="pic">${appPic(a)}</div><b>${esc(a.name)}</b><span>${esc(a.first)}</span></a>`).join('')}</div></section>`;
 function apps() {
   main.innerHTML = `<div class="head apps-h"><h1>Apps</h1></div><div class="starts">${appsIn('start').map(startCard).join('')}</div>
-    <section class="asec"><div class="sec"><h2>Make something</h2></div><div class="apg">${appsIn('make').map(appCard).join('')}</div></section>
+    <section class="asec"><div class="sec"><h2>Make something</h2></div><div class="apg bento">${appsIn('make').map(appCard).join('')}</div></section>
     <section class="asec"><div class="sec"><h2>One quick job</h2></div><div class="tls">${appsIn('tool').map(a => `<a ${out(a)}>${appPic(a)}<b>${esc(a.name)}</b></a>`).join('')}</div></section>
     ${shelf('lessons', 'Prompt sheets', lessons.map(l => `<a class="ac" href="#lesson-${l.k}"><div class="pic ac-p"><img src="media/${l.cover}.webp" alt="" loading="lazy"></div><h3>${esc(l.name)}</h3></a>`).join(''), `<a class="sl-btn" href="#learn">${ic('next')}See all</a>`)}${foot()}`; wake(main); mint(main);
 }
@@ -800,9 +805,11 @@ const billing = () => `<button class="bill" type="button" role="switch" data-act
 const getPlan = (p, kind = '', icon = 'send') => { const m = money(p); return plan === p.k ? `<span class="sl-btn sl-btn--48 is-on ${kind}">${ic('check')}Your plan now</span>` : `<a class="sl-btn sl-btn--48 ${kind}" href="${SITE}/pricing" target="_blank" rel="noopener" data-act="checkout" data-k="${p.k}">${ic(icon)}Get ${p.name}${m.save ? `<small>Save ${usd(m.save)}</small>` : ''}</a>`; };
 const planTop = (p, mark = '') => { const m = money(p); return `<div class="pc-t pc-${p.k}"><h3>${p.name}${mark}</h3><p>${p.who}</p><div class="pc-p">${m.was ? `<s><span class="vh">Was </span>${m.was}</s>` : ''}<b>${m.big}</b><span>${m.per}</span></div>${getPlan(p, p.k === PLANS.recommended ? 'sl-btn--primary' : p.k === 'max' ? 'ink' : 'paper')}<small class="pc-s">${m.sub}${p.seats > 1 && !m.each ? ", each person" : ""}</small></div>`; };
 const yes = (ok, t, more = '') => `<li class="${ok ? '' : 'no'}">${ic(ok ? 'check' : 'x')}<span>${t}${more && ` <small>${more}</small>`}</span></li>`;
+/* Each plan says only what it adds to the one before it. */
+const PLUS = { lite: ['In the plan', ['Every model, up to 4K', 'Works in Claude and ChatGPT', 'Top up any time']], creator: ['Everything in Lite, plus', ['Half off Google models']], pro: ['Everything in Creator, plus', ['Up to 10 people', 'Batch runs']], max: ['Everything in Pro, plus', ['Twice the credits']] };
 const planList = p => `<ul class="pc-c"><li>${credit(num(p.credits))}<small>credits a month${p.seats > 1 ? ', each' : ''}</small></li><li><b>${num(Math.floor(p.credits / PLANS.rate.picture))} pictures</b><small>Nano Banana 3</small></li><li><b>${num(Math.floor(p.credits / PLANS.rate.second / 5))} films</b><small>Seedance 2.5, 5 s each</small></li></ul>
-  ${onSale() ? `<h4>Free until ${saleDay()}</h4><ul>${p.k === 'lite' ? `<li>${ic('gift')}<span>150 Google pictures</span></li><li>${ic('gift')}<span>5 Google films</span></li>` : `<li>${ic('gift')}<span>Unlimited Google models</span></li><li class="no">${ic('clock')}<span>Daily limits apply</span></li>`}</ul>` : ''}
-  <h4>In the plan</h4><ul>${yes(1, 'Every model, up to 4K')}${yes(1, 'Works in Claude and ChatGPT')}${yes(1, 'Top up any time')}${yes(p.k !== 'lite', 'Half off Google models')}${yes(p.seats > 1, p.seats > 1 ? `Up to ${p.seats} people` : 'More than one person')}${yes(p.batch, 'Batch runs')}</ul>`;
+  ${onSale() ? `<h4>Free until ${saleDay()}</h4><ul>${p.k === 'lite' ? `<li>${ic('gift')}<span>150 Google pictures</span></li><li>${ic('gift')}<span>5 Google films</span></li>` : `<li>${ic('gift')}<span>Unlimited Google models</span></li>`}</ul>` : ''}
+  <h4>${PLUS[p.k][0]}</h4><ul>${PLUS[p.k][1].map(t => yes(1, t)).join('')}</ul>`;
 const saleDay = () => new Date(PLANS.saleEnds + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const teamCard = () => `<article class="pc"><div class="pc-t pc-teams"><h3>Teams</h3><p>For eleven people or more</p><div class="pc-p"><b>Custom</b></div><a class="sl-btn sl-btn--48 paper" href="${SITE}/pricing" target="_blank" rel="noopener" data-act="checkout" data-k="teams">${ic('mail')}Talk to us</a><small class="pc-s">Priced for what you make</small></div><ul class="pc-c"><li>${credit('Your own')}<small>credits, sized to you</small></li></ul><h4>In the plan</h4><ul>${['A seat for everyone', 'Everything in Max', 'Single sign-on', 'Pay by invoice', 'Help from our team first'].map(t => yes(1, t)).join('')}</ul></article>`;
 /* What people come to make, and roughly what that takes in a month: films, pictures. Ticking one moves the two sliders. */
@@ -817,8 +824,8 @@ function plansPage() {
   AB.log('plans_open', { need: short_ }); if (short_) { want = { films: Math.max(want.films, Math.ceil(short_ / 19)), pics: want.pics }; } const low = PLANS.plans[0], yr = Math.min(...PLANS.plans.filter(p => p.year).map(p => (onSale() ? p.yearSale : p.year) / 12));
   main.innerHTML = `<div class="prc">${onSale() ? `<section class="po"><div class="po-v" aria-hidden="true">${['sequin', 'anime', 'night2', 'burger', 'sax'].map(o => `<i><img src="media/${o}.webp" alt=""></i>`).join('')}</div><canvas aria-hidden="true"></canvas><div class="po-t"><h2><em>First month from ${usd(low.first)}</em><br>A year from ${usd(yr)} a month</h2><p>Every model on every plan. Ends ${saleDay()}.</p><div class="po-c" role="timer" aria-label="Offer ends ${saleDay()}">${['days', 'hours', 'min', 'sec'].map(k => `<span><b data-t="${k}">00</b>${k}</span>`).join('')}</div></div></section>` : ''}
     <div class="pr-h"><div><h1>All plans</h1><p>For one person or a whole team</p></div><div class="pr-c"><div class="seg" role="group" aria-label="Who it is for"><button type="button" data-act="who" data-v="">Just me</button><button type="button" data-act="who" data-v="1">My team</button></div>${billing()}</div></div>
-    <div class="pls" role="group" aria-label="Plans" data-pls></div>
-    <p class="pr-n">Prices in US dollars. <button type="button" class="lk" data-act="to-faq">How do credits work?</button></p>
+    <h2 class="vh">Pick a plan</h2><div class="pls" role="group" aria-label="Plans" data-pls></div>
+    <p class="pr-n">Prices in US dollars. ${onSale() ? 'Unlimited models have daily limits. ' : ''}<button type="button" class="lk" data-act="to-faq">How do credits work?</button></p>
     <section class="pf"><div class="pr-h"><div><h2>Find your plan</h2><p>Three questions, one answer</p></div></div><div class="pf-g"><ol class="pf-q">
       <li><h3>What will you make?</h3><p>Pick as many as you like</p><div class="pf-m">${MAKE.map(([k, t, i]) => `<button type="button" role="checkbox" data-act="make-kind" data-v="${k}"><i>${ic('check')}</i>${ic(i)}<b>${t}</b></button>`).join('')}</div></li>
       <li><h3>How much each month?</h3><p>Slide to change it</p><div class="pf-s"><input id="pf" type="range" min="0" max="50" step="1" aria-label="Films a month"><p>${ic('clap')}<span><b data-of></b></span><small data-cf></small></p><input id="pp" type="range" min="0" max="400" step="5" aria-label="Pictures a month"><p>${ic('pics')}<span><b data-op></b></span><small data-cp></small></p></div></li>
@@ -862,6 +869,7 @@ function shell() {
   $('[data-tabs]').innerHTML = NAV.map(([h, t]) => `<a href="#${h}" data-tab="${h}">${nav(h)}${t}</a>`).join('');
   const c = $('[data-credits]'); c.innerHTML = `<span><span class="coin"><i></i></span>${plan === 'free' ? '<u class="lv"><i></i></u>' : `<b>${have()}</b>`}</span>${plan === 'free' ? '<em>Get Pro</em>' : ''}`; c.setAttribute('aria-label', plan === 'free' ? 'Your free credits. See plans' : `${have()} credits left. See plans`); c.hidden = plan === 'new'; $$('[data-new]').forEach(e => { e.hidden = plan !== 'new'; }); $('#pop-apps').innerHTML = appMenu();
   $('[data-menu]').innerHTML = `<button type="button" data-act="share">${ic('plus')}Share a Space</button><a href="${SITE}/mcp" target="_blank" rel="noopener">${ic('link')}Connect your agent</a><button type="button" data-act="coins">${ic('coin')}How coins work</button><a href="#plans">${ic('gift')}Plans</a>`;
+  { const b = $('[data-act=still]'), on = calm.matches; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Play moving pictures' : 'Pause moving pictures'); }
   $$('[data-plan-seg] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === plan)); $$('[data-ver-seg] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === AB.version)); mark();
 }
 function mark() {
@@ -929,11 +937,13 @@ function render(h) {
 }
 /* The test only counts people who arrive at the front door. */
 const landing = () => AB.version === 'b' ? 'discover' : 'home';
+/* The tab says where you are. */
+const entitle = h => { const t = $('h1', main)?.textContent.trim(); document.title = !t || h === 'home' ? 'Sloosh' : `${h === 'plans' ? 'Plans' : t} · Sloosh`; };
 async function go() {
   let h = decodeURIComponent(location.hash.slice(1)); if (!h) { h = landing(); AB.once('exposure', { isNew: AB.isNew && plan === 'new' }); }
   const from = nowHash; if (from !== null) places.set(from, lastY);
   const back = !viaClick && places.has(h), y = back ? places.get(h) : 0, el = clicked, mouse = viaClick === 'pointer' || (back && viaClick === false); clicked = null; viaClick = false; nowHash = h;
-  const swap = () => { render(h); scrollTo({ top: y, behavior: 'instant' }); }, after = () => { if (from !== null && !keepFocus) main.focus({ preventScroll: true }); keepFocus = false; };
+  const swap = () => { render(h); entitle(h); scrollTo({ top: y, behavior: 'instant' }); }, after = () => { if (from !== null && !keepFocus) main.focus({ preventScroll: true }); keepFocus = false; };
   if (from === null || !document.startViewTransition || calm.matches || !mouse || h === 'search' || from === 'search') { swap(); after(); return; }
   const src = el?.querySelector('.pic') || (/^space-/.test(from) && !/^space-/.test(h) ? $('[data-vt]') : null); if (src) src.style.viewTransitionName = 'piece'; carried = $('canvas.wt', src || main) && el ? $('canvas.wt', src) : null; document.documentElement.toggleAttribute('data-dyed', !!carried);
   const vt = document.startViewTransition(() => {
@@ -966,6 +976,8 @@ const ACT = {
   coins: openCoins,
   clear: () => { q.value = ''; search(); q.focus(); }, find: () => { keepFocus = true; if (nowHash !== 'search') location.hash = 'search'; setTimeout(() => q.focus(), 60); },
   to: b => $(`[data-sec="${b.dataset.v}"]`).scrollIntoView({ behavior: calm.matches ? 'instant' : 'smooth' }), side: b => { const r = $('.row-x', b.closest('section')); r.scrollBy({ left: +b.dataset.v * r.clientWidth * .8, behavior: calm.matches ? 'instant' : 'smooth' }); },
+  /* Everything that moves stops, on every page, until you say otherwise. */
+  still: () => { const on = !calm.matches, y = scrollY; store.set('still', on); document.documentElement.toggleAttribute('data-still', on); shown = null; for (const k in kept) kept[k] = undefined; near.clear(); render(nowHash); scrollTo({ top: y, behavior: 'instant' }); shell(); },
   'no-sale': () => { store.set('sale', 'off'); $('.sale').hidden = true; $('.mark').focus({ preventScroll: true }); },
   step: b => step(+b.dataset.v),
   example: b => { $$('.strip.pics button').forEach(o => o.setAttribute('aria-current', o === b)); $('.open').style.setProperty('--r', b.dataset.r); $('.open').style.setProperty('--ground', ground(b.dataset.v)); setTimeout(() => $('[data-my]')?._look?.(b.dataset.v)); const v = $('[data-film]'); if (v) { v._whole = false; v.dataset.src = v.src = `media/${b.dataset.v}.mp4`; reel.use(b.dataset.v); v.poster = `media/${b.dataset.v}.webp`; v.play().catch(() => {}); } else $('.media img').src = `media/${b.dataset.v}.webp`; },
@@ -994,7 +1006,7 @@ document.addEventListener('click', e => {
     return;
   }
   const b = e.target.closest('[data-act]'); if (!b || !ACT[b.dataset.act]) return;
-  if (b.closest('[popover]') && !/^(plan|ver)$/.test(b.dataset.act)) hide(); ACT[b.dataset.act](b, e);
+  if (b.closest('[popover]') && !/^(plan|ver|still)$/.test(b.dataset.act)) hide(); ACT[b.dataset.act](b, e);
 });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 let typeT; q.addEventListener('input', () => { clearTimeout(typeT); typeT = setTimeout(() => { if (nowHash !== 'search') { keepFocus = true; location.hash = 'search'; } else { scrollTo({ top: 0, behavior: 'instant' }); search(); } }, 90); });

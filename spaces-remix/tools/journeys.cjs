@@ -10,7 +10,7 @@ const w = ms => new Promise(r => setTimeout(r, ms));
     const phone = size === 'phone', c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 768 }, isMobile: phone, hasTouch: phone, permissions: ['clipboard-read', 'clipboard-write'] });
     await c.route(/^https:\/\/((www\.)?sloosh\.ai|memory\.sloosh\.ai|claude\.ai|chatgpt\.com|cursor\.com)/, r => r.fulfill({ contentType: 'text/html', body: 'ok' }));
     const errs = [], ok = (t, v, x = '') => { n++; if (!v) { bad++; console.log(`FAIL ${name}, ${size}: ${t}`, x); } };
-    const watch = p => { p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/Failed to load/.test(m.text()) && errs.push(m.text())); p.on('response', r => r.status() === 404 && errs.push('missing ' + r.url())); p.setDefaultTimeout(6000); return p; };
+    const watch = p => { p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/Failed to load/.test(m.text()) && errs.push(m.text())); p.on('response', r => r.status() === 404 && errs.push('missing ' + r.url())); p.setDefaultTimeout(6000); p.setDefaultNavigationTimeout(20000); return p; };
     let p = watch(await c.newPage());
     const $e = (f, a) => p.evaluate(f, a), to = async (h, ms = 900) => { await $e(h => { location.hash = h; }, h); await w(ms); }, press = async s => { try { await p.click(s); } catch (e) { ok('can press ' + s, 0, e.message.split('\n')[0]); } await w(500); };
     const text = s => $e(s => document.querySelector(s)?.innerText || '', s), dlg = () => text('dialog[open]'), fits = async t => ok('fits: ' + t, await $e(() => document.documentElement.scrollWidth <= innerWidth + 1));

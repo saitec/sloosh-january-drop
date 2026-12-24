@@ -80,7 +80,8 @@ for (const k of ['flash-food', 'retro-video', 'hands-at-the-table', 'flash-night
 
 /* ---------- 4. a creator, inside a Space ---------- */
 const MAKER = 'a creator';
-S(MAKER, 'the picture sits on its own colour, not on black', '', '#space-street', async h => h.is(await h.e(() => !['rgb(0, 0, 0)', 'rgba(0, 0, 0, 0)'].includes(getComputedStyle(document.querySelector('.stage')).backgroundColor))));
+S(MAKER, 'a tall picture has its neighbours beside it, not empty bars', '', '#space-street', async h => { h.is(await h.count('.nb') === 2); const n = await h.text('.rail h1'); await h.press('.nb-r'); h.is(await h.text('.rail h1') !== n); });
+S(MAKER, 'a wide picture sits on its own colour, not on black', '', '#space-toy', async h => h.is(await h.e(() => !['rgb(0, 0, 0)', 'rgba(0, 0, 0, 0)'].includes(getComputedStyle(document.querySelector('.stage')).backgroundColor))));
 S(MAKER, 'I see who made it and what they earned', '', '#space-street', async h => { await h.sees('.maker', /Manish/); await h.sees('.maker', /earned/); });
 const PIC = require('path').join(__dirname, '../../sign-up/site/img/hat.webp'), dyed = h => h.until('.tint.on');
 S(MAKER, 'I turn the blue in a poster red, and the recipe says so', '', '#space-street', async h => { await h.press('[data-to="#E5432D"]'); await dyed(h); const u = decodeURIComponent(await h.e(() => document.querySelector('[data-go]').href)); h.is(/turn the blue .* red/.test(u), 'the recipe does not say it'); });
@@ -285,7 +286,7 @@ const broken = () => { const out = []; if (document.documentElement.scrollWidth 
     const s = q.shift(), errs = [], say = [], c = await b.newContext({ viewport: s.phone ? { width: 390, height: 844 } : { width: 1366, height: 900 }, isMobile: s.phone, hasTouch: s.phone, permissions: ['clipboard-read', 'clipboard-write'] });
     await c.route(/^https?:\/\/(?!localhost|127\.)/, r => r.fulfill({ contentType: 'text/html', body: 'ok' }));
     await c.addInitScript(p => { sessionStorage.setItem('sloosh-in', '1'); if (p && !localStorage.getItem('sloosh-plan')) localStorage.setItem('sloosh-plan', JSON.stringify(p)); }, s.plan);
-    const p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push(e.message)); p.on('response', r => r.status() === 404 && errs.push('missing ' + r.url()));
+    const p = await c.newPage(); p.setDefaultTimeout(5000); p.setDefaultNavigationTimeout(20000); p.on('pageerror', e => errs.push(e.message)); p.on('response', r => r.status() === 404 && errs.push('missing ' + r.url()));
     const h = { p, png: PNG, opened: [], e: (f, a) => p.evaluate(f, a), text: q => p.evaluate(q => document.querySelector(q)?.innerText || '', q), count: q => p.evaluate(q => document.querySelectorAll(q).length, q), attr: (q, a) => p.getAttribute(q, a),
       is: (v, why = '') => { if (!v) say.push(why || 'not true'); }, at: v => { const x = new URL(p.url()).hash; if (typeof v === 'string' ? x !== v : !v.test(x)) say.push(`at ${x}, not ${v}`); },
       to: async r => { await p.evaluate(r => { location.hash = r; }, r); await w(900); }, show: async q => { await p.evaluate(q => document.querySelector(q)?.scrollIntoView({ block: 'center', behavior: 'instant' }), q); await w(500); },

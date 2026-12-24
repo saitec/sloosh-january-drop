@@ -659,3 +659,54 @@ body[data-page=search] .tag{display:none}
 @media (min-width:621px){.my-c.one{grid-template-columns:auto minmax(0,1fr);align-items:center;padding:9px 12px 9px 8px}.my-c.one .my-s button{width:32px;height:32px;box-shadow:none;pointer-events:none}.my-c.one .my-s svg{width:16px;height:16px}}
 .pb-f svg{width:15px;height:15px}
 @media (max-width:620px){.pb-s.my-p{gap:4px}}
+
+/* ================= held up against the UI UX Pro Max rules, 24 Dec 2026 ================= */
+/* a finger gets 44px, whatever the button looks like */
+@media (pointer:coarse),(max-width:620px){:where(.chip,.round,.sl-btn,.facts a,.links a){position:relative}.chip::after,.round::after,.sl-btn::after,.facts a::after,.pb-x::after{content:"";position:absolute;inset:-4px 0}.round::after{inset:-3px}.facts a::after{inset:-5px 0}.chips{padding-block:4px 18px;margin-top:-4px}.wbr{padding-top:4px;margin-top:-4px}.wbr .chips{padding-top:0;margin-top:0}.pb-s button::before{inset:-10px -4px}.sl-mute{width:44px;height:44px}.foot a{padding:12px 0}}
+.lc-t p,.pf-o,.ln-t p{line-height:1.42}
+/* moving pictures, paused */
+[data-still] *,[data-still] *::before,[data-still] *::after{animation:none!important;transition-duration:1ms!important}
+.pop .row+.row{margin-top:0}
+/* a Space: the next and the last one stand either side */
+.stage:has(.nb){background:none}.stage:has(.nb) .media{border-radius:14px}
+.nb{position:absolute;top:50%;height:calc(var(--h)*.8);aspect-ratio:.72;margin-top:calc(var(--h)*-.4);padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--carbon);cursor:pointer;transition:transform 320ms var(--out)}
+.nb img{width:100%;height:100%;object-fit:cover;opacity:.34;transition:opacity 220ms}
+.nb-l{right:calc(50% + min(50%,var(--h)*var(--r)/2) + 12px)}.nb-r{left:calc(50% + min(50%,var(--h)*var(--r)/2) + 12px)}
+.nb i{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:var(--paper)}.nb i svg{width:20px;height:20px}.nb-l i{right:14px}.nb-r i{left:14px}
+.stage:has(.nb) .ctl .round{background:var(--graphite)}.stage:has(.nb-l):has(.nb-r) .ctl [data-act=step]{display:none}
+.nb:active{transform:scale(.98)}.nb:focus-visible{outline-offset:-4px}.nb:focus-visible img{opacity:.8}
+@media (hover:hover) and (pointer:fine){.nb:hover img{opacity:.8}.nb-l:hover{transform:translateX(8px)}.nb-r:hover{transform:translateX(-8px)}}
+@media (prefers-reduced-motion:no-preference){.nb-l{animation:nb-l 520ms var(--out) both}.nb-r{animation:nb-r 520ms var(--out) both}@keyframes nb-l{from{opacity:0;translate:36px 0}}@keyframes nb-r{from{opacity:0;translate:-36px 0}}}
+/* the name comes before the colours */
+@media (max-width:620px){.rail>div:has(>h1){order:-3}.rail>.maker{order:-2}.rail>.facts{order:-1}.nb{border-radius:10px}.nb i{width:36px;height:36px;margin-top:-18px}.nb-l i{right:8px}.nb-r i{left:8px}.moving:has(.pics) .stage{--h:40svh}.strip button{height:60px}.who-p .stats{justify-content:flex-start;gap:14px 26px}.who-p .stats .sl-btn{margin:4px 0 0;width:100%}}
+/* a creator, a model */
+.who-n{display:flex;align-items:center;gap:16px}.who-n .av{width:56px;height:56px;font-size:20px}.who-p h1+p{margin-top:8px}.who-p .stats{align-items:center}.who-p .stats .sl-btn{margin-left:4px}
+.solo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,84px);margin:0 var(--edge);padding:clamp(16px,2.4vw,36px);border-radius:24px;background:var(--carbon)}
+.solo>a{justify-self:end;width:min(100%,calc(66svh*var(--r)));aspect-ratio:var(--r);border-radius:14px;overflow:hidden;position:relative}.solo .pic{position:absolute;inset:0;border-radius:14px}
+.solo h2{font-weight:800;font-size:clamp(24px,2.9vw,40px);line-height:1;letter-spacing:-.04em;text-wrap:balance}.solo p{margin:12px 0 24px;max-width:26em;font-size:16px;line-height:1.5;color:#BDBDBD}
+@media (max-width:620px){.solo{grid-template-columns:minmax(0,1fr);gap:18px}.solo>a{justify-self:center}.solo>div{padding:0 4px 6px}.solo p{margin:8px 0 18px}.who-n .av{width:44px;height:44px;font-size:16px}}
+/* Discover: the 3D news is one line, the posts live on the 3D page */
+.lc-3d.slim{padding-block:20px;align-items:center}.lc-3d.slim .lc-t h2{font-size:clamp(24px,2.9vw,40px)}.lc-3d.slim h2 svg{width:36px;height:36px}
+/* apps: one leads */
+.apc{display:flex;flex-direction:column}.apc .pic{flex:none}
+@media (min-width:1021px){.bento>:first-child{grid-area:span 2/span 2}.bento>:first-child .pic{flex:1;aspect-ratio:auto;min-height:0;border-radius:18px}.bento>:first-child h3{font-size:24px}}
+@media (min-width:561px) and (max-width:1020px){.bento>:first-child{grid-column:1/-1}.bento>:last-child{grid-column:1/-1}.bento>:first-child .pic,.bento>:last-child .pic{aspect-ratio:2.2}}
+/* templates: one leads */
+.led>:first-child{grid-area:span 2/span 2;display:flex;flex-direction:column}.led>:first-child .pic{flex:1;aspect-ratio:auto;border-radius:18px}.led>:first-child b{font-size:20px;letter-spacing:-.02em}
+@media (max-width:620px){.led>:first-child{grid-row:auto}.led>:first-child .pic{flex:none;aspect-ratio:1}}
+/* prompt sheets: read the steps before you open one */
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.card{display:grid;grid-template-rows:auto 1fr;border-radius:18px;background:var(--carbon);overflow:hidden;padding:0;transition:transform 140ms var(--out),background-color 160ms}.card:active{transform:scale(.99)}
+.card .pic{border-radius:0;aspect-ratio:16/9}.card-t{display:block;padding:18px 20px 22px}.card h2,.card-t>b{display:block;margin:0;font-weight:700;font-size:20px;line-height:1.15;letter-spacing:-.025em}
+.card ol{counter-reset:s;display:grid;gap:9px;margin-top:16px}.card li{counter-increment:s;display:flex;gap:11px;font-size:14px;line-height:1.4;font-weight:500;color:#BDBDBD}.card li::before{content:counter(s);flex:none;width:20px;height:20px;border-radius:6px;background:var(--graphite);color:var(--paper);font-weight:700;font-size:12px;display:grid;place-items:center}
+.card .sheet{display:grid;place-items:stretch;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:8px;padding:24px;background:var(--graphite)}.card .sheet i{border:1.5px dashed #6B6B6B;border-radius:6px}.card-t>span:not(.sl-btn){display:block;margin:6px 0 18px;font-size:14px;color:#BDBDBD}
+@media (hover:hover) and (pointer:fine){.card:hover{background:var(--graphite)}.card:hover li::before{background:#404040}.card:hover .sheet i{border-color:var(--y)}}
+@media (max-width:1020px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}.card{grid-template:auto/112px minmax(0,1fr)}.card .pic{aspect-ratio:auto;height:100%}.card .sheet{grid-template-columns:repeat(2,1fr);padding:14px}.card-t{padding:16px 16px 18px}.card h2,.card-t>b{font-size:16px}.card ol{gap:7px;margin-top:12px}}
+/* phone, last pass: rows that scroll leave room for the finger, colours sit six across */
+@media (max-width:620px){.chips{padding-block:6px 16px;margin-top:-6px}.wbr{padding-top:6px;margin-top:-6px}.pr-c .seg button{height:44px}.bill{min-height:48px}
+.who-p .stats .sl-btn{margin:4px 0 0}
+.my-c .my-p{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 0;justify-items:center}.my-c.one{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 0;justify-items:center;align-items:center}.my-c.one .my-s:not([hidden]),.my-c.one .my-p{display:contents}
+.my-c .my-p button,.my-c .my-x{width:30px;height:30px;flex:none;margin:7px}.my-c .my-p button::before,.my-c .my-x::before{inset:-9px -10px}}
+/* a chip sits right under the header, so its extra room goes below it */
+@media (pointer:coarse),(max-width:620px){.chip::after{inset:-1px 0 -8px}.strip button{height:72px;min-width:44px}.also-h .sl-btn{min-height:44px}}
+.left{overflow-x:clip}
