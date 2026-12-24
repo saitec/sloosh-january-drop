@@ -59,7 +59,7 @@ const measure = () => {
 };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.EXE, args: ['--use-angle=metal'] }), all = {}; let q = STATES.filter((_, i) => !process.argv[5] || i % 2 === +process.argv[5]);
-  await Promise.all([0, 1, 2, 3].map(async () => { while (q.length) { const [name, hash, act, plan] = q.shift(); const c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1383, height: 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(8000);
+  await Promise.all([0, 1, 2, 3].map(async () => { while (q.length) { const [name, hash, act, plan] = q.shift(); const c = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1383, height: 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.setDefaultNavigationTimeout(20000);
     p.on('pageerror', e => console.log('ERROR', name, e.message));
     try { await p.goto(base + '?v=a'); if (plan) await J(plan)(p); await p.evaluate(() => sessionStorage.setItem('x', 1)); await p.goto(base + '?v=a&s=1' + (/POST$/.test(hash) ? '' : hash)); await w(1500); if (/POST$/.test(hash)) { await p.evaluate(() => { location.hash = 'space-' + posts()[0].k; }); await w(1200); } if (act) await act(p);
       const m = await p.evaluate(measure); for (const [rule, el, x, t, y] of m.out) { const k = rule + ' | ' + el + ' | ' + x; (all[k] ??= { n: 0, t, in: new Set() }).n++; all[k].in.add(name); }
