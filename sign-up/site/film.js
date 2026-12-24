@@ -23,9 +23,9 @@ const Film = (() => {
 
     /* opening line: the word "agent" rolls into the agents themselves, and the last one drops into the chat bar */
     const aw = Math.min(W * .9, 580), ah = small ? 50 : 66, big = small ? 1 : Math.min(1.6, W * .9 / aw);
-    { const f = small ? Math.min(W * .17, H * .235) : Math.min(W * .19, H * .27), o = mid(el('say3'), W, f * 2.9), S = t => t - D; o.style.fontSize = px(f); if (small) o.style.top = '56%';
-      ['<span>Give your</span>', '<span class="slot"></span>', '<span class="y">taste</span>'].forEach((h, i) => { const e = el('row', h, o).firstChild; if (i !== 1) move(e, [[0, { y: f * 1.1 }], [S(.1 + i * .1), { y: f * 1.1 }, out], [S(.75 + i * .1), {}], [2.05, {}, io], [2.5, { y: -f * 1.15 }]]); });
-      const slot = o.querySelector('.slot'), roll = f * 1.05, n = logos.length; ['agent', ...logos].forEach((h, i) => { const e = el('face', h, slot), a = i ? S(.95 + i * .5) : S(.2), z = S(.95 + (i + 1) * .5), end = i === n;
+    { const f = small ? Math.min(W * .17, H * .215) : Math.min(W * .19, H * .245), o = mid(el('say3'), W, f * 3.3), S = t => t - D; o.style.fontSize = px(f); if (small) o.style.top = '56%';
+      ['<span>Give your</span>', '<span class="slot"></span>', '<span class="y">taste</span>'].forEach((h, i) => { const e = el('row', h, o).firstChild; if (i !== 1) move(e, [[0, { y: f * 1.25 }], [S(.1 + i * .1), { y: f * 1.25 }, out], [S(.75 + i * .1), {}], [2.05, {}, io], [2.5, { y: -f * 1.25 }]]); });
+      const slot = o.querySelector('.slot'), roll = f * 1.3, n = logos.length; ['agent', ...logos].forEach((h, i) => { const e = el('face', h, slot), a = i ? S(.95 + i * .5) : S(.2), z = S(.95 + (i + 1) * .5), end = i === n;
         move(e, [[0, { y: roll, o: 0 }, cut], [a, { y: roll }, i ? io : out], [a + (i ? .26 : .6), {}], ...(end ? [[2.05, {}, cut], [2.06, blank]] : [[z, {}, io], [z + .26, { y: -roll }, cut], [z + .27, { y: -roll, o: 0 }]])]); });
       fly = mid(el('fly', logos[n - 1]), f * .86, f * .86); const lift = small ? H * .06 : 0; move(fly, [[0, blank, cut], [2.05, { y: lift }, io], [2.6, { x: (31 - aw / 2) * big, s: 26 * big / (f * .86) }], [2.9, { x: (31 - aw / 2) * big, s: 26 * big / (f * .86) }, cut], [2.91, { x: (31 - aw / 2) * big, s: .2, o: 0 }]]); }
 
