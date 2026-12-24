@@ -19,7 +19,7 @@
       man(30, 91 - up * 27, 1.15, up > .1 ? 1.1 : t * 11); const s = 1 + sin(t * 5) * .04; dot(94, 42, 25 * s, R); dot(84, 36, 4, W); dot(83, 36, 1.8, K); path([[78, 49], [83, 46], [87, 51], [92, 48]], K, 2.5); for (let i = 0; i < 4; i++) path([[8 + i * 11 - (v * 1.6 + i * 17) % 90 + 90, 104 + i % 2 * 7], [16 + i * 11 - (v * 1.6 + i * 17) % 90 + 90, 104 + i % 2 * 7]], M, 2);
     },
     build(t) {
-      const c = t % 8, up = i => ease((c - .4 - i * .7) * 2.2) * (1 - ease((c - 7.4) * 2)); rect(0, 0, 90, 120, B); dot(72, 24, 9, Y); rect(0, 94, 90, 26, D); const drop = (i, f) => { const p = up(i); if (p <= 0) return; g.save(); g.translate(0, (1 - p) * -70); f(); g.restore(); };
+      const c = 2.2 + t % 5.8, up = i => ease((c - .4 - i * .7) * 2.2) * (1 - ease((c - 7.4) * 2)); rect(0, 0, 90, 120, B); dot(72, 24, 9, Y); rect(0, 94, 90, 26, D); const drop = (i, f) => { const p = up(i); if (p <= 0) return; g.save(); g.translate(0, (1 - p) * -70); f(); g.restore(); };
       drop(0, () => rect(14, 90, 62, 7, M, 1)); drop(1, () => { rect(18, 56, 6, 34, G); rect(66, 56, 6, 34, G); }); drop(2, () => rect(24, 60, 42, 30, Y)); drop(3, () => rect(38, 70, 13, 20, K, 1)); drop(4, () => poly([[10, 58], [45, 32], [80, 58]], R)); drop(5, () => rect(60, 34, 8, 16, W)); drop(6, () => rect(54, 68, 8, 8, W, 1));
       if (up(6) > .9) for (let i = 0; i < 3; i++) dot(65 + sin(t * 2 + i) * 2, 28 - ((t * 8 + i * 7) % 21), 3 + ((t * 8 + i * 7) % 21) * .15, W);
     },
@@ -29,7 +29,7 @@
       poly([[50 + 26 * o, 28], [76, 28], [76, 88], [50 + 26 * o, 88 + 6 * o]], '#404040'); stand(20, 106, 1.05, W, 3, c > .5 && c < .86 ? .9 : 0);
     },
     history(t) {
-      const c = (t % 7) / 7, yr = Math.round(lerp(1938, 2026, io(c * 1.15))); rect(0, 0, 90, 120, B); [3, 5, 8, 12, 17].forEach((n, i) => { const k = Math.round(n * ease(c * 3.4 - i * .42)); for (let j = 0; j < k; j++) { const x = 7 + i * 15.6, y = 98 - j * 3.7; rect(x, y, 13, 3, j === k - 1 ? W : Y, 1.4); } }); rect(0, 103, 90, 17, K); text(String(yr), 45, 112, 11, Y);
+      const c = .34 + (t % 7) / 7 * .66, yr = Math.round(lerp(1938, 2026, io(c * 1.15))); rect(0, 0, 90, 120, B); [3, 5, 8, 12, 17].forEach((n, i) => { const k = Math.round(n * ease(c * 3.4 - i * .42)); for (let j = 0; j < k; j++) { const x = 7 + i * 15.6, y = 98 - j * 3.7; rect(x, y, 13, 3, j === k - 1 ? W : Y, 1.4); } }); rect(0, 103, 90, 17, K); text(String(yr), 45, 112, 11, Y);
     },
     company(t) {
       const c = t % 7; rect(0, 0, 90, 120, D); const n = Math.min(6, Math.floor(c / .8) + 1), out = c > 6.2 ? ease((c - 6.2) * 1.4) * 60 : 0; for (let i = 0; i < n; i++) { const p = i === n - 1 ? ease((c - i * .8) * 3) : 1, y = 78 - i * 13 + (1 - p) * -30 + out * (i + 1) * .3; rect(44, y, 38, 12, i % 2 ? W : Y); for (let k = 0; k < 4; k++) rect(48 + k * 8.4, y + 3.4, 5, 5.2, (Math.floor(t * 2) + k + i) % 5 ? K : R); } rect(0, 92, 90, 28, K); stand(22, 108, 1.2, W, 3.2, sin(t * 3) * .5 + .5); rect(28, 98, 13, 9, Y, 1.5); path([[32, 98], [32, 95.5], [37, 95.5], [37, 98]], Y, 1.6);
