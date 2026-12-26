@@ -1,0 +1,24 @@
+/* Critter signs: one flat yellow stage, one clay animal, letters that are real text. Needs kit/core.css for the font and colours. */
+.sg{container-type:size;position:relative;overflow:clip;background:var(--yellow,#FECC15);color:var(--ink,#0A0A0A);touch-action:manipulation;cursor:pointer}
+.sg-set{position:absolute;left:calc(50% - var(--cx)*1em);top:calc(var(--at,50)*1% - var(--cy)*1em);width:0;height:0;
+  font:800 min(calc(var(--fw,86)*1cqw/var(--w)),calc(var(--fh,80)*1cqh/var(--h)),calc(var(--cap)*1px))/1 var(--font-sans,Outfit,sans-serif)}
+.sg-word{position:absolute;left:0;top:-.87em;margin:0;white-space:pre;width:max-content;cursor:text}
+.sg-l,.sg-p{position:relative;display:inline-block;transform-origin:50% .87em}
+.sg-l.is-i>span{display:inline-block;clip-path:inset(.36em -1em -1em)}
+.sg-l.is-i>span+span{position:absolute;left:0;top:0;clip-path:inset(-1em -1em .64em)}
+.sg-p{position:absolute;left:0;top:-.87em;opacity:0;pointer-events:none}
+.sg-l>span+span,.sg-p,.sg-a{user-select:none;-webkit-user-select:none}
+.sg-a{all:unset;position:absolute;left:0;top:0;width:0;height:0;z-index:1;cursor:pointer}
+.sg-a img{position:absolute;max-width:none;opacity:0;pointer-events:none}
+.sg-a img.on{opacity:1;pointer-events:auto}
+.sg:has(.sg-a:focus-visible){outline:4px solid var(--ink,#0A0A0A);outline-offset:-10px}
+.sg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);user-select:none;-webkit-user-select:none}
+.sg-edged .sg-l{-webkit-text-stroke:.05em var(--yellow,#FECC15);paint-order:stroke fill}
+.sg-board{position:absolute;background:var(--ink,#0A0A0A);border-radius:.16em}
+.sg-board::before,.sg-board::after{content:"";position:absolute;bottom:100%;left:9%;width:.045em;height:9em;margin-bottom:-.1em;background:inherit}
+.sg-board::after{left:auto;right:9%}
+.sg-board~.sg-word{color:var(--yellow,#FECC15)}
+.sg-head{all:unset;position:absolute;left:50%;bottom:0;width:min(112cqw,116cqh);margin-left:max(-62cqw,-64cqh);aspect-ratio:1384/730;overflow:clip;cursor:pointer}
+.sg-head img{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;opacity:0}.sg-head img.on{opacity:1}
+.sg-word.is-rows{line-height:.86;top:-.8em}
+.is-rows .sg-l{transform-origin:50% .8em}

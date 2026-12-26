@@ -16,6 +16,16 @@ This is the first. It is for January 2027, and we should be in great shape for i
 4. **Show it to the people who asked.** Fix what trips them up.
 5. **Ship it, tell people, and write down what we heard.** That is where the next drop starts.
 
+## Start here: the new sloosh.ai
+
+[`home/`](home/) puts all of it in one site: the feed, Spaces, sign-up, coins, the Warehouse, Sloosh School and Hire a creative. The folders below stay as they were, to compare.
+
+```bash
+python3 -m http.server 4710 --directory home
+```
+
+![The new home page](pictures/new-home.webp)
+
 ## What is in this one, ranked
 
 First at the top. The order is my first pass, by how much a brand would feel it and how soon it could be live. Argue with it.
