@@ -1,7 +1,6 @@
 /* What you see while something is made. The states live in run.js; this only draws them. */
 import { $, esc, icon, button, credits, dialog, media, calm, toast, log } from './lib.js';
 import { runOf } from '../data/plans.js';
-import { WAREHOUSE } from '../data/apps.js';
 import { agentButton, handOff, refine } from './agent.js';
 import { state as sign } from './words.js';
 import * as run from './run.js';
@@ -17,10 +16,10 @@ function draw() {
   const { s, el, recipe } = open, k = s.k, j = run.get(k), w = j.what || runOf(s), box = $('.rn', el), short = j.cost != null ? j.cost - run.have() : 0; box.dataset.state = j.state;
   if (/queued|making/.test(j.state)) {
     box.innerHTML = `<div class="rn-sign"><div></div></div><div data-slot="progress" role="progressbar" aria-label="Making it" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div data-slot="progress-indicator"></div></div>
-      <p class="t-body">You can close this. It carries on.</p>${run.backend.preview ? note : ''}${button('box', 'Teach it your brand meanwhile', { href: WAREHOUSE, variant: 'outline' })}`; said = ''; return paint(j);
+      <p class="t-body">You can close this. It carries on.</p>${run.backend.preview ? note : ''}${button('box', 'Teach it your brand meanwhile', { href: '#warehouse', variant: 'outline' })}`; said = ''; return paint(j);
   }
   if (j.state === 'done') {
-    box.innerHTML = `${show(s)}<div class="rn-b"><h2 class="t-head">Here it is.</h2>${run.backend.preview ? note : ''}<div class="duo"><div data-refine></div>${button('again', 'Make another', { variant: 'outline', attrs: 'data-again' })}</div></div>`;
+    box.innerHTML = `${show(s)}<div class="rn-b"><h2 class="t-head">Here it is.</h2>${run.backend.preview ? note : ''}<div class="duo"><div data-refine></div>${button('grid', 'See it in your library', { href: '#library', variant: 'outline' })}${button('again', 'Make another', { variant: 'ghost', attrs: 'data-again' })}</div></div>`;
     agentButton($('[data-refine]', box), { only: s.drop === '3d' ? 'chatgpt' : '', variant: 'default', word: 'Refine with', go: a => handOff(a, refine(s, recipe), { k, refine: 1 }) });
   } else if (j.state === 'failed') {
     box.innerHTML = `<div class="rn-sign"><div></div></div><h2 class="t-title">It cost you nothing.</h2><div class="duo">${button('again', 'Try again', { attrs: 'data-again' })}</div>`; sign($('.rn-sign div', box), 'broke', 'That broke.');
@@ -33,7 +32,7 @@ function draw() {
   $('[data-again]', box)?.addEventListener('click', () => { run.ask(k, runOf(s)); });
   $('[data-new]', box)?.addEventListener('click', async () => { run.wait(k); el.close(); log('signup_click', { from: 'run', k }); (await import('./door.js')).open(); });
 }
-const note = '<p class="t-body quiet">This is a preview. It shows the original and spends nothing.</p>';
+const note = '';
 let said = '';
 /* Looking. Making it. Nearly. */
 function paint(j) {

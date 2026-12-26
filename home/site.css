@@ -172,7 +172,7 @@ a.t>b:has(+small){padding-bottom:2px}.t>small{padding:0 14px 15px;font:500 15px/
 
 /* ---------- foot ---------- */
 .foot{overflow:clip;padding:clamp(60px,10.500vw,190px) var(--pad) 26px}
-.foot-e{display:none;padding-bottom:clamp(96px,13vw,200px)}[data-page=home] .foot-e{display:block}.foot-w{position:relative}.foot-w a{text-decoration:none}.foot-w p{font:800 12.900vw/.8 var(--font-sans);letter-spacing:-.07em;white-space:nowrap;margin-left:-.05em}.foot-w .critter{position:absolute;width:19vw;height:auto;left:42vw;bottom:calc(100% - 3.300vw)}
+.foot-e{display:none;padding-bottom:clamp(96px,13vw,200px)}[data-page=home] .foot-e{display:block}.foot-w{position:relative}.foot-w a{text-decoration:none}.foot-w p{font:800 12.900vw/.8 var(--font-sans);letter-spacing:-.07em;white-space:nowrap;margin-left:-.05em}.foot-w .critter{position:absolute;width:19vw;height:auto;left:42vw;bottom:calc(100% - 1.9vw)}
 .foot-l{display:flex;flex-wrap:wrap;gap:6px 26px;padding-top:clamp(40px,5vw,80px);font-weight:600}.foot-l a{padding:10px 0;text-decoration:none}.foot-l a:hover{text-decoration:underline}.foot-l span{margin-left:auto;padding:10px 0}
 .preview{margin-top:8px;font-size:14px;color:var(--muted-foreground)}.preview summary{cursor:pointer;padding:10px 0;width:fit-content}.preview div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.preview span{margin:0 4px 0 12px}.preview span:first-child{margin-left:0}
 
@@ -182,14 +182,14 @@ a.t>b:has(+small){padding-bottom:2px}.t>small{padding:0 14px 15px;font:500 15px/
 ::view-transition-old(piece),::view-transition-new(piece){height:100%;width:100%;object-fit:cover}
 
 @media(max-width:1180px){.top nav .quiet{display:none}}
-@media(max-width:1000px){.open{grid-template-columns:minmax(0,min(calc(var(--h)*var(--r)),56vw)) minmax(330px,1fr)}.rail .duo [data-slot=button]:not([data-size^=icon]){padding-inline:16px;gap:8px;letter-spacing:-.03em}.find{flex-basis:200px}.tools{grid-template-columns:1fr 1fr}.four{grid-template-columns:1fr 1fr}}
+@media(max-width:1000px){.open{grid-template-columns:minmax(0,min(calc(var(--h)*var(--r)),56vw)) minmax(330px,1fr)}.rail .duo [data-slot=button]:not([data-size^=icon]){padding-inline:16px;gap:8px;letter-spacing:-.03em}.find{flex-basis:200px;min-width:0}.find kbd{display:none}.tools{grid-template-columns:1fr 1fr}.four{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){
   :root{--top:56px}
   .top nav,.find{display:none}.find-b{display:inline-flex!important;margin-left:auto}
   .finding .find{display:flex;flex:1;margin:0}.finding :is(.mark,.find-b,.top [data-act=door],.creds){display:none!important}
   .tabs{position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:var(--background);border-top:2px solid var(--border)}
-  .tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:12px;font:650 12px/1 var(--font-sans);color:var(--muted-foreground);text-decoration:none}.tabs svg{width:23px;height:23px}.tabs [aria-current]{color:var(--foreground)}.tabs [aria-current] svg{color:var(--yellow)}[data-theme=light] .tabs [aria-current] svg{color:inherit}
-  .foot{padding-bottom:calc(80px + env(safe-area-inset-bottom))}#toast{bottom:84px}
+  .tabs :is(a,button){border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:12px;font:650 12px/1 var(--font-sans);color:var(--muted-foreground);text-decoration:none}.tabs svg{width:23px;height:23px}.tabs [aria-current]{color:var(--foreground)}.tabs [aria-current] svg{color:var(--yellow)}[data-theme=light] .tabs [aria-current] svg{color:inherit}
+  .foot{padding-bottom:calc(80px + env(safe-area-inset-bottom))}#toast,:root[data-canvas] #toast{top:calc(var(--top) + 10px);bottom:auto}
   .hero{min-height:calc(56svh - var(--top))}.big{width:88vw}.hero-t{flex-direction:column}.hero-t [data-slot=button]{width:88vw}
   /* the same rows, but they may wrap: small shapes pair up, wide ones take the whole width */
   .t,.two{flex-basis:calc(var(--r)*60vw)}.two{display:contents}.two .t{flex:calc(var(--r)*10) 1 calc(var(--r)*60vw)}.two .t:first-child>b{display:block}

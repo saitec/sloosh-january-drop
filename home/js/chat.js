@@ -1,4 +1,5 @@
 /* Sloosh in any chat: it looks in five places, shows what it found, asks, and only then makes. The credits are pretend. */
+import { credits as has } from '../app/state.js';
 import { $, $$, calm, esc, button, credits, media, store, log, icon } from './lib.js';
 import { state } from './words.js';
 import { ASKS, PLACES } from '../data/drop.js';
@@ -6,7 +7,7 @@ export const title = () => 'Any chat';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const START = 195; /* a Creator month, so the wallet starts somewhere true */
 export function render(el, arg) {
-  let turn = 0, left = START;
+  let turn = 0, left = has() || START;
   el.innerHTML = `<div class="ch"><section class="ch-a" data-theme="yellow"><h1 class="t-shout" tabindex="-1">Look first. Then make.</h1><div class="picks" role="group" aria-label="Ask for something">${ASKS.map(a => `<button type="button" data-ask="${a.k}"><span>${esc(a.ask)}</span></button>`).join('')}</div></section>
     <section class="ch-b" data-theme="light"><div class="ch-l" data-log role="log" aria-live="polite"><div class="ch-0"><p class="t-head">Ask for something.</p></div></div><p class="ch-w">${'<span data-left></span>'} left. Pretend ones.</p></section></div>`;
   const box = $('[data-log]', el), purse = () => { $('[data-left]', el).innerHTML = credits(+left.toFixed(2)); }; purse();

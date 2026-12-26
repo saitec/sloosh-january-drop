@@ -244,7 +244,7 @@ export function Sign(el,opt={}){
       const e=make(end?'br':'span',end?'':'sg-l');e.setAttribute('aria-hidden','true');
       if(c=='i'&&name=='boing'){s.i=i;e.classList.add('is-i');e.append(Object.assign(make('span'),{textContent:c}),Object.assign(make('span'),{textContent:c}))}else if(!end)e.textContent=c;
       letters.push(e);wordEl.append(e)});
-    s.n=letters.length;const last=s.L[s.n-1];s.rows=row;s.W=Math.max(...s.L.map(g=>g.x+g.r));s.dot=/[.!?]$/.test(w)?s.n-1:s.n;
+    s.n=letters.length;if(name=='boing'&&s.i<0)s.i=+el.dataset.at||0;const last=s.L[s.n-1];s.rows=row;s.W=Math.max(...s.L.map(g=>g.x+g.r));s.dot=/[.!?]$/.test(w)?s.n-1:s.n;
     if(s.dot==s.n){s.L.push({c:'.',x:last.x+last.w-.035,w:.3,l:.05,r:.25,h:.15})}
     letters.forEach((e,i)=>{const n=s.L[i+1];e.style.width=(i<s.n-1&&n.row==s.L[i].row&&n.c!='\n'?n.x-s.L[i].x:s.L[i].w)+'em'});
     if(Z.door)wordEl.style.left=(s.full-s.W)/2+'em';

@@ -4,7 +4,7 @@
 export const PLANS = {
   checked: '2026-12-23', saleEnds: '2027-01-10', topUp: 10, free: 20,
   /* credits: a second of film on Kling 4.5, a second on Seedance 2.5, a Nano Banana 3 picture */
-  rate: { kling: 3.75, second: 3.47, picture: .76 },
+  rate: { kling: 3.75, second: 3.47, picture: .76, happy: 1.24 },
   plans: [
     { k: 'lite', name: 'Lite', credits: 90, month: 9, first: 1, seats: 1 },
     { k: 'creator', name: 'Creator', credits: 195, month: 19, first: 12.5, year: 204, yearSale: 120, seats: 1 },
@@ -22,4 +22,4 @@ export function money(p, yearly, sale = onSale()) {
 }
 /* What one press of Run on Sloosh makes. null: it can only be made in an agent. */
 export const runOf = s => s.drop === '3d' || s.type === 'post' ? null : s.drop ? { model: 'Kling 4.5 Preview', secs: 5 } : s.type ? null : s.film ? { model: s.model, secs: Math.round(s.secs || 5) } : { model: s.model, pictures: 1 };
-export const price = r => r && Math.ceil(r.pictures ? r.pictures * PLANS.rate.picture : r.secs * (/^Kling/.test(r.model) ? PLANS.rate.kling : PLANS.rate.second));
+export const price = r => r && Math.ceil(r.pictures ? r.pictures * PLANS.rate.picture : r.secs * (/^Kling/.test(r.model) ? PLANS.rate.kling : /^HappyWan/.test(r.model) ? PLANS.rate.happy : PLANS.rate.second));

@@ -24,7 +24,12 @@ Then open http://localhost:4710.
 | `#school` | Sloosh School |
 | `#hire` | Hire a creative engineer |
 | `#system` | The design system |
+| `#map` | Every signed-in area and every state, with a link to each |
+| `#studio/image`, `#spaces`, `#new-space`, `#library` | Making things, running Spaces, building one, and what you made |
+| `#pricing`, `#settings`, `#models`, `#contests`, `#docs` | Paying, your account, and everything to read |
+
+Add `?as=new`, `free`, `lite`, `creator`, `pro` or `max` to an address to see it as that person. `#map` has the rest.
 
 Three front doors to test: add `?v=a` (feed first), `?v=b` (what the models can do) or `?v=c` (the apps) before the `#`.
 
-**Pretend for now:** signing in, paying and running a Space. Nothing is sent or spent. **Ask first:** the makers of the work found on X have not said yes yet.
+**Pretend for now:** signing in, paying and every result. Some prices and contest details are stand-ins. Nothing is sent or spent. **Ask first:** the makers of the work found on X have not said yes yet.

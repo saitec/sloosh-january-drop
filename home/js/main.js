@@ -1,28 +1,35 @@
 /* Starts the site: which page shows, moving between pages, the header, search and keys. Pages load when they are needed. */
-import { $, $$, calm, store, idle, need, sheet, log, credits } from './lib.js';
+import { $, $$, calm, store, idle, need, sheet, log, credits, toast } from './lib.js';
 import * as films from './films.js';
 import * as home from './home.js';
+import * as S from '../app/state.js';
+import MORE from '../app/routes.js';
+import * as frame from '../app/frame.js';
+import { apply as looks } from '../app/account/look.js';
 
-const PAGES = { space: () => import('./space.js'), create: () => import('./create.js'), connect: () => import('./connect.js'), plans: () => import('./plans.js'), door: () => import('./door.js'), school: () => import('./people.js'), hire: () => import('./people.js'), ...Object.fromEntries(['drop', 'chat', 'skills', 'warehouse', 'coins', 'shell'].map(k => [k, () => Promise.all([import(`./${k}.js`), sheet('../drop.css')]).then(([m]) => m)])), system: () => Promise.all([import('./system.js'), sheet('../system.css')]).then(([m]) => m) };
+const PAGES = { space: () => import('./space.js'), create: () => import('./create.js'), connect: () => import('./connect.js'), door: () => import('./door.js'), school: () => import('./people.js'), hire: () => import('./people.js'), ...Object.fromEntries(['drop', 'chat', 'skills', 'warehouse', 'coins', 'shell'].map(k => [k, () => Promise.all([import(`./${k}.js`), sheet('../drop.css')]).then(([m]) => m)])), system: () => Promise.all([import('./system.js'), sheet('../system.css')]).then(([m]) => m), ...MORE };
+PAGES.plans = () => MORE.pricing().then(m => ({ render: (el, arg) => m.render(el, arg, 'pricing'), title: arg => m.title?.(arg, 'pricing') })); /* one page answers both */
 const homeEl = $('#home'), page = $('#page'), root = document.documentElement;
 const START = root.dataset.start || 'home'; /* the page you get with no # */
 let now = '', cleanup = null, homeY = 0, clicked = null, popped = false, turn = 0;
 
-const parse = () => { const [name, ...rest] = decodeURIComponent(location.hash.slice(1) || START).split('/'); return { name: name === 'home' || name === 'find' || PAGES[name] ? name : 'home', arg: rest.join('/') }; };
-const mark = name => $$('[data-nav]').forEach(a => a.dataset.nav === (name === 'space' || name === 'find' ? 'home' : name) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+/* #name/arg?state */
+const parse = () => { const [path, query = ''] = (location.hash.slice(1) || START).split('?'), [name, ...rest] = decodeURIComponent(path || START).split('/'); return { name: name === 'home' || name === 'find' || PAGES[name] ? name : 'lost', arg: rest.join('/'), query }; };
+const HOMES = { space: 'home', find: 'home', spaces: 'home', templates: 'home', models: 'home', contests: 'home', school: 'home', hire: 'home', drop: 'home', search: 'home', creator: 'home', events: 'home', studio: 'create', 'new-space': 'create', influencer: 'create', avatar: 'create', calypso: 'create', tools: 'create', projects: 'library', project: 'library', runs: 'library', run: 'library', coins: 'library', warehouse: 'connect', skills: 'connect', chat: 'connect', plugins: 'connect', pricing: 'plans' };
+const mark = name => $$('[data-nav]').forEach(a => a.dataset.nav === name || a.dataset.nav === HOMES[name] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 
 async function go() {
-  const { name, arg } = parse(), key = name + '/' + arg, me = ++turn; if (key === now) return;
+  const { name, arg, query } = parse(), key = name + '/' + arg + '?' + query, me = ++turn; if (key === now) return; S.enter(query);
   const was = now.split('/')[0], wasHome = was === 'home' || was === 'find', isHome = name === 'home' || name === 'find', from = clicked, back = popped; clicked = null; popped = false;
   const mod = isHome ? null : await PAGES[name]().catch(() => null); if (me !== turn) return;
-  if (!isHome && !mod) { location.hash = 'home'; return; }
+  if (!isHome && !mod) { location.hash = 'broken'; return; }
   if (wasHome) homeY = scrollY;
-  const lastPiece = was === 'space' ? now.slice(6) : '';
+  const lastPiece = was === 'space' ? now.slice(6).split('?')[0] : '';
   const first = !now;
   $$('dialog[open]').forEach(d => d.close());
   const swap = () => {
-    cleanup?.(); cleanup = null; films.sleep(!isHome);
-    root.classList.remove('elsewhere'); homeEl.hidden = !isHome; page.hidden = isHome; root.dataset.page = name;
+    const end = cleanup; cleanup = null; Promise.resolve(end).then(f => typeof f === 'function' && f()); films.sleep(!isHome);
+    root.classList.remove('elsewhere'); if (!isHome) root.classList.remove('on-yellow'); homeEl.hidden = !isHome; page.hidden = isHome; root.dataset.page = name;
     if (isHome) { page.replaceChildren(); home.show(name, arg); scrollTo({ top: wasHome || !back && !lastPiece ? 0 : homeY, behavior: 'instant' }); }
     else { const ready = first && page.firstElementChild?.matches('.p-' + name), el = ready ? page.firstElementChild : document.createElement('div'); if (!ready) { el.className = 'p p-' + name; page.replaceChildren(el); } cleanup = mod.render(el, arg, name, ready) || null; scrollTo({ top: 0, behavior: 'instant' }); }
     mark(name); document.title = (isHome ? '' : (mod.title?.(arg, name) || '') + ' · ') + 'Sloosh';
@@ -44,10 +51,11 @@ addEventListener('hashchange', go);
 
 /* ---------- pressing things ---------- */
 const ACTS = {
+  ...frame.ACTS,
   door: async b => { log('signup_click', { from: b.dataset.from || 'header' }); (await import('./door.js')).open(); },
   back: () => (visited > 1 ? history.back() : location.hash = 'home'),
   find: () => { root.classList.add('finding'); q.focus(); },
-  preview: b => { store.set('plan', b.dataset.v); credit(); $$('[data-act=preview]').forEach(x => x.setAttribute('aria-pressed', x === b)); home.member(); },
+  preview: b => { S.signIn(b.dataset.v); $$('[data-act=preview]').forEach(x => x.setAttribute('aria-pressed', x === b)); home.member(); },
   version: b => { const u = new URL(location.href); u.searchParams.set('v', b.dataset.v); u.hash = 'home'; location.href = u; }
 };
 let visited = 1; addEventListener('hashchange', () => visited++);
@@ -72,6 +80,7 @@ q.addEventListener('blur', () => { if (!q.value) root.classList.remove('finding'
 
 /* ---------- keys ---------- */
 document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('dialog[open]')) import('../app/explore/palette.js').then(p => p.openPalette()); return; }
   if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('dialog[open]')) return;
   if (e.key === '/') { e.preventDefault(); ACTS.find(); }
   if (/^Arrow/.test(e.key) && !homeEl.hidden && home.arrow(e.key)) e.preventDefault();
@@ -79,10 +88,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- the header ---------- */
-export async function credit() {
-  const plan = store.get('plan', 'new'), el = $('[data-credits]'), door = $('.top [data-act=door]'); el.hidden = plan === 'new'; door.hidden = plan !== 'new';
-  if (plan !== 'new') { const { PLANS, planOf } = await import('../data/plans.js'); el.innerHTML = plan === 'free' ? credits('Free') : credits(planOf(plan)?.credits ?? PLANS.free); }
-}
+export const credit = () => {};
 addEventListener('sloosh:in', () => { credit(); home.member(); });
 const stage = $('.hero'); if (window.IntersectionObserver) new IntersectionObserver(e => { if (!homeEl.hidden) root.classList.toggle('on-yellow', e.at(-1).isIntersecting); }, { rootMargin: '-64px 0px 0px 0px' }).observe(stage);
 
@@ -96,6 +102,7 @@ settled.then(() => idle(async () => {
   if (calm.matches) return;
   /* The 3D one is the heaviest thing here: a slow line gets it only when the logo is touched, and it holds still while the page scrolls. */
   const net = navigator.connection, light = net?.saveData || /2g|3g/.test(net?.effectiveType || ''); let started = false;
+  if (!light) setTimeout(() => import('./alive.js'), 500);
   const wake = async () => {
     if (started || homeEl.hidden) return; started = true; await need('../logo/sloosh-logo.js'); let L, seen = true, still = 0; try { L = window.SlooshLogo(big, { tone: 'ink' }); } catch { return; }
     new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; seen ? L?.play?.() : L?.pause?.(); }).observe(big);
@@ -105,4 +112,12 @@ settled.then(() => idle(async () => {
 }));
 
 const pre = store.get('plan', 'new'); $$('[data-act=preview]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === pre)); $$('[data-act=version]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === window.AB?.version));
-history.scrollRestoration = 'manual'; home.start(); credit(); go(); root.classList.add('up');
+/* inside a Claude page the browser won't save files by itself, so the page's own save is asked. Anywhere else this does nothing. */
+if (window.claude?.use) {
+  const plain = HTMLAnchorElement.prototype.click, asked = window.claude.use('downloads').catch(() => null);
+  HTMLAnchorElement.prototype.click = function () {
+    if (!this.download) return plain.call(this); const { href, download: filename } = this, got = fetch(href).then(r => r.blob());
+    Promise.all([asked, got]).then(([d, data]) => d ? d.save({ filename, data }) : plain.call(Object.assign(document.createElement('a'), { href, download: filename }))).catch(() => toast('Not saved this time.'));
+  };
+}
+history.scrollRestoration = 'manual'; looks(); home.start(); frame.start(); go(); root.classList.add('up');

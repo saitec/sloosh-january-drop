@@ -1,0 +1,57 @@
+/* The six posts written out in full. Same blocks as the docs. */
+export default {
+  'bulk-ai-product-photos': [
+    ['p', 'You found the look. Then someone hands you forty-nine more products.'],
+    ['p', 'Don’t do it forty-nine times. Do it once, properly, and hand Sloosh a folder.'],
+    ['h', 'Get one right first'], ['p', 'Leave batch off. Run one product. Fiddle until you’d post it. Those are the settings for everybody.'],
+    ['h', 'Make the folder'], ['s', ['One main folder.', 'Inside, one folder for each product.', 'In each of those, up to ten photos.']],
+    ['p', 'Give every product the same kinds of photo. If the Space asks for a front and a back, each needs both.'],
+    ['h', 'Press it once'], ['s', ['Open the Space and turn on **Create several outputs at once**.', 'Upload the main folder and look at the preview.', 'Fill in the form. It counts for all of them.', 'Read the price. It’s for the whole batch.', 'Press **Generate** and go for a walk.']],
+    ['h', 'When one breaks'], ['p', 'Only that one breaks. The rest carry on, and you run the odd one again by itself.'],
+    ['h', 'How many'], ['t', ['', 'Pro', 'Max'], [['Products in a batch', '50', '200'], ['Running together', '6', '12']]], ['p', 'Creator doesn’t have batch. The folder can be up to 2 GB.'],
+    ['h', 'See the numbers move'], ['d', 'matrix']],
+  'magi-2-hyper-realistic-video': [
+    ['p', 'You can tell in a second. Something’s too smooth, too slow, too golden. Here’s what it is, and what to write instead.'],
+    ['h', '1. Light comes from somewhere'], ['p', 'Name it. “A window on the left, overcast.” Not “beautiful lighting”. Say neutral white, or everything turns to honey.'],
+    ['h', '2. Pick a lens'], ['p', '28mm for rooms. 35 to 50 for people. 85 for products. Say what’s sharp.'],
+    ['h', '3. One texture'], ['p', 'Skin pores, or linen, or wet stone. One. Stack five and it looks processed.'],
+    ['h', '4. Normal speed'], ['p', 'Slow motion is the biggest giveaway. Words like “dreamy” cause it. Write “natural real-time speed”.'],
+    ['h', '5. Hands do things in order'], ['p', 'Grip, lift, carry, place, let go. Keep the whole hand in the picture.'],
+    ['h', '6. Sound on the beat'], ['p', 'Three or four layers. The cup lands at three seconds, so the clink does too.'],
+    ['h', '7. Finish it'], ['p', 'A little grain. A little less colour. Trim the first and last moments, where it stumbles.'],
+    ['h', 'If it still looks wrong'], ['l', [['Plastic', 'Take out the hype words. Add a real light.'], ['Floaty walking', 'Heel down, weight shifts, next foot.'], ['Water like jelly', 'One splash, close, lit from the side.'], ['Melting hands', 'One grip. Camera still.'], ['Smeared', 'One camera move a shot.'], ['A face that wanders', 'Say who it is again in the last shot.']]],
+    ['h', 'Get the order into your hands'], ['d', 'order']],
+  'colour-determinism-generated-product-media': [
+    ['p', 'The picture’s lovely. It’s also the wrong red, and you’ll hear about it in returns.'],
+    ['h', 'Colour isn’t paint'], ['p', 'What you see is the thing, plus the light on it, plus the camera, plus your screen. Change any one and the red moves. A nice picture can still be wrong.'],
+    ['d', 'light'],
+    ['h', 'Steady isn’t right'], ['p', 'A film can hold the same colour for ten seconds and hold the wrong one. Check both: does it stay, and is it ours.'],
+    ['h', 'How to catch it'], ['s', ['Decide what must not change. The dye, not the shadow on it.', 'First check it’s the same thing. Count the stitches. A redrawn pattern isn’t a colour problem.', 'Change one thing at a time: light, or pose, or crop.', 'Look at the file you’ll post, not the one in your editor.', 'Ask two people. If they disagree, that tells you something.', 'Keep the bad ones. They show you where it slips.']],
+    ['h', 'Look at the edges'], ['p', 'An average hides things. The body can be perfect while the hem flashes orange.'],
+    ['h', 'The honest bit'], ['p', 'Nobody has this solved for every fabric in every light. So look. That’s the job.']],
+  'what-are-ugc-ads': [
+    ['p', 'Shot on a phone. A real kitchen. Someone who seems to mean it. You watched four before you noticed they were ads.'],
+    ['h', 'The usual five'], ['l', [['Talking to camera', 'Here’s what I think of it.'], ['Opening the box', 'We all like boxes.'], ['Showing it work', 'No talking needed.'], ['The problem, then this', 'Everyone’s had the problem.'], ['Before and after', 'The oldest one, still good.']]],
+    ['d', 'white'],
+    ['h', 'Make one'], ['s', ['Write one page: what it is, the one thing you claim, what not to say.', 'Find a real customer, or pay someone your buyers would like.', 'Send it to them. Let them use it first.', 'Give them points, not a script.', 'Film upright, by a window. Show it early.', 'Cut three openings. Run all three.']],
+    ['h', 'The first three seconds'], ['p', 'That’s the ad. The rest is for people who stayed.'],
+    ['h', 'Where AI fits, and where it can’t'], ['p', 'An avatar can show a product and say what it does. It can’t say it loved it. Nobody loved it. In the US, made-up reviews are against the rules, and that covers the brand as well as the face.'],
+    ['p', 'Get a yes for every face you use. Check what each app wants you to label.'],
+    ['go', 'film', 'Open one and run it', '#space/ugc-ad']],
+  'consistent-ai-character-elements': [
+    ['p', 'Monday she has freckles. Tuesday she’s someone’s cousin. Here’s how to keep her.'],
+    ['h', 'Save her once'], ['s', ['Open your library and find the picture you like.', 'In its menu, press **Add to Elements**.', 'Give her a short name. File her under Character.']],
+    ['p', 'You can start from your own photo too. It works the same for a mug, a jacket or a room.'],
+    ['h', 'Call her by name'], ['p', 'Type @ in any prompt and pick her. Now write the rest around her.'], ['d', 'tag'],
+    ['h', 'Say what can’t change'], ['p', 'One sentence. “Keep her face and hair the same.” It does more than you’d think.'],
+    ['h', 'Bring friends'], ['p', 'Tag her, the jacket and the harbour together, and give each a job. Every one counts towards the model’s limit.'],
+    ['d', 'roles'],
+    ['h', 'Good to know'], ['l', [['Renaming is safe', 'Old prompts still find her.'], ['Only need her once?', 'Skip all this. Add the photo and go.'], ['It works on a canvas', 'The same @, in any Prompt piece.']]]],
+  'dead-ideas-society-showcase': [
+    ['p', 'We asked people for the ideas they’d buried. Ten came back. Each one is now a thing you can open and run.'],
+    ['h', 'The ones that went for a walk'],
+    ['l', [['After Hours', 'A midnight ad agency that makes commercials for shops that have closed.'], ['The Call From Later', 'The phone rings. It’s you, older.'], ['Nonna’s Sauce', 'A launch ad for a jar of someone’s grandmother’s sauce.'], ['Nothing on the Menu', 'You write down a memory. They cook it.'], ['Ugh. The Clink', 'Dating, matched by what you can’t stand.'], ['Finishing Touches', 'People who fix the last wrong things in a new house.'], ['8-bit Horror', 'Everyone online, all scared, in very few colours.'], ['The Erasure Office', 'Asks companies to forget you.'], ['Desk Rave', 'Your office, but the desk is a dance floor.'], ['Dead Tech Launch', 'A huge launch film. For the fax machine.']]],
+    ['h', 'Why they died'], ['p', 'Mostly money and a free weekend. Seldom because they were bad.'],
+    ['h', 'Got one?'], ['p', 'Say it in two sentences and see it by lunch. Worst case, it goes back in the ground.'], ['d', 'build'],
+    ['go', 'wand', 'Dig one up', '#studio/image']]
+};
