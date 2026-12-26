@@ -18,11 +18,13 @@ This is the first. It is for January 2027, and we should be in great shape for i
 
 ## Start here: the new sloosh.ai
 
-[`home/`](home/) puts all of it in one site: the feed, Spaces, sign-up, coins, the Warehouse, Sloosh School and Hire a creative. The folders below stay as they were, to compare.
+[`home/`](home/) puts all of it in one site, rebuilt. Open `#drop` for the whole January drop on one page: one way in, Spaces, any chat, 105 skills, the Warehouse, coins and Shell. The feed, Create, Sloosh School and Hire a creative are in there too. The folders below stay as they were, to compare.
 
 ```bash
 python3 -m http.server 4710 --directory home
 ```
+
+![The January drop, on one page](pictures/january.webp)
 
 ![The new home page](pictures/new-home.webp)
 

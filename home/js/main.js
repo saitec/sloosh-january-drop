@@ -3,7 +3,7 @@ import { $, $$, calm, store, idle, need, sheet, log, credits } from './lib.js';
 import * as films from './films.js';
 import * as home from './home.js';
 
-const PAGES = { space: () => import('./space.js'), create: () => import('./create.js'), connect: () => import('./connect.js'), plans: () => import('./plans.js'), door: () => import('./door.js'), school: () => import('./people.js'), hire: () => import('./people.js'), system: () => Promise.all([import('./system.js'), sheet('../system.css')]).then(([m]) => m) };
+const PAGES = { space: () => import('./space.js'), create: () => import('./create.js'), connect: () => import('./connect.js'), plans: () => import('./plans.js'), door: () => import('./door.js'), school: () => import('./people.js'), hire: () => import('./people.js'), ...Object.fromEntries(['drop', 'chat', 'skills', 'warehouse', 'coins', 'shell'].map(k => [k, () => Promise.all([import(`./${k}.js`), sheet('../drop.css')]).then(([m]) => m)])), system: () => Promise.all([import('./system.js'), sheet('../system.css')]).then(([m]) => m) };
 const homeEl = $('#home'), page = $('#page'), root = document.documentElement;
 const START = root.dataset.start || 'home'; /* the page you get with no # */
 let now = '', cleanup = null, homeY = 0, clicked = null, popped = false, turn = 0;

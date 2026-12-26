@@ -10,6 +10,12 @@ Then open http://localhost:4710.
 
 | Address | What |
 |---|---|
+| `#drop` | The January drop: all seven pieces, each one working |
+| `#chat` | Sloosh in any chat: it looks, shows, asks, then makes |
+| `#skills` | All 105 skills, with search |
+| `#warehouse` | Three made-up brands, their files and their rules |
+| `#coins` | One coin for each new person |
+| `#shell` | One screen for a brand and its company |
 | `#home` | Discover: the logo, the feed, the December drop |
 | `#space/sax` | One Space, with the steps it was made in |
 | `#create` | The tools and the apps |
