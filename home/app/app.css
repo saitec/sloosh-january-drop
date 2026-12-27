@@ -51,7 +51,7 @@
 html:has(#page>.p>.a-stage:only-child) .foot-w,html:has(#page>.p>.a-page>:is(.a-stage,.a-nil)) .foot-w{display:none}
 /* a finger needs more than a small switch shows */
 @media(pointer:coarse){[data-slot=switch]::before{content:"";position:absolute;inset:-9px -4px;border-radius:0;opacity:0}}
-/* the living critters draw on a canvas a little wider than their picture */
+/* a hopping critter may lean past the edge of a phone */
 #page,#home{overflow-x:clip;position:relative}
 /* one critter in sight: the footer cat stays home where the page brought its own */
 html:has(#page:not([hidden]) .critter) .foot-w .critter{display:none}
