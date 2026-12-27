@@ -4,16 +4,17 @@ import * as films from './films.js';
 import { row } from './feed.js';
 import { signs } from './words.js';
 import PARTS from '../data/parts.js';
-import { DATE, TOKENS, EYES, RUNGS, WORDS, SPEED, STORIES, NOTES } from '../data/system.js';
+import { DATE, TOKENS, EYES, RUNGS, WORDS, LOOPS, SPEED, STORIES, NOTES } from '../data/system.js';
 
 export const title = () => 'The design system';
 const LID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 9.500c3 6 15 6 18 0M12 14.500v3.600M6.600 13l-2 3M17.400 13l2 3"/></svg>';
 const cell = i => `background-position:${(i % 5) * 25}% ${(i / 5 | 0) * 50}%`;
+const shot = i => `background-position:${(i % 4) * 100 / 3}% ${(i / 4 | 0) * 50}%`, gif = i => `https://github.com/saitec/Sloosh-Warehouse/blob/main/design-system/loops/${LOOPS[i][4]}.gif`;
 const toggles = (l, open) => l.map(([h, b]) => `<details><summary class="t-title">${h}</summary><div class="t-body">${b}</div></details>`).join('');
 
 export const html = () => `
 <section class="s-hero" data-theme="yellow">
-  <div class="s-top"><h1 class="t-title" tabindex="-1">The Sloosh design system</h1><p class="t-title">${DATE}</p><nav class="s-jump" aria-label="On this page">${[['eyes', 'Logo'], ['cols', 'Colour'], ['type', 'Type'], ['parts', 'Parts'], ['offer', 'School']].map(([k, n]) => `<button type="button" data-jump="s-${k}">${n}</button>`).join('')}</nav></div>
+  <div class="s-top"><h1 class="t-title" tabindex="-1">The Sloosh design system</h1><p class="t-title">${DATE}</p><nav class="s-jump" aria-label="On this page">${[['eyes', 'Logo'], ['loops', 'Loops'], ['cols', 'Colour'], ['type', 'Type'], ['parts', 'Parts'], ['offer', 'School']].map(([k, n]) => `<button type="button" data-jump="s-${k}">${n}</button>`).join('')}</nav></div>
   <div class="big" data-logo><img src="kit/sloosh-wordmark-ink.svg" width="1603" height="714" alt="Sloosh"></div>
   <div class="s-hero-b"><p class="t-head" data-rung aria-live="polite">Press it.</p>
     <div class="s-rungs" role="group" aria-label="How hard you press">${RUNGS.map((r, i) => `<button type="button" data-rung-n="${i + 1}" aria-label="${i + 1}, ${r}">${LID}</button>`).join('')}</div>
@@ -26,6 +27,10 @@ export const html = () => `
   <div class="s-coin" data-theme="dark"><h2 class="t-shout">Shiny.</h2><div class="s-coin-l" data-coin><img src="coin/img/coin-hero.webp" alt="" loading="lazy"></div><div class="s-coin-b"><p class="t-title">Credits are a coin. Everywhere.</p>${button('wand', 'Spend some', { attrs: 'data-spend', end: `<span class="n">${credits(12)}</span>` })}</div></div>
 </section>
 <section class="s-say" data-theme="yellow"><div class="s-sign" data-stage>Looking.</div><div class="s-words" role="group" aria-label="Pick a word">${WORDS.map(([k, w], i) => `<button type="button" data-word-n="${k}" aria-pressed="${!i}">${w}</button>`).join('')}</div></section>
+<section class="s-loops" data-theme="${LOOPS[0][3] ? 'dark' : 'yellow'}"><div class="s-loops-h"><h2 class="t-shout">All it can do.</h2><p class="t-title">Twelve loops, ready to post.</p></div>
+  <button type="button" class="s-film" data-loop-play aria-label="Pause" style="${shot(0)}"><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></button>
+  <div class="s-loops-b"><div aria-live="polite"><p class="t-head" data-loop-name>${LOOPS[0][1]}</p><p class="t-title" data-loop-use>${LOOPS[0][2]}</p></div>${button('out', 'Get the GIF', { href: gif(0), size: 'xl', attrs: 'data-gif target="_blank" rel="noopener"' })}</div>
+  <div class="s-strip" role="group" aria-label="Pick a loop">${LOOPS.map(([, w], i) => `<button type="button" data-loop-n="${i}" aria-label="${w.replace(/\.$/, '')}" aria-pressed="${!i}" style="${shot(i)}"></button>`).join('')}</div></section>
 <section class="s-cols" aria-label="Colour"><button type="button" data-hex="#FECC15" data-theme="yellow"><b class="t-shout">Yellow.</b><span class="t-title">#FECC15${icon('copy')}</span></button><button type="button" data-hex="#0A0A0A" data-theme="dark"><b class="t-shout">Ink.</b><span class="t-title">#0A0A0A${icon('copy')}</span></button><button type="button" data-hex="#FAFAFA" data-theme="light"><b class="t-shout">Paper.</b><span class="t-title">#FAFAFA${icon('copy')}</span></button><div class="s-toks" role="group" aria-label="The quiet ones">${TOKENS.map(([t, a, b]) => `<button type="button" data-hex="var(--${t})"><i style="--a:${a};--b:${b}"></i><b>${t}${icon('copy')}</b><span>${a}</span><span>${b}</span></button>`).join('')}</div></section>
 <section class="s-type"><p class="t-shout">Shout once.</p><p class="t-head">Then say it.</p><p class="t-title">Then explain it.</p><p class="t-body">Then stop. One typeface, Outfit. Five sizes. Eight words a line.</p><p class="t-small">And a small one, for the small things.</p></section>
 <section class="s-parts" id="parts"><h2 class="t-shout">Every part.</h2><p class="t-title">The whole shadcn/ui set, in our clothes.</p><div class="s-find"><label class="vh" for="s-find">Find a part</label><div class="s-find-i">${icon('search')}<input id="s-find" type="search" placeholder="Find a part" autocomplete="off" spellcheck="false"></div><div class="s-names" data-short role="group" aria-label="All the parts">${Object.keys(PARTS).map(k => `<button type="button" data-part="${k}">${k.replaceAll('-', ' ')}</button>`).join('')}<button type="button" class="s-all" data-all>Show all</button></div><p class="t-body" data-none hidden>Not in the box. Try a shorter word.</p></div><div data-parts></div></section>
@@ -74,6 +79,14 @@ export function render(el, arg, name, ready) {
   near('.s-coin', async () => { if (await need('../coin/coin.min.js') && !gone) { const c = $('[data-coin]', el); c.innerHTML = ''; el._coin = window.Coin(c); bin.push(() => el._coin?.remove?.()); } });
   const stage = $('[data-stage]', el), word = async k => { const Sign = await signs(); if (!Sign || gone) return; sign?.destroy(); sign = Sign(stage, { scene: k, word: WORDS.find(w => w[0] === k)[1] }); };
   near('.s-say', () => word(WORDS[0][0]));
+
+  /* the loops: one player, so one loop at a time. It rests off screen, and waits for a press when motion is off. */
+  const box = $('.s-loops', el), stageB = $('[data-loop-play]', el), film = $('video', stageB); let loop = 0, rest = calm.matches, inLoops = false;
+  const roll = () => { const go = inLoops && !rest; stageB.setAttribute('aria-label', rest ? 'Play' : 'Pause'); if (!go) return film.pause(); if (film.dataset.n !== '' + loop) { film.dataset.n = loop; film.src = url(`../media/loop-${LOOPS[loop][0]}.mp4`); } film.play().catch(() => {}); };
+  const pickLoop = i => { loop = i; const [, w, use, dark] = LOOPS[i]; box.dataset.theme = dark ? 'dark' : 'yellow'; film.pause(); film.removeAttribute('src'); film.load(); film.dataset.n = ''; box.style.background = ''; stageB.style.cssText = shot(i); $('[data-loop-name]', el).textContent = w; $('[data-loop-use]', el).textContent = use; $('[data-gif]', el).href = gif(i); $$('[data-loop-n]', el).forEach((x, j) => x.setAttribute('aria-pressed', j === i)); roll(); };
+  /* browsers paint a film's yellow a hair off the page's, so the ground takes its colour from the film and no edge shows */
+  on(film, 'playing', () => { try { const c = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d'); c.drawImage(film, 0, 0, 8, 8, 0, 0, 1, 1); box.style.background = `rgb(${[...c.getImageData(0, 0, 1, 1).data].slice(0, 3)})`; } catch {} });
+  seen('.s-film', v => { inLoops = v; roll(); }); bin.push(() => { film.pause(); film.removeAttribute('src'); film.load(); });
   near('.s-people', async x => { const Sign = await signs(); if (Sign && !gone) $$('[data-sign]', x).forEach(s => { const g = Sign(s, { quiet: true }); bin.push(() => g.destroy()); }); });
   near('[data-feed]', x => { x.innerHTML = [['race', 'clay']].map(r => row(r)).join(''); films.sleep(false); films.watch(x); bin.push(() => films.forget(x)); });
   let boarding; const board = () => boarding ??= (async x => { await sheet('../ui/dist/parts.css').catch(() => {}); if (await need('../ui/dist/parts.js') && !gone) parts = window.SlooshParts?.mount(x, { kit: url('../kit/'), themes: false }); await new Promise(r => setTimeout(r, 350)); })($('[data-parts]', el));
@@ -100,6 +113,8 @@ export function render(el, arg, name, ready) {
     else if ('lights' in d) light(b.getAttribute('aria-checked') !== 'true');
     else if ('spend' in d) el._coin?.spend?.();
     else if (d.wordN) { $$('[data-word-n]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); word(d.wordN); }
+    else if (d.loopN) pickLoop(+d.loopN);
+    else if ('loopPlay' in d) { rest = !rest; roll(); }
     else if (d.hex) copy(d.hex, d.hex + ' copied.');
   });
   return () => { gone = true; clearInterval(cutting); clearTimeout(still); bin.forEach(f => f()); L?.destroy?.(); sign?.destroy(); parts?.unmount(); };

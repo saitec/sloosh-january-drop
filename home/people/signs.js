@@ -1,5 +1,6 @@
 /* Critter signs. One clay animal does something to a word. Stop motion: hard cuts, eight pictures a second, transform and opacity only.
-   Sign(el, {scene:'nap', word:'Nap.'}) gives {play, stop, poke, still, destroy}. Set Sign.base (animals) and Sign.edge (cut edges) if files move.
+   Sign(el, {scene:'nap', word:'Nap.'}) gives {play, stop, poke, still, destroy}. 
+   A nap covers the middle letters. If a tall one hides there, as in Monday, lie:2 keeps the cat on letters two and three. Set Sign.base (animals) and Sign.edge (cut edges) if files move.
    All places are in em from the start of the word, up is minus. feet.json says where each still touches the ground: w, h, foot y, foot x, half stance. */
 const FEET={'dog-go2':[316,321,321,139,120],'cat-go2':[379,338,338,208,109],'bird-down':[293,297,297,140,48],'bird-go':[298,313,312,124,72],'bird-rest':[263,263,262,130,87],'bird-settle':[255,297,297,126,83],'bird-shy':[281,284,284,139,49],'bird-turn':[247,349,349,112,44],'bird-up':[232,334,334,148,54],'bird-wow':[260,349,349,179,26],bird:[257,349,349,136,48],'cat-down':[420,313,313,256,106],'cat-go':[382,334,334,210,108],'cat-rest':[362,225,225,176,167],'cat-settle':[351,373,373,182,115],'cat-shy':[369,356,356,232,110],'cat-turn':[234,361,361,98,98],'cat-up':[343,355,355,232,110],'cat-wow':[278,375,375,134,34],cat:[343,363,363,232,110],'chick-note':[288,480,480,124,123],chick:[260,349,349,178,28],'dog-down':[370,294,294,171,126],'dog-go':[342,321,321,167,166],'dog-rest':[348,247,247,214,122],'dog-settle':[323,331,331,220,69],'dog-shy':[338,328,328,156,126],'dog-turn':[319,337,337,170,126],'dog-up':[330,332,332,148,126],'dog-wow':[250,400,400,96,86],dog:[319,340,340,148,127],'fish-down':[335,234,233,220,102],'fish-go':[366,228,227,196,40],'fish-rest':[342,238,237,190,30],'fish-settle':[355,222,221,192,31],'fish-shy':[338,234,233,182,48],'fish-turn':[348,247,246,152,30],'fish-up':[331,251,250,133,97],'fish-wow':[332,252,252,124,98],fish:[336,241,241,177,31],hen:[353,330,330,172,122],lizard:[436,189,189,236,96],'mouse-down':[338,314,314,135,96],'mouse-go':[392,302,302,169,156],'mouse-rest':[287,304,304,135,111],'mouse-settle':[273,330,330,144,106],'mouse-shy':[310,301,301,147,106],'mouse-turn':[259,334,333,137,106],'mouse-up':[308,360,359,137,107],'mouse-wow':[320,342,342,192,96],mouse:[299,352,351,148,111],'squirrel-coin':[426,480,480,254,149],squirrel:[464,480,479,263,157]};
 const BEAT=125,PX=128,GLYPH={};
@@ -25,7 +26,7 @@ function glyph(ch){
 const go=(a,b,t)=>a+(b-a)*t;
 const S={
 nap:{word:'Nap.',who:'cat',use:'rest down settle wow shy',k:.0025,room:[.6,0,0,0],
-  sag(s,d,b=1){const a=s.L[1],z=s.L[Math.max(1,s.dot-1)];s.X=(a.x+a.l+z.x+z.r)/2;let y=0;
+  sag(s,d,b=1){const a=s.L[1],z=s.L[s.lie||Math.max(1,s.dot-1)];s.X=(a.x+a.l+z.x+z.r)/2;let y=0;
     s.each((i,m)=>{const q=Math.max(0,1-Math.abs(m-s.X)/.85);if(i<s.dot){const k=1-d*Math.sqrt(q);s.l(i,{sy:k,sx:1+(1-k)*.35});}});
     s.c(b?'rest':0,s.X,-.485*(1-d*.93)+.015)},
   still(s){s.flat();this.sag(s,.24)},
@@ -216,7 +217,7 @@ export function Sign(el,opt={}){
   const upright=()=>el.clientHeight>el.clientWidth*1.02;
   let word=opt.word||el.dataset.word||Z.word;const tall=opt.tall||el.dataset.tall,auto=opt.auto!==false,quiet=opt.quiet;
   let over,set,wordEl,cat,imgs={},letters=[],props=[],board,head,built,film,timer,visible,step,wanted=auto,pokes=0,lost;
-  const s={x:0,y:0,o:{},word,L:[],
+  const s={x:0,y:0,o:{},word,L:[],lie:+(opt.lie||el.dataset.lie||0),
     each(f){for(let i=0;i<s.n;i++)f(i,s.m(i))},
     g:i=>s.L[Math.max(0,Math.min(s.L.length-1,i))],m:i=>{const g=s.g(i);return g.x+(g.l+g.r)/2},h:i=>{const g=s.g(i);return glyph(g.c).at((g.l+g.r)/2)||g.h},
     top(x){let y=0;for(const g of s.L)if(!g.row&&x>=g.x&&x<g.x+g.w)y=glyph(g.c).at(x-g.x);return y},
