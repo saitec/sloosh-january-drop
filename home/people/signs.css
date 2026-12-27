@@ -20,6 +20,5 @@
 .sg-board~.sg-word{color:var(--yellow,#FECC15)}
 .sg-head{all:unset;position:absolute;left:50%;bottom:0;width:min(112cqw,116cqh);margin-left:max(-62cqw,-64cqh);aspect-ratio:1384/730;cursor:pointer}
 .sg-head img{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;opacity:0}.sg-head img.on{opacity:1}
-.sg-3d{position:absolute;left:3%;top:4.6%;width:94%;aspect-ratio:343/364}
 .sg-word.is-rows{line-height:.86;top:-.8em}
 .is-rows .sg-l{transform-origin:50% .8em}
