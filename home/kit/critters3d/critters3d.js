@@ -1,15 +1,17 @@
 /* Sloosh critters, live. Black clay in WebGL2: skinned sculpts, a clay shader, eyes with real lids, springs for everything that wobbles.
    const c = Critter(el, {who:'cat'|'dog'|'hen'|'curl', pose:'idle'})  ->  {pose(name), look(x,y), poke(), blink(), act(name), pause(), play(), destroy()}
    el is the still picture itself, or a box that holds it. It stays until the first frame is drawn, and for good where there is no WebGL2.
-   One graphics context draws every critter, and only the ones on screen. */
-const HERE = new URL('./', import.meta.url).href;
+   Stop motion: twelve pictures a second, held, with the clay handled a little between them, the way real clay is. It is also a fifth of the work.
+   One graphics context draws every critter, and only the ones on screen.
+   opt.cut draws only the top of it, for an animal that looks over an edge. c.lid holds the lids, c.gaze the eyes; null gives them back. */
+const HERE = globalThis.SLOOSH_CLAY || new URL('./', import.meta.url).href;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => x < a ? a : x > b ? b : x, rnd = (a, b) => a + Math.random() * (b - a);
 
 /* ---- how each one is put together ---- */
 /* pose: b = bone turns in degrees [nod, turn, tilt], y = whole body lift, lid = 1 wide open .. -1 shut, brow = lid slant, eye = where the pupils rest, pup = their size, arc = asleep */
 const CAST = {
-  cat: { yaw: 29, tilt: 7, lean: 26, wag: 5, wagS: 1.5, ears: ['earL', 'earR'], tail: ['tail0', 'tail1', 'tail2', 'tail3', 'tail4', 'tail5'], poses: {
+  cat: { yaw: 29, tilt: 7, b: { tail0: [0, 0, 15] }, lean: 26, wag: 5, wagS: 1.5, ears: ['earL', 'earR'], tail: ['tail0', 'tail1', 'tail2', 'tail3', 'tail4', 'tail5'], poses: {
     idle: { lid: .2, brow: 0, eye: [.4, .04], b: { head: [2, -4, 6] } },
     shy: { lid: -.02, brow: 5, eye: [.5, -.12], b: { head: [12, 8, -5], chest: [5, 0, 0] } },
     down: { lid: -.05, brow: 9, eye: [.3, -.3], b: { head: [30, 16, -10], chest: [12, 4, 0], earL: [0, 0, 16], earR: [0, 0, -16], tail2: [0, 0, 8] } },
@@ -17,6 +19,12 @@ const CAST = {
     turn: { lid: .2, brow: 0, eye: [-.45, .04], b: { head: [2, -46, 0], chest: [0, -10, 0] } },
     wow: { lid: 1, brow: 0, eye: [0, .05], pup: .26, y: .02, b: { head: [-10, -6, 7], chest: [-7, 0, 0], earL: [0, 0, -10], earR: [0, 0, 10], tail1: [-14, 0, 0], tail3: [-10, 0, 0] } },
     fed: { lid: -.12, brow: 0, eye: [0, 0], arc: 1, b: { head: [-8, 0, 0], earL: [0, 0, 6], earR: [0, 0, -6] } } } },
+  prowl: { yaw: 52, tilt: 6, lean: 24, wag: 6, wagS: 2.2, ears: ['earL', 'earR'], tail: ['tail0', 'tail1', 'tail2', 'tail3', 'tail4', 'tail5'], poses: {
+    idle: { lid: .2, eye: [.4, .04], b: { head: [2, -10, 2] } },
+    go: { lid: .2, eye: [.4, .02], b: { head: [3, -12, 2], legFL: [22, 0, 0], legFR: [-30, 0, 0], legBL: [-24, 0, 0], legBR: [26, 0, 0] } },
+    go2: { lid: .2, eye: [.4, .02], b: { head: [0, -12, 2], legFL: [-30, 0, 0], legFR: [22, 0, 0], legBL: [26, 0, 0], legBR: [-24, 0, 0], tail0: [6, 0, 0], tail2: [0, 0, 8] } },
+    settle: { lid: .2, eye: [.4, .06], b: { body: [30, 0, 0], chest: [6, 0, 0], legFL: [-104, 0, 0], legFR: [-100, 0, 0], legBL: [-30, 0, 0], legBR: [-30, 0, 0], neck: [-20, 0, 0], head: [-14, -10, 2], tail0: [-24, 0, 0] } },
+    wow: { lid: 1, eye: [.05, .3], pup: .22, b: { body: [-58, 0, 0], chest: [-4, 0, 0], legFL: [6, 0, 0], legFR: [-16, 0, 0], legBL: [38, 0, 0], legBR: [72, 0, 0], neck: [26, 0, 0], head: [30, -22, -6], tail0: [34, 0, 0], tail1: [16, 0, 0], tail2: [10, 0, 0] } } } },
   curl: { yaw: 14, tilt: 10, lean: 9, wag: 0, wagS: 1, ears: ['earL', 'earR'], tail: ['tail0', 'tail1'], sleeper: 1, poses: {
     idle: { lid: .1, eye: [0, 0], arc: 1, b: {} },
     peek: { lid: .05, eye: [.1, .2], b: { head: [-6, 0, 0] } },
@@ -28,6 +36,10 @@ const CAST = {
     up: { lid: .5, eye: [.2, .3], b: { neck: [-8, 0, 0], head: [-14, -8, 12] } },
     turn: { lid: .3, eye: [-.45, .02], b: { neck: [0, -28, 0], head: [0, -44, 0] } },
     wow: { lid: 1, eye: [.1, .05], pup: .27, y: .05, b: { neck: [-14, 0, 0], head: [-12, -4, 0], body: [-7, 0, 0], legFL: [-12, 0, 0], legFR: [-6, 0, 0], legBL: [9, 0, 0], legBR: [9, 0, 0], earL: [0, 0, -26], tail0: [18, 0, 0] } },
+    fright: { lid: 1, eye: [.1, .1], pup: .27, b: { body: [-66, 0, 0], legFL: [2, 0, 0], legFR: [-20, 0, 0], legBL: [44, 0, 0], legBR: [30, 0, 0], neck: [26, 0, 0], head: [26, -8, 0], tail0: [-20, 0, 0], earL: [0, 0, -20] } },
+    go: { lid: .3, eye: [.4, .02], b: { body: [-4, 0, 0], legFL: [-62, 0, 0], legFR: [-44, 0, 0], legBL: [58, 0, 0], legBR: [40, 0, 0], neck: [6, 0, 0], head: [-2, -10, 2], tail0: [-24, 0, 0] } },
+    go2: { lid: .3, eye: [.4, .02], b: { body: [7, 0, 0], legFL: [40, 0, 0], legFR: [54, 0, 0], legBL: [-46, 0, 0], legBR: [-34, 0, 0], neck: [-6, 0, 0], head: [-4, -10, 2], tail0: [6, 0, 0], earL: [0, 0, -14] } },
+    rest: { lid: .1, eye: [0, 0], arc: 1, b: { body: [3, 0, 0], legFL: [-86, 0, 0], legFR: [-88, 0, 0], legBL: [-84, 0, 0], legBR: [-84, 0, 0], neck: [26, 0, 0], head: [-18, -8, 2], tail0: [-34, 0, 0] } },
     settle: { lid: .25, eye: [.4, .1], b: { body: [19, 0, 0], legFL: [-74, 0, 0], legFR: [-70, 0, 0], legBL: [-19, 0, 0], legBR: [-19, 0, 0], neck: [-14, 0, 0], head: [-10, 0, 0], tail0: [10, 0, 0] }, o: { body: [0, -.13, -.06] } },
     fed: { lid: .1, eye: [0, 0], arc: 1, b: { neck: [-10, 0, 0], head: [-8, -10, 8] } } } },
   hen: { yaw: 66, tilt: 5, lean: 20, wag: 3, wagS: 2, ears: ['comb'], tail: ['tail0'], bird: 1, poses: {
@@ -58,7 +70,7 @@ out vec3 P,N,T0,T1,T2,W;out float O;
 void main(){P=A+p*S;N=n;O=ao;mat3x4 m=B[bi.x]*bw.x+B[bi.y]*bw.y+B[bi.z]*bw.z+B[bi.w]*bw.w;vec3 w=vec4(P,1.)*m;W=vec4(w,1.)*V;
 mat3 r=mat3(m[0].xyz,m[1].xyz,m[2].xyz);mat3 q=r*mat3(V[0].xyz,V[1].xyz,V[2].xyz);T0=q[0];T1=q[1];T2=q[2];gl_Position=see(w);}`;
 /* the clay itself. Light: one big soft window high on the left, the yellow room everywhere else */
-const CLAY = `uniform sampler2D K;out vec4 o;
+const CLAY = `uniform sampler2D K;uniform vec3 Z;out vec4 o;
 vec3 lit(vec3 n,vec3 v,float ao,float cav,vec3 base,float sh){
  vec3 L=normalize(vec3(-.42,.78,.62)),L2=normalize(vec3(.75,.35,.35));
  float d=max((dot(n,L)+.35)/1.35,0.),d2=max((dot(n,L2)+.2)/1.2,0.),up=n.y*.5+.5,f=pow(1.-max(dot(n,v),0.),4.);
@@ -74,7 +86,7 @@ vec3 drag(vec3 p,vec3 n,float s){vec3 w=pow(abs(n),vec3(5.));w/=w.x+w.y+w.z;
  return vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z;}
 float dent(vec3 p,vec3 n,float s){vec3 w=pow(abs(n),vec3(5.));w/=w.x+w.y+w.z;return texture(K,p.zy*s).z*w.x+texture(K,p.xz*s+.37).z*w.y+texture(K,p.xy*s+.71).z*w.z;}`;
 const BODY_F = HEAD + CLAY + `in vec3 P,N,T0,T1,T2,W;in float O;uniform float DB;
-void main(){vec3 n=normalize(N);vec3 g=drag(P,n,.42)*.95+drag(P.yzx+.3,n.yzx,.95).zxy*.3;float c=dent(P,n,.42)*.7+dent(P.yzx+.3,n.yzx,.95)*.3;
+void main(){vec3 n=normalize(N);vec3 g=drag(P,n,.42)*.9+drag(P.yzx+.3+Z,n.yzx,.95).zxy*.34+drag(P+.7+Z.zxy,n,2.6)*.3;float c=dent(P,n,.42)*.62+dent(P.yzx+.3+Z,n.yzx,.95)*.26+dent(P+.7,n,2.6)*.12;
  vec3 m=normalize(n-g);m=normalize(vec3(dot(m,T0),dot(m,T1),dot(m,T2)));vec3 v=normalize(vec3(-W.xy*.085,1.));
  vec3 b=vec3(.0118,.0098,.0088)*mix(.4,1.3,c);o=vec4(tone(lit(m,v,O,c,b,.034)),1.);}`;
 /* an eye and its lid share one little dome; k tells them apart */
@@ -91,7 +103,7 @@ void main(){float t=a.x*6.2831853;vec3 q;D=0.;
  vec3 m=N/(l*l);m=vec3(dot(E[0].xyz,m),dot(E[1].xyz,m),dot(E[2].xyz,m));N=vec3(dot(V[0].xyz,m),dot(V[1].xyz,m),dot(V[2].xyz,m));gl_Position=see(w);}`;
 const EYE_F = HEAD + CLAY + `in vec2 U;in vec3 N,W,Q;in float D;uniform vec4 G,H;/* pupil x, y, size, asleep */uniform float J;
 void main(){vec3 n=normalize(N),v=normalize(vec3(-W.xy*.085,1.)),b;float s,c=1.,ao=1.;
- if(G.w>.5){vec3 q=Q*.2+J;vec3 g=drag(q,normalize(Q),1.1)*.9;c=dent(q,normalize(Q),1.1);n=normalize(n-vec3(g.x,g.y,g.z)*.8);b=vec3(.0118,.0098,.0088)*mix(.4,1.3,c);s=.036;ao=mix(1.,.55,D);
+ if(G.w>.5){vec3 q=Q*.2+J+Z*.4;vec3 g=drag(q,normalize(Q),1.1)*.9;c=dent(q,normalize(Q),1.1);n=normalize(n-vec3(g.x,g.y,g.z)*.8);b=vec3(.0118,.0098,.0088)*mix(.4,1.3,c);s=.036;ao=mix(1.,.55,D);
   o=vec4(tone(lit(n,v,ao,c,b,s)),1.);return;}
  vec3 g=drag(vec3(U*.16+J,0.),vec3(0.,0.,1.),1.4);float e=length(U),w=fwidth(e)+1e-4;
  float cs=cos(G.y),sn=sin(G.y),under=(cs*U.y-sn*U.x)-G.x;/* below the lid */
@@ -129,26 +141,34 @@ function gpu() {
   return G;
 }
 const load = who => packs[who] ||= (async () => {
-  const { gl } = G, r = await fetch(HERE + who + '.json'); if (!r.ok) throw Error(who); const buf = Uint8Array.from(atob((await r.json()).b64), c => c.charCodeAt(0)).buffer; await G.ready;
-  const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = 4 + n, vb = h.verts * 20, vao = gl.createVertexArray();
-  gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, at, vb), gl.STATIC_DRAW);
+  const { gl } = G, r = await fetch(HERE + who + '.json'); if (!r.ok) throw Error(who); const h = await r.json(), N = h.verts, T = h.tris * 3;
+  const d = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(h.z), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); delete h.z;
+  /* planes of differences back into points: place 3x16, shade, bend 3x8, bones 4, weights 4 */
+  const v = new ArrayBuffer(N * 20), u16 = new Uint16Array(v), u8 = new Uint8Array(v), at = k => k * N, pts = [];
+  for (let k = 0; k < 3; k++) for (let i = 0, a = 0; i < N; i++) { const z = d[at(k * 2) + i] | d[at(k * 2 + 1) + i] << 8; a += z >> 1 ^ -(z & 1); u16[i * 10 + k] = Math.round(a / 4095 * 65535); }
+  for (let i = 0, a = 0, x = 0, y = 0, z = 0; i < N; i++) { const o = i * 20; a = a + d[at(6) + i] & 255; u8[o + 6] = Math.min(255, a * 4); x = x + d[at(7) + i] & 255; y = y + d[at(8) + i] & 255; z = z + d[at(9) + i] & 255; const s8 = q => Math.max(-127, Math.min(127, (q << 24 >> 24) * 2)) & 255; u8[o + 8] = s8(x); u8[o + 9] = s8(y); u8[o + 10] = s8(z);
+    let left = 255; for (let k = 0; k < 4; k++) u8[o + 12 + k] = d[at(10 + k) + i]; for (let k = 1; k < 4; k++) { const w = d[at(13 + k) + i] * 17; u8[o + 16 + k] = w; left -= w; } u8[o + 16] = Math.max(0, left); }
+  const ix = new Uint16Array(T); for (let i = 0, top = -1, o = at(17); i < T; i++) { const q = top + 1 - (d[o + i] | d[o + T + i] << 8); ix[i] = q; if (q > top) top = q; }
+  await G.ready; const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, u8, gl.STATIC_DRAW);
   [[0, 3, gl.UNSIGNED_SHORT, true, 0], [1, 1, gl.UNSIGNED_BYTE, true, 6], [2, 3, gl.BYTE, true, 8], [4, 4, gl.UNSIGNED_BYTE, true, 16]].forEach(a => { gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], a[2], a[3], 20, a[4]); });
   gl.enableVertexAttribArray(3); gl.vertexAttribIPointer(3, 4, gl.UNSIGNED_BYTE, 20, 12);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(buf, at + vb, h.tris * 6), gl.STATIC_DRAW); gl.bindVertexArray(null);
-  const q = new Uint16Array(buf.slice(at, at + vb)), pts = []; for (let i = 0; i < h.verts; i += 3) pts.push([0, 1, 2].map(k => h.min[k] + q[i * 10 + k] / 65535 * h.size[k]));
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); gl.bindVertexArray(null);
+  for (let i = 0; i < N; i += 3) pts.push([...[0, 1, 2].map(k => h.min[k] + u16[i * 10 + k] / 65535 * h.size[k]), ...[0, 1, 2, 3].flatMap(k => u8[i * 20 + 16 + k] > 20 ? [u8[i * 20 + 12 + k], u8[i * 20 + 16 + k] / 255] : [])]);
   h.vao = vao; h.pts = pts; h.ix = Object.fromEntries(h.bones.map((b, i) => [b[0], i])); return h;
 })();
 
 /* ---- the clock: one loop for all of them ---- */
 const all = new Set(); let slow = 0, cost = 0; let raf = 0, last = 0, px = null, py = null;
-function loop(t) { raf = 0; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; let on = 0; for (const c of all) if (c._on()) { on = 1; c._step(dt); } if (on) wake(); }
-const wake = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(loop); };
+const BEAT = 1000 / 12; let beat = 0;
+function loop(t) { raf = 0; const dt = Math.min(.12, (t - last) / 1000 || BEAT / 1000); last = t; beat++; let on = 0; for (const c of all) if (c._on()) { on = 1; c._step(dt); } if (on) wake(); }
+const wake = () => { if (!raf && !document.hidden) raf = setTimeout(() => requestAnimationFrame(loop), Math.max(0, BEAT - 9 - (performance.now() - last))); };
 let wired; function wire() {
   if (wired) return; wired = 1;
   addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { px = py = null; });
   addEventListener('pointerup', e => { if (e.pointerType != 'mouse') setTimeout(() => { px = py = null; }, 1600); }, { passive: true });
-  document.addEventListener('visibilitychange', () => { last = 0; wake(); });
+  document.addEventListener('visibilitychange', () => { last = performance.now() - BEAT; wake(); });
 }
 
 export function Critter(el, opt = {}) {
@@ -159,14 +179,15 @@ export function Critter(el, opt = {}) {
   const pose = () => C.poses[name] || C.poses.idle;
   const io = new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; if (seen) { build(); wake(); } }, { rootMargin: '120px' }), ro = new ResizeObserver(() => { box = null; if (live) size(); });
   function size() {
-    if (!el.offsetWidth || !M) return; const pad = opt.pad ?? .22, d = Math.min(devicePixelRatio || 1, 2), bw = el.offsetWidth, bh = el.offsetHeight;
-    const cw = bw * (1 + pad * 2), ch = bh * (1 + pad * 2), k = Math.min(d, 1400 / Math.max(cw, ch)); W = cv.width = Math.round(cw * k); H = cv.height = Math.round(ch * k);
-    if (pic) stand(1); else cv.style.cssText = `position:absolute;left:${-pad * 100}%;top:${-pad * 100}%;width:${(1 + pad * 2) * 100}%;height:${(1 + pad * 2) * 100}%;pointer-events:none;max-width:none`;
+    if (!el.offsetWidth || !M) return; const pad = opt.pad ?? .22, cut = opt.cut || 1 + pad, d = opt.dpr || Math.min(devicePixelRatio || 1, 2), bw = el.offsetWidth, bh = el.offsetHeight;
+    const cw = bw * (1 + pad * 2), ch = bh * (pad + cut), k = Math.min(d, (opt.max || 2800) / Math.max(cw, ch)); W = cv.width = Math.round(cw * k); H = cv.height = Math.round(ch * k);
+    if (pic) stand(1); else cv.style.cssText = `position:absolute;left:${-pad * 100}%;top:${-pad * 100}%;width:${(1 + pad * 2) * 100}%;height:${(pad + cut) * 100}%;pointer-events:none;max-width:none`;
     /* stand exactly where the still stood: fit the resting shape to the box, feet on its floor */
-    const V = view(yaw0), sc = [1e9, 1e9, -1e9, -1e9]; for (const p of M.pts) { const q = put(V, ...p), w = 1 - q[2] * .085, x = q[0] / w, y = q[1] / w; sc[0] = Math.min(sc[0], x); sc[1] = Math.min(sc[1], y); sc[2] = Math.max(sc[2], x); sc[3] = Math.max(sc[3], y); }
-    const u = Math.min(bw / (sc[2] - sc[0]), bh / (sc[3] - sc[1])), fx = 2 * u / cw, fy = 2 * u / ch; frame = [fx, fy, -(sc[0] + sc[2]) / 2 * fx, -1 + 2 * pad / (1 + pad * 2) - sc[1] * fy];
+    const sc = shape();
+    const u = Math.min(bw / (sc[2] - sc[0]), bh / (sc[3] - sc[1])), fx = 2 * u / cw, fy = 2 * u / ch; frame = [fx, fy, -(sc[0] + sc[2]) / 2 * fx, 1 - 2 * (1 + pad) / (pad + cut) - sc[1] * fy];
     if (still() || held) draw(0);
   }
+  function shape() { const V = view(yaw0), sc = [1e9, 1e9, -1e9, -1e9]; for (const p of posed(pose())) { const q = put(V, ...p), w = 1 - q[2] * .085, x = q[0] / w, y = q[1] / w; sc[0] = Math.min(sc[0], x); sc[1] = Math.min(sc[1], y); sc[2] = Math.max(sc[2], x); sc[3] = Math.max(sc[3], y); } return sc; }
   /* beside a picture: same place, same size, same turn, whatever the page does to it */
   let was = ''; function stand(all) {
     const s = getComputedStyle(el), pad = opt.pad ?? .22, w = el.offsetWidth, h = el.offsetHeight, key = [el.offsetLeft, el.offsetTop, w, h, s.transform, s.translate, s.rotate, s.scale].join(); if (key == was && !all) return; was = key;
@@ -175,6 +196,13 @@ export function Critter(el, opt = {}) {
     mirror = /^matrix\(-/.test(s.transform) || s.scale.startsWith('-') ? -1 : 1;
   }
   let mirror = 1; const hide = on => (pic ? [el] : [...el.querySelectorAll('img')]).forEach(i => on ? i.style.setProperty('opacity', '0', 'important') : i.style.removeProperty('opacity'));
+  /* where a pose really puts the clay: for fitting it to its picture, and for keeping its feet on the floor */
+  function posed(P, flat) {
+    if (!flat) { const l = lift(P); return posed(P, 1).map(q => [q[0], q[1] + l, q[2]]); }
+    const b = []; for (const [n, at, up] of M.bones) { const q = P.b?.[n] || C.b?.[n] || [0, 0, 0], m = about(at, turn(q[0] * R, q[1] * fl * R, q[2] * fl * R), P.o?.[n] || [0, 0, 0]); b.push(up < 0 ? m : mul(b[up], m)); }
+    return M.pts.map(p => { const o = [0, 0, 0]; let s = 0; for (let k = 3; k < p.length; k += 2) { const q = put(b[p[k]], p[0], p[1], p[2]), w = p[k + 1]; s += w; o[0] += q[0] * w; o[1] += q[1] * w; o[2] += q[2] * w; } return o.map(v => v / s); });
+  }
+  const lifts = new Map(), lift = P => { if (!lifts.has(P)) { let y = 9; for (const q of posed(P, 1)) y = Math.min(y, q[1]); lifts.set(P, Math.abs(y) < .03 ? 0 : -y); } return lifts.get(P); };
   const view = y => mul(turn(C.tilt * R, 0, 0), turn(0, y * R, 0));
   async function build() {
     if (M || gone || build.on) return; build.on = 1; if (!gpu()) return;
@@ -182,7 +210,7 @@ export function Critter(el, opt = {}) {
     cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); ctx = cv.getContext('2d'); if (!pic && getComputedStyle(el).position == 'static') el.style.position = 'relative'; cv.className = 'critter-live';
     live = true; size(); draw(0); if (dead) { live = false; return; } pic ? el.after(cv) : el.append(cv); el.classList.add('is-live'); hide(1); el.dispatchEvent(new CustomEvent('critter', { detail: api, bubbles: true })); wake();
   }
-  function draw(dt) {
+  let boil = [0, 0, 0]; function draw(dt) {
     if (!frame || dead) return; if (pic && dt) stand(); const { gl } = G, P = act?.pose ? C.poses[act.pose] || pose() : pose(), calm = still(); t += dt; const snap = !dt;
     if (snap) for (const k in spr) delete spr[k];
     /* where to look */
@@ -193,30 +221,31 @@ export function Critter(el, opt = {}) {
     /* nodding off, breathing, beats of an act */
     const br = Math.sin(t * (C.sleeper || asleep ? 1.25 : 1.9)), a = act ? act.t / act.d : 0; if (act) { act.t += dt; if (act.t >= act.d) { const f = act.then; act = null; f?.(); } }
     const hop = act?.hop ? Math.max(0, Math.sin(clamp((act.t - .09) / .42, 0, 1) * Math.PI)) * act.hop : 0, sq = S('sq', act && act.t < .09 ? -.1 : 0, dt, 420, 15);
-    const bones = [], turns = P.b || {}, spin = act?.spin ? act.spin * (1 - (1 - clamp(act.t / act.d, 0, 1)) ** 3) : 0;
+    const bones = [], turns = { ...C.b, ...P.b }, spin = act?.spin ? act.spin * (1 - (1 - clamp(act.t / act.d, 0, 1)) ** 3) : 0;
     for (const [n, at, up] of M.bones) {
       const q = turns[n] || [0, 0, 0], o = [...(P.o?.[n] || [0, 0, 0])]; let [x, y, z] = [q[0], q[1] * fl, q[2] * fl], sx = 1, sy = 1;
       if (n == 'head') { x += -ly * C.lean * .55 * aim - glance[1] * 8 * !aim; y += far(lx * C.lean * 1.5 * aim + glance[0] * 14 * !aim); z += -lx * 4 * aim; if (act?.shake) z += Math.sin(act.t * 34) * 9 * (1 - a); if (act?.nod) x += Math.sin(act.t * 15) * 11 * (1 - a); }
       if (n == 'neck') { y += far(lx * C.lean * .3 * aim) * .5; x += -ly * 4 * aim; if (act?.peck) x += Math.max(0, Math.sin(act.t * 11)) * 44 * (a < .85); }
       if (n == 'chest' || (n == 'body' && !M.ix.chest)) { sx = 1 + br * .007; sy = 1 - br * .005; }
       if (C.sleeper && n == 'body') { sx = 1 + br * .02; sy = 1 + br * .03; }
-      const ti = C.tail.indexOf(n); if (ti >= 0 && !calm) { const g = act?.wag || 1; if (who == 'dog') y += Math.sin(t * C.wagS * (g > 1 ? 2.6 : 1) - ti * .7) * C.wag * (g > 1 ? 2.2 : 1) * (P.lid < .1 ? .2 : 1); else { x += Math.sin(t * C.wagS - ti * .75) * C.wag * .5 * g; z += Math.sin(t * C.wagS * .7 - ti * .8 + 1) * C.wag * g; } }
+      const ti = C.tail.indexOf(n); if (ti >= 0 && !calm && opt.auto !== false) { const g = act?.wag || 1; if (who == 'dog') y += Math.sin(t * C.wagS * (g > 1 ? 2.6 : 1) - ti * .7) * C.wag * (g > 1 ? 2.2 : 1) * (P.lid < .1 ? .2 : 1); else { x += Math.sin(t * C.wagS - ti * .75) * C.wag * .5 * g; z += Math.sin(t * C.wagS * .7 - ti * .8 + 1) * C.wag * g; } }
       const ei = C.ears.indexOf(n); if (ei >= 0) { twitch -= dt / 2; if (twitch < 0 && !calm) { twitch = rnd(2, 7); kick(n + 'x', rnd(-1, 1) > 0 ? 260 : -260); } }
       const w = ei >= 0 ? [170, 9] : ti >= 0 ? [60, 9] : n.startsWith('leg') ? [220, 22] : [70, 13];
       x = S(n + 'x', x, dt, ...w); y = S(n + 'y', y, dt, ...w); z = S(n + 'z', z, dt, ...w);
       for (let k = 0; k < 3; k++) if (o[k] || spr[n + 'o' + k]) o[k] = S(n + 'o' + k, o[k], dt, 90, 15);
-      if (n == 'root') { o[1] += S('y', P.y || 0, dt) + hop; sx = 1 - sq * .6; sy = 1 + sq; y += spin; }
+      if (n == 'root') { o[1] += S('y', (P.y || 0) + lift(P), dt, 200, 24) + hop; sx = 1 - sq * .6; sy = 1 + sq; y += spin; }
       let m = turn(x * R, y * R, z * R); if (sx != 1 || sy != 1) m = mul(m, scale(sx, sy, sx)); m = about(at, m, o); if (n == 'root' && sy != 1) m = about([0, 0, 0], mul(turn(x * R, y * R, z * R), scale(sx, sy, sx)), o);
       bones.push(up < 0 ? m : mul(bones[up], m));
     }
     /* lids */
     nextBlink -= dt; if (nextBlink < 0 && !calm && !asleep) { nextBlink = Math.random() < .2 ? .22 : rnd(1.6, 5.5); shut = .15; } shut = Math.max(0, shut - dt);
-    const lid = S('lid', shut > 0 ? -1.02 : P.lid + (aim ? ly * .16 : 0), dt, shut > 0 ? 1500 : 420, shut > 0 ? 70 : 36), brow = S('brow', P.brow || 0, dt), pup = S('pup', P.pup || .45, dt, 300, 18), arc = P.arc && !shut ? 1 : 0;
+    const lid = S('lid', shut > 0 ? -1.02 : api.lid ?? P.lid + (aim ? ly * .16 : 0), dt, shut > 0 ? 1500 : 420, shut > 0 ? 70 : 36), brow = S('brow', P.brow || 0, dt), pup = S('pup', P.pup || .45, dt, 300, 18), arc = P.arc && !shut ? 1 : 0;
     const m = .9 - pup, ex = S('ex', aim ? lx * .56 : P.eye[0] * fl + glance[0] * .3, dt, 260, 26), ey = S('ey', aim ? ly * .5 - .05 : P.eye[1] + glance[1] * .3, dt, 260, 26);
     /* paint */
     const g = G; if (g.w < W || g.h < H) { g.cv.width = g.w = Math.max(g.w, W); g.cv.height = g.h = Math.max(g.h, H); }
     gl.viewport(0, g.h - H, W, H); gl.scissor(0, g.h - H, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const V = view(yaw0 + (opt.follow ? S('yaw', lx * 10 * aim, dt, 40, 11) : 0)), use = q => { gl.useProgram(q.p); gl.uniformMatrix3x4fv(q.u.V, false, V); gl.uniform4fv(q.u.F, frame); return q.u; };
+    if (dt && !calm && beat % (act ? 1 : 3) == 0) boil = [rnd(0, 1), rnd(0, 1), rnd(0, 1)];
+    const V = view(yaw0 + (opt.follow ? S('yaw', lx * 10 * aim, dt, 40, 11) : 0)), use = q => { gl.useProgram(q.p); gl.uniformMatrix3x4fv(q.u.V, false, V); gl.uniform4fv(q.u.F, frame); gl.uniform3fv(q.u.Z, boil); return q.u; };
     let u = use(g.body); gl.uniform3fv(u.A, M.min); gl.uniform3fv(u.S, M.size); gl.uniformMatrix3x4fv(u.B, false, bones.flat()); gl.bindVertexArray(M.vao); gl.drawElements(gl.TRIANGLES, M.tris * 3, gl.UNSIGNED_SHORT, 0);
     u = use(g.eye); gl.bindVertexArray(g.dome);
     M.eyes.forEach((e, i) => { const d = i ? 1 : -1, wide = 1 + Math.max(0, spr.lid[0] - .7) * .25, E = mul(bones[M.ix[e.bone]], (q => { q[3] = e.at[0]; q[7] = e.at[1]; q[11] = e.at[2]; return q; })(mul(turn(-e.turn[1] * R, e.turn[0] * R, 0), scale(e.r[0] * wide, e.r[1] * wide, e.r[2]))));
@@ -230,7 +259,7 @@ export function Critter(el, opt = {}) {
   /* it already stands half turned: plenty of room to look back at you, hardly any to look further away */
   const far = d => clamp(d, yaw0 > 0 ? -60 : -Math.max(3, 40 - Math.abs(yaw0)) * .6, yaw0 < 0 ? 60 : Math.max(3, 40 - Math.abs(yaw0)) * .6);
   const say = () => { const n = performance.now(); pokes = n - lastPoke < 1400 ? pokes + 1 : 1; lastPoke = n; };
-  const api = { el, who, gaze: null, get name() { return name; }, get live() { return !!live; }, poses: Object.keys(C.poses),
+  const api = { el, who, gaze: null, lid: null, get name() { return name; }, get live() { return !!live; }, get shape() { return M && shape(); }, get canvas() { return cv; }, fit() { size(); return api; }, poses: Object.keys(C.poses),
     pose(p) { if (C.poses[p]) name = p; if (live && (still() || held)) draw(0); return api; },
     look(x, y) { api.gaze = x == null ? null : [x, y]; return api; }, blink() { shut = .16; return api; },
     act(o) { act = { t: 0, d: .7, ...o }; wake(); return api; },
@@ -241,13 +270,13 @@ export function Critter(el, opt = {}) {
       else if (n == 3) api.act({ pose: C.sleeper ? 'wow' : 'shy', shake: 1, d: 1.1 });
       else if (n == 4) api.act({ pose: 'wow', hop: .5, spin: 360, d: .8 });
       else { api.act({ pose: C.poses.down ? 'down' : 'idle', d: 2.4 }); pokes = 0; } return api; },
-    pause() { held = true; return api; }, play() { held = false; last = 0; wake(); return api; }, draw: dt => { draw(dt || 0); return api; },
+    pause() { held = true; return api; }, play() { held = false; wake(); return api; }, draw: dt => { draw(dt || 0); return api; },
     destroy() { gone = true; all.delete(api); io.disconnect(); ro.disconnect(); cv?.remove(); el.classList.remove('is-live'); hide(0); delete el._critter; },
     _on: () => live && seen && !held && !still(), _step(dt) {
       /* no real graphics chip: the first few frames give it away, and the stills take over again */
       if (slow > 24) return draw(dt); const t = performance.now(); draw(dt); slow++; if (slow > 4) cost += performance.now() - t;
-      if (slow == 24 && cost / 20 > 22 && !globalThis.SLOOSH_ANY_GPU) { dead = true; all.forEach(c => c._lost()); }
-    }, _lost() { cv?.remove(); live = false; hide(0); }, _dirty() { box = null; } };
+      if (slow == 24 && cost / 20 > 40 && !globalThis.SLOOSH_ANY_GPU) { dead = true; all.forEach(c => c._lost()); }
+    }, _lost() { cv?.remove(); live = false; el.classList.remove('is-live'); hide(0); }, _dirty() { box = null; } };
   el._critter = api; all.add(api); wire(); io.observe(el); ro.observe(el); return api;
 }
 addEventListener('scroll', () => all.forEach(c => c._dirty()), { passive: true, capture: true }); addEventListener('resize', () => all.forEach(c => c._dirty()), { passive: true });

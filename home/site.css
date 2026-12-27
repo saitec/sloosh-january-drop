@@ -5,7 +5,7 @@ body{overflow-x:clip;min-height:100svh}
 [hidden]{display:none!important}
 .js.elsewhere :is(#home,.foot){display:none}
 img,video{display:block;max-width:100%}
-a:not([data-slot]){color:inherit}
+a:not([data-slot]){color:inherit}a[data-theme]:not([data-slot]){color:var(--foreground)}
 :focus,[tabindex="-1"]:focus{outline:0}
 :focus-visible{outline:4px solid var(--ring);outline-offset:-4px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -83,7 +83,7 @@ a.t>b:has(+small){padding-bottom:2px}.t>small{padding:0 14px 15px;font:500 15px/
 @keyframes nudge{0%,12%{transform:none}30%{transform:translate(.8em,-.32em) rotate(190deg)}46%,66%{transform:translate(1.62em,0) rotate(384deg)}84%{transform:translate(.8em,-.32em) rotate(170deg)}100%{transform:none}}
 @keyframes nose{0%,40%,100%{translate:0}48%,64%{translate:3% 0}72%{translate:-7% 0}}
 .drop-h h2 span{display:block}
-.drop-h .critter{position:absolute;width:clamp(120px,19vw,330px);left:52vw;bottom:var(--pad);transform:scaleX(-1)}
+.drop-h .critter{position:absolute;width:clamp(110px,15vw,270px);left:52vw;bottom:var(--pad);transform:scaleX(-1)}
 .drop-p{position:absolute;right:var(--pad);top:var(--pad);display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 
 /* b: what the models can do. c: the apps */
@@ -195,7 +195,7 @@ a.t>b:has(+small){padding-bottom:2px}.t>small{padding:0 14px 15px;font:500 15px/
   .t,.two{flex-basis:calc(var(--r)*60vw)}.two{display:contents}.two .t{flex:calc(var(--r)*10) 1 calc(var(--r)*60vw)}.two .t:first-child>b{display:block}
   .row{contain-intrinsic-size:auto 100vw auto 700px}.t>b{white-space:normal}
   .t.w:not(.w-join){flex-basis:100%;aspect-ratio:4/3;margin-bottom:0}
-    .drop-h{min-height:96vw}.drop-h h2{font-size:21vw}.drop-h .critter{left:auto;right:3vw;width:25vw}.drop-p{left:var(--pad);right:auto;align-items:flex-start}
+    .drop-h{min-height:96vw}.drop-h h2{font-size:21vw}.drop-h .critter{left:auto;right:4vw;width:20vw}.drop-p{left:var(--pad);right:auto;align-items:flex-start}
   [data-v=b] .front-b{grid-template-columns:1fr}
   .open{display:block}.stage .pic{max-height:74svh;width:min(100%,calc(74svh*var(--r)));margin:auto}.rail{padding:14px var(--pad) 0}.rail h1{font-size:clamp(40px,13vw,72px)}.rail-m{margin:0}.rail .duo{max-width:none}
   .tl{height:64px;overflow:hidden}.tl-s{flex-direction:column}.tl-s button{flex-direction:row;padding:11px var(--pad);font-size:17px;gap:12px;align-items:baseline}

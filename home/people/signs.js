@@ -1,7 +1,7 @@
 /* Critter signs. One clay animal does something to a word. Stop motion: hard cuts, eight pictures a second, transform and opacity only.
    Sign(el, {scene:'nap', word:'Nap.'}) gives {play, stop, poke, still, destroy}. Set Sign.base (animals) and Sign.edge (cut edges) if files move.
    All places are in em from the start of the word, up is minus. feet.json says where each still touches the ground: w, h, foot y, foot x, half stance. */
-const FEET={'bird-down':[293,297,297,140,48],'bird-go':[298,313,312,124,72],'bird-rest':[263,263,262,130,87],'bird-settle':[255,297,297,126,83],'bird-shy':[281,284,284,139,49],'bird-turn':[247,349,349,112,44],'bird-up':[232,334,334,148,54],'bird-wow':[260,349,349,179,26],bird:[257,349,349,136,48],'cat-down':[338,300,300,145,100],'cat-go':[396,307,307,176,153],'cat-rest':[330,222,222,171,145],'cat-settle':[358,328,327,192,166],'cat-shy':[312,299,298,164,110],'cat-turn':[299,350,349,114,114],'cat-up':[288,356,356,176,110],'cat-wow':[338,347,347,165,94],cat:[315,347,347,196,114],'chick-note':[288,480,480,124,123],chick:[260,349,349,178,28],'dog-down':[391,304,304,194,172],'dog-go':[409,275,274,192,144],'dog-rest':[360,214,214,210,144],'dog-settle':[334,298,297,166,166],'dog-shy':[352,302,302,152,118],'dog-turn':[318,349,349,176,114],'dog-up':[317,369,368,143,126],'dog-wow':[330,384,384,244,84],dog:[406,352,352,164,132],'fish-down':[335,234,233,220,102],'fish-go':[366,228,227,196,40],'fish-rest':[342,238,237,190,30],'fish-settle':[355,222,221,192,31],'fish-shy':[338,234,233,182,48],'fish-turn':[348,247,246,152,30],'fish-up':[331,251,250,133,97],'fish-wow':[332,252,252,124,98],fish:[336,241,241,177,31],hen:[347,317,317,171,130],lizard:[436,189,189,236,96],'mouse-down':[338,314,314,135,96],'mouse-go':[392,302,302,169,156],'mouse-rest':[287,304,304,135,111],'mouse-settle':[273,330,330,144,106],'mouse-shy':[310,301,301,147,106],'mouse-turn':[259,334,333,137,106],'mouse-up':[308,360,359,137,107],'mouse-wow':[320,342,342,192,96],mouse:[299,352,351,148,111],'squirrel-coin':[426,480,480,254,149],squirrel:[464,480,479,263,157]};
+const FEET={'dog-go2':[314,322,322,139,120],'cat-go2':[380,337,337,208,109],'bird-down':[293,297,297,140,48],'bird-go':[298,313,312,124,72],'bird-rest':[263,263,262,130,87],'bird-settle':[255,297,297,126,83],'bird-shy':[281,284,284,139,49],'bird-turn':[247,349,349,112,44],'bird-up':[232,334,334,148,54],'bird-wow':[260,349,349,179,26],bird:[257,349,349,136,48],'cat-down':[421,311,311,256,106],'cat-go':[383,334,334,211,109],'cat-rest':[362,225,225,176,167],'cat-settle':[351,373,373,182,115],'cat-shy':[368,357,357,232,110],'cat-turn':[234,362,362,98,98],'cat-up':[343,356,356,232,110],'cat-wow':[278,376,376,134,34],cat:[343,363,363,232,110],'chick-note':[288,480,480,124,123],chick:[260,349,349,178,28],'dog-down':[368,295,295,170,125],'dog-go':[342,321,321,167,166],'dog-rest':[350,246,246,216,122],'dog-settle':[325,331,331,222,70],'dog-shy':[338,328,328,156,126],'dog-turn':[319,337,337,170,126],'dog-up':[327,333,333,147,126],'dog-wow':[250,398,398,96,86],dog:[321,338,338,149,128],'fish-down':[335,234,233,220,102],'fish-go':[366,228,227,196,40],'fish-rest':[342,238,237,190,30],'fish-settle':[355,222,221,192,31],'fish-shy':[338,234,233,182,48],'fish-turn':[348,247,246,152,30],'fish-up':[331,251,250,133,97],'fish-wow':[332,252,252,124,98],fish:[336,241,241,177,31],hen:[352,331,331,172,122],lizard:[436,189,189,236,96],'mouse-down':[338,314,314,135,96],'mouse-go':[392,302,302,169,156],'mouse-rest':[287,304,304,135,111],'mouse-settle':[273,330,330,144,106],'mouse-shy':[310,301,301,147,106],'mouse-turn':[259,334,333,137,106],'mouse-up':[308,360,359,137,107],'mouse-wow':[320,342,342,192,96],mouse:[299,352,351,148,111],'squirrel-coin':[426,480,480,254,149],squirrel:[464,480,479,263,157]};
 const BEAT=125,PX=128,GLYPH={};
 const url=p=>new URL(p,import.meta.url).href;
 const make=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
@@ -129,7 +129,7 @@ open:{word:'Open.',who:'cat',use:'up turn rest wow down shy',k:.0026,room:[1.2,.
     yield*this.swing(s,[2,2.6,1,-1,-1.8,-.8,.6]);yield 5;if(!c){this.sit(s,'down');yield 3;this.sit(s,'rest',{sy:.86,sx:1.06});s.all({r:1.4});yield 1;s.all();this.sit(s,'rest')}else this.sit(s,0);yield 10}},
 
 peek:{word:'Hello.',who:'eyes',room:[0,0,0,0],head:1,fh:32,at:27,fw:80,
-  look(s,x=0,y=0,lid=0,up=0){s.face(lid>0?'shut':lid<0||Math.abs(x)<4&&y>=-6?'front':y<-6?'up':'side',x<-10,up)},
+  look(s,x=0,y=0,lid=0,up=0){s.face(lid>0?'shut':lid<0||Math.abs(x)<4&&y>=-6?'front':y<-6?'up':'side',x<-10,up,[x/14,-y/12],lid)},
   still(s){this.look(s,-7,-5)},
   *run(s){yield 10;this.look(s,12,2);yield 9;this.look(s,12,2,1);yield 1;this.look(s,0,6);yield 8;this.look(s,-14,2);yield 8;this.look(s,-7,-5,1);yield 1;this.look(s,-7,-5);yield 3;this.look(s,-7,-5,1);yield 1;this.look(s,-7,-5);yield 14;
     this.look(s,0,8,0,18);yield 1;this.look(s,0,8,0,46);yield 1;this.look(s,0,8,0,110);yield 12;this.look(s,12,-8,0,76);yield 6;this.look(s,-14,-8,0,76);yield 5;this.look(s,-7,-5,0,30);yield 1;this.look(s,-7,-5,0,-5);yield 1;this.look(s,-7,-5);yield 12},
@@ -202,8 +202,8 @@ broke:{word:'That broke.',who:'dog',use:'shy turn down wow settle',k:.0024,room:
   *poke(s,n){this.dog(s,'wow',{y:.14});yield 1;this.dog(s,'wow');yield 4;if(n){for(let k=1;k<7;k++){s.each((i)=>i<s.dot&&s.ink.includes(i)&&i!=s.dot-2&&i!=s.dot-1&&s.l(i,{y:k>i%3?.16+.05*(i%3):0,r:k>i%3?(i%2?14:-12):0}));yield 1}this.dog(s,'turn');yield 9}this.still(s);yield 6}}
 };
 
-/* a very big cat, looking over the edge: four real pictures of the clay, and the same four the other way round */
-const FACES=['side','front','up','shut'],HEAD=()=>FACES.map(f=>`<img data-f="${f}" src="${Sign.peek}${f}.webp" width="1384" height="848" alt="" draggable="false">`).join('');
+/* a very big cat, looking over the edge: live in 3D, watching the pointer. Until it wakes, and where it can't, four pictures of the same clay */
+const FACES=['side','front','up','shut'],HEAD=()=>FACES.map((f,i)=>`<img data-f="${f}" ${i?'data-':''}src="${Sign.peek}${f}.webp" width="1384" height="848" alt="" draggable="false">`).join('')+'<span class="sg-3d"></span>';
 
 const seen=typeof IntersectionObserver=='function'?new IntersectionObserver(es=>es.forEach(e=>e.target._sign?._see(e.isIntersecting)),{threshold:.2}):null;
 const near=typeof IntersectionObserver=='function'?new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target._sign?._build()),{rootMargin:'400px'}):null;
@@ -215,7 +215,7 @@ export function Sign(el,opt={}){
   const name=S[opt.scene||el.dataset.sign]?opt.scene||el.dataset.sign:'nap',Z=Object.create(S[name]);
   const upright=()=>el.clientHeight>el.clientWidth*1.02;
   let word=opt.word||el.dataset.word||Z.word;const tall=opt.tall||el.dataset.tall,auto=opt.auto!==false,quiet=opt.quiet;
-  let set,wordEl,cat,imgs={},letters=[],props=[],board,head,built,film,timer,visible,wanted=auto,pokes=0,lost;
+  let clay,inside,set,wordEl,cat,imgs={},letters=[],props=[],board,head,built,film,timer,visible,step,wanted=auto,pokes=0,lost;
   const s={x:0,y:0,o:{},word,L:[],
     each(f){for(let i=0;i<s.n;i++)f(i,s.m(i))},
     g:i=>s.L[Math.max(0,Math.min(s.L.length-1,i))],m:i=>{const g=s.g(i);return g.x+(g.l+g.r)/2},h:i=>{const g=s.g(i);return glyph(g.c).at((g.l+g.r)/2)||g.h},
@@ -229,10 +229,13 @@ export function Sign(el,opt={}){
     p(i,o){const e=props[i];if(!e)return;if(!o)return e.style.opacity=0;e.style.opacity=o.o??1;const g=glyph(e.textContent);e.style.transform=`translate(${-(g.l+g.r)/2}em,0) `+move(o)},
     all(o={}){set.style.transform=move(o)},
     blank(b){wordEl.style.opacity=b?0:1},
-    c(p,x=s.x,y=s.y,o={}){const id=p?Z.who+'-'+p:Z.who;s.x=x;s.y=y;s.o=o;if(!cat)return;
+    c(p,x=s.x,y=s.y,o={}){if(p=='go'&&imgs[Z.who+'-go2']&&(step=!step))p='go2';const id=p?Z.who+'-'+p:Z.who;s.x=x;s.y=y;s.o=o;if(!cat)return;
       for(const k in imgs)imgs[k].forEach(e=>e.classList.toggle('on',k==id));
       cat.style.transform=move({x,y,r:o.r,sx:(o.f?-1:1)*(o.sx||1),sy:o.sy})},
-    face(f,flip,y){for(const i of head.children)i.classList.toggle('on',i.dataset.f==f);head.style.transform=`translateY(${y}%) scaleX(${flip?-1:1})`},
+    face(f,flip,y,gaze,lid=0){
+      if(clay?.live){for(const i of head.children)i.classList.remove('on');clay.gaze=inside?null:gaze;clay.lid=lid>0?-1.02:null;clay.pose(lid<0?'wow':'idle');flip=0}
+      else for(const i of head.children)i.classList.toggle('on',(clay?'side':f)==i.dataset.f);
+      head.style.transform=`translateY(${y}%) scaleX(${flip?-1:1})`},
     swap(w){s.word=w;text(w);el.dispatchEvent(new CustomEvent('sign',{detail:w,bubbles:true}))}
   };
   function text(w){
@@ -268,9 +271,9 @@ export function Sign(el,opt={}){
     s.v=v;
     const tag=quiet?'span':'button',label=`Poke the ${Z.who=='eyes'?'cat':Z.who}`;
     const dress=e=>{if(quiet)e.setAttribute('aria-hidden','true');else{e.type='button';e.setAttribute('aria-label',label)}return e};
-    if(Z.head){head=dress(make(tag,'sg-head',HEAD()));el.append(head)}
+    if(Z.head){head=dress(make(tag,'sg-head',HEAD()));el.append(head);sculpt()}
     else{cat=dress(make(tag,'sg-a'));set.append(cat);
-      const all=['',...(Z.use||'').split(' ').filter(Boolean)].map(p=>p?Z.who+'-'+p:Z.who);
+      const all=['',...(Z.use||'').split(' ').flatMap(p=>p=='go'&&FEET[Z.who+'-go2']?[p,'go2']:p||[])].map(p=>p?Z.who+'-'+p:Z.who);
       const jobs=all.map(id=>{const f=FEET[id],mid=Z.edged,add=(src,pad)=>{const i=make('img');i.alt='';i.draggable=false;i.decoding='async';i.width=f[0]+pad*2;i.height=f[1]+pad*2;
           Object.assign(i.style,{width:(f[0]+pad*2)*Z.k+'em',height:(f[1]+pad*2)*Z.k+'em',left:-((mid?f[0]/2:f[3])+pad)*Z.k+'em',top:-((mid?f[1]/2:f[2])+pad)*Z.k+'em'});i.src=src;cat.append(i);return i};
         imgs[id]=mid?[add(Sign.edge+id+'.webp',14)]:[];imgs[id].push(add(Sign.base+id+'.webp',0));return imgs[id].at(-1).decode().catch(()=>{})});
@@ -278,6 +281,13 @@ export function Sign(el,opt={}){
     if(lost)return;Z.still(s);el.classList.add('is-ready');api.ready=true;
     el.addEventListener('click',onPress);
     built=2;if(wanted&&visible)start();
+  }
+  async function sculpt(){
+    const flat=()=>{clay=null;head.querySelectorAll('[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});if(built==2&&!film)Z.still(s)};
+    if(still()||navigator.connection?.saveData)return flat();
+    el.onpointerenter=()=>{inside=1;if(clay)clay.gaze=null};el.onpointerleave=()=>inside=0;
+    try{const{Critter}=await import('../kit/critters3d/critters3d.js');if(lost)return;clay=Critter(head.lastChild,{who:'cat',pad:.12,cut:.6,max:2400})}catch(e){return flat()}
+    head.lastChild.addEventListener('critter',()=>Z.still(s),{once:true});setTimeout(()=>{if(!lost&&clay&&!clay.live){clay.destroy();flat()}},9000)
   }
   /* sizes are read when a film starts or a press lands, never while it plays */
   const measure=()=>{const f=parseFloat(getComputedStyle(set).fontSize),w=el.clientWidth/f;s.left=s.v.cx-w/2;s.right=s.v.cx+w/2};
@@ -294,7 +304,7 @@ export function Sign(el,opt={}){
     poke(){if(built!=2)return api;const n=pokes++;
       if(still()){if(Z.door){s.swap(/^c/i.test(s.word)?'Open.':'Closed.');Z.still(s)}else if(cat)s.c(FEET[Z.who+'-wow']&&Z.use.includes('wow')?'wow':0,s.x,s.y,{f:n%2});else s.face(n%2?'side':'front',0,0);return api}
       roll(function*(){yield*Z.poke(s,n);if(Z.once||!wanted){Z.still(s);return}Z.still(s);yield 6;yield*reel()}());return api},
-    destroy(){lost=1;halt();film=null;seen?.unobserve(el);near?.unobserve(el);el.removeEventListener('click',onPress);el.textContent=word.replace(/\n/g,' ');el.classList.remove('sg','sg-edged','is-ready');delete el._sign},
+    destroy(){lost=1;halt();film=null;clay?.destroy();el.onpointerenter=el.onpointerleave=null;seen?.unobserve(el);near?.unobserve(el);el.removeEventListener('click',onPress);el.textContent=word.replace(/\n/g,' ');el.classList.remove('sg','sg-edged','is-ready');delete el._sign},
     _build:build,_see(v){visible=v;if(!v)halt();else if(built==2){if(wanted)start()}else build()},_wake(){if(document.hidden)halt();else if(visible&&wanted)start()},_live:()=>!!timer
   };
   el._sign=api;all.add(new WeakRef(api));
