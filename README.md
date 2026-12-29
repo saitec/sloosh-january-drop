@@ -51,6 +51,7 @@ Open the address it prints. Every piece is on that page with a button. Press the
 | 6 | [Creator coins](features/creator-coins/) | One coin for each new person who remixes your Space |
 | 7 | [Shell](features/shell/) | One screen for a brand and the team working for it |
 | 8 | [The film course](features/film-course/) | Never made an AI film? Leave with your first shot |
+| 9 | [Creator earnings](features/creator-earnings/) | Makers set a price on any Space and get paid |
 
 [The January drop](drops/2027-01-january/) has the pictures, the order, and why a brand would care.
 

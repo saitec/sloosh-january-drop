@@ -14,6 +14,7 @@ This page is written from [`pieces.json`](../pieces.json). Change that file, the
 | 6 | [**Creator coins**](creator-coins/)<br>One coin for each new person who remixes your Space. | Works as a demo | **Nobody yet** |
 | 7 | [**Shell**](shell/)<br>One screen for a brand and the team working for it. | Internal pilot, sample data | **Nobody yet** |
 | 8 | [**The film course**](film-course/)<br>Never made an AI film? Leave with your first shot. | Works | **Nobody yet** |
+| 9 | [**Creator earnings**](creator-earnings/)<br>Makers set a price on any Space and get paid. | Prototype, made-up sales | **Nobody yet** |
 
 ## A simpler way in
 
@@ -120,3 +121,16 @@ What is left:
 
 - [ ] Ask the course’s maker and the film makers. See `THIRD-PARTY.md`
 - [ ] Look at it on real phones, in Safari and in Firefox
+
+## Creator earnings
+
+Makers set a price on any Space and get paid.
+
+- **See it:** run `node start.mjs` at the top of the repo, then press **Creator earnings**
+- **Change it in:** [`features/creator-earnings`](creator-earnings/)
+- **Owner:** nobody yet
+
+What is left:
+
+- [ ] A yes from legal, finance and tax
+- [ ] Real payouts
