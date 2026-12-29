@@ -19,12 +19,12 @@ Static site. Plain HTML, CSS and ES modules. No build step, no packages.
 
 - Hashes are letters, digits and hyphens only. Outside links are real links with `target="_blank"`.
 - `#start` handles its own steps (`start.to`), so Back moves between questions without drawing the page again.
-- A film grows into its lesson with the View Transitions API. `.row` uses `content-visibility`, so `main.js` turns that off for the returning row or there is nothing to shrink into.
+- `tv.js` changes the page like a TV changing channel: two torn pictures, a hard cut, two more. It is a filter on the root element for a quarter of a second, held pictures only. Never fade one page over another.
 - `SEEN` in `lesson.js` is the second each wall preview starts at. Keep it right when you change a preview.
 - Some hosts can't send part of a file. `player.js` then loads the film whole before it jumps.
 - The front page's first screen is in `index.html` and in `home.js`. Change both or it jumps.
 - Saved things go through `store` in `lib.js`, which still works when the browser blocks storage.
-- Motion moves only `transform` and `opacity`, and stops with reduced motion.
+- Everything else moves only `transform` and `opacity`. All of it stops with reduced motion.
 
 ## Done means
 

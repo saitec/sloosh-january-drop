@@ -34,7 +34,7 @@ The whole thing in 35 seconds: [the tour](pictures/tour.mp4).
 
 ![A film next to the words that made it](pictures/words-and-film-laptop.webp)
 
-Press a film on the wall and it grows into its lesson. Press Back and it shrinks into its place again.
+Changing page is like changing channel on an old TV: the picture tears, then the next one is there.
 
 ![Opening a lesson and going back](pictures/open-a-lesson.gif)
 
@@ -68,7 +68,7 @@ site/              everything the public gets, exactly as it is
     lessons.json   the 24 lessons, one on each line
     originals.json the makers' own prompts, word for word
     agents.js      Claude, ChatGPT and the others, and how Sloosh is added to each
-  js/              one file for each page
+  js/              one file for each page, and tv.js for the change between them
   site.css         the Sloosh look, shared with the rest of the design system
   course.css       what only the course needs
   kit/ ui/ people/ parts copied from the Sloosh design system
@@ -152,7 +152,7 @@ It uses the Sloosh design system: flat yellow, ink and paper, very big words, an
 - Press each link on the shelf. Sites move.
 - Try the **Add Sloosh** button for each agent. Their settings pages change often.
 - Check the model names in the lessons are still the ones to use.
-- Look at the actions in `../.github/workflows/film-course.yml` for new versions.
+- Look at the actions in `.github/workflows/film-course.yml`, at the top of the repo, for new versions.
 
 ## Not perfect yet
 
