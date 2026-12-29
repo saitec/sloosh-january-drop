@@ -16,6 +16,26 @@ This is the first. It is for January 2027, and we should be in great shape for i
 4. **Show it to the people who asked.** Fix what trips them up.
 5. **Ship it, tell people, and write down what we heard.** That is where the next drop starts.
 
+## Start here: the new sloosh.ai
+
+[`home/`](home/) puts all of it in one site, rebuilt. Open `#drop` for the whole January drop on one page: one way in, Spaces, any chat, 105 skills, the Warehouse, coins and Shell. The feed, Create, Sloosh School and Hire a creative are in there too. The folders below stay as they were, to compare.
+
+```bash
+python3 -m http.server 4710 --directory home
+```
+
+![The January drop, on one page](pictures/january.webp)
+
+![The new home page](pictures/new-home.webp)
+
+## New: the film course
+
+Never made an AI film? [`film-course/`](film-course/) is the place to start. Answer five questions, be the camera, and your first shot is written. Then 24 films, taken apart.
+
+**[Open the film course](https://saitec.github.io/sloosh-january-drop/film-course/)**
+
+![Writing a first shot](film-course/pictures/first-shot.gif)
+
 ## What is in this one, ranked
 
 First at the top. The order is my first pass, by how much a brand would feel it and how soon it could be live. Argue with it.
@@ -29,7 +49,7 @@ First at the top. The order is my first pass, by how much a brand would feel it 
 | 5 | [**The new Warehouse**](warehouse/) | Their files and rules live in one place that looks like them | Real code, made-up data | A check on real data, then a merge |
 | 6 | [**Creator coins**](creator-coins/) | Makers earn when a new person remixes their work | Works as a demo | A decision on what coins buy |
 | 7 | [**Shell**](shell/) | One screen for a brand and the team working for it | Internal pilot, sample data | One real brand to try it with |
-| 8 | [**Creator earnings**](creator-earnings/) | Makers set a price on any Space and get paid | Prototype, made-up sales | A yes from legal, finance and tax, then real payouts |
+| 8 | [**The film course**](film-course/) | Someone who has never made a film leaves with their first shot | Works | A yes from the course's maker and the film makers |
 
 ## A closer look
 
@@ -37,13 +57,13 @@ First at the top. The order is my first pass, by how much a brand would feel it 
 
 One door for everyone, new or returning. Pick Claude or another agent, Google, or email. It remembers which one you used last. Work emails get 50% more credits. On a phone it is just the door, with nothing to wait for.
 
-Press the object and it plays again. Try to farm credits with a throwaway email and you meet a fake nose and glasses.
+Press the critter and it ducks out of sight. Someone else pops up. Try to farm credits with a throwaway email and you meet the raccoon.
 
 ![Ah ah ah! No farming credits](sign-up/site/shots/caught-wide.webp)
 
 ### 2. Spaces Remix
 
-A Space is finished work you can use again: the result, the steps and the request behind it. Find one, press **Run on Sloosh** for one click, or **Continue with Claude** to make it your own. 3D and Animation come first, and Discover has 44 templates to start from. Read [what we believe](spaces-remix/THESIS.md) and [how it's built](spaces-remix/docs/SPEC.md).
+A Space is finished work you can use again: the result, the steps and the request behind it. Find one, press **Run on Sloosh** for one click, or **Continue with Claude** to make it your own. This month's drop is a tab: 3D and Animation. Read [what we believe](spaces-remix/THESIS.md) and [how it's built](spaces-remix/docs/SPEC.md).
 
 **Three front doors to test:** add `?v=a`, `?v=b` or `?v=c` to the address.
 
@@ -79,11 +99,11 @@ A shared screen where a brand and the company working for it see the same work, 
 
 ![Shell](pictures/shell.webp)
 
-### 8. Creator earnings
+### 8. The film course
 
-Publish any file as a Space, pick a price, keep all of it. It sits on top of Spaces Remix, so it can be tried or dropped on its own.
+A whole course for beginners. The sentence writes itself while you pick, the camera really moves, and one button sends the shot to your agent with the price asked first. There is a word book in plain English, and a page for when something looks wrong. The course is by [@unicodef1wn](https://x.com/unicodef1wn) and the films are by Higgsfield community makers. [Whose work is whose](film-course/THIRD-PARTY.md).
 
-![Creator earnings](pictures/creator-earnings.webp)
+![Open a film and it grows into its lesson](film-course/pictures/open-a-lesson.gif)
 
 ### Also in here: the critters lab
 
@@ -109,7 +129,7 @@ Owner:
 
 ## Opening things
 
-This repo is private. Ask Sai if you need to be added.
+This repo is public, so anyone can open it.
 
 Most folders open as a plain page. For example:
 

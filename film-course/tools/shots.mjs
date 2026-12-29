@@ -1,0 +1,26 @@
+/* Takes every picture, the tour film and the GIFs again from the site as it is now: node tools/shots.mjs. Needs Playwright and FFmpeg. */
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module'; import { serve } from './serve.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright'), out = path.resolve(import.meta.dirname, '../pictures'), tmp = fs.mkdtempSync('/tmp/shots-'), only = process.argv[2], port = only === 'tour' ? 4717 : 4718, url = `http://localhost:${port}/`, s = await serve(port), b = await chromium.launch();
+fs.mkdirSync(out, { recursive: true }); const ff = (...a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a]);
+const pick = async (p, n = [5, 0, 1, 2, 5], wait = 0) => { for (const i of n) { await p.locator('.st-c button').nth(Math.min(i, await p.locator('.st-c button').count() - 1)).click(); await p.waitForTimeout(wait); await p.click('[data-act=next]'); await p.waitForTimeout(wait / 2); } };
+if (only !== 'tour') for (const [w, h, tag] of [[1440, 900, 'laptop'], [390, 844, 'phone']]) {
+  const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: w < 500 }), p = await c.newPage();
+  const save = async n => { await p.screenshot({ path: `${tmp}/x.png` }); ff('-i', `${tmp}/x.png`, '-vf', `scale=${w === 1440 ? 1600 : 780}:-2:flags=lanczos`, '-quality', '84', `${out}/${n}-${tag}.webp`); };
+  await p.goto(url); await p.waitForTimeout(2600); await save('home');
+  await p.evaluate(() => scrollTo(0, document.querySelector('.read').getBoundingClientRect().top + scrollY - 64)); await p.waitForFunction(() => document.querySelector('.read video').currentTime > 5.4, null, { timeout: 20000 }); await save('words-and-film');
+  await p.evaluate(() => scrollTo(0, document.querySelector('.wall-h').getBoundingClientRect().top + scrollY - 40)); await p.waitForTimeout(1600); await save('wall');
+  await p.goto(url + '#start'); await p.waitForTimeout(500); await save('start'); await pick(p); await p.click('[data-size="1"]'); await p.click('[data-move="1"]'); await p.waitForTimeout(1200); await p.evaluate(() => scrollTo(0, innerWidth < 861 ? 330 : 0)); await p.waitForTimeout(300); await save('camera');
+  await p.evaluate(() => scrollTo(0, document.querySelector('.tri').getBoundingClientRect().top + scrollY - 64)); await p.waitForTimeout(700); await save('three-shots'); await p.click('[data-act=three]'); await p.goto(url + '#film'); await p.waitForTimeout(600); await save('film');
+  for (const [k, n, t] of [['lesson-22', 'lesson', 2600], ['words', 'words', 700], ['prompts-7', 'prompts', 700], ['fix-14', 'fix', 700], ['shelf', 'shelf', 500]]) { await p.goto(url + '#' + k); await p.waitForTimeout(t); await save(n); }
+  await c.close();
+}
+if (only !== 'stills') {
+  const c = await b.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: tmp, size: { width: 1280, height: 720 } } }), t0 = Date.now(), p = await c.newPage(), at = {}, mark = n => { at[n] = (Date.now() - t0) / 1000; };
+  const glide = (y, ms = 900) => p.evaluate(([y, ms]) => new Promise(ok => { const a = scrollY, t = performance.now(); const f = n => { const k = Math.min(1, (n - t) / ms), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; scrollTo(0, a + (y - a) * e); k < 1 ? requestAnimationFrame(f) : ok(); }; requestAnimationFrame(f); }), [y, ms]), top = sel => p.evaluate(q => document.querySelector(q).getBoundingClientRect().top + scrollY - 64, sel);
+  await p.goto(url); await p.waitForTimeout(600); mark('go'); await p.waitForTimeout(2200); await glide(await top('.read')); await p.waitForTimeout(5200); await glide(0, 500); await p.waitForTimeout(200); await p.click('.hero-t a'); await p.waitForTimeout(700); mark('shot'); await pick(p, [5, 0, 1, 2, 5], 650);
+  for (const q of ['[data-size="1"]', '[data-move="1"]', '[data-size="2"]', '[data-move="3"]']) { await p.click(q); await p.waitForTimeout(1500); } mark('shotend'); await glide(await top('.mk1')); await p.waitForTimeout(1200); await glide(await top('.tri')); await p.waitForTimeout(1800);
+  await p.goto(url + '#lessons'); await p.waitForTimeout(500); await glide(await top('#feed'), 700); await p.waitForTimeout(700); mark('lesson'); await p.click('#feed a[href="#lesson-1"]'); await p.waitForTimeout(2400); await p.click('.moments button:nth-child(2)'); await p.waitForTimeout(1300); await p.click('.moments button:nth-child(4)'); await p.waitForTimeout(1500); await p.goBack(); await p.waitForTimeout(900); mark('end'); await c.close(); const v = await p.video().path();
+  ff('-ss', at.go.toFixed(2), '-i', v, '-an', '-c:v', 'libx264', '-crf', '24', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${out}/tour.mp4`);
+  const gif = (n, a, z) => ff('-ss', a.toFixed(2), '-t', (z - a).toFixed(2), '-i', v, '-vf', 'fps=9,scale=760:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', `${out}/${n}.gif`); gif('first-shot', at.shot, at.shotend); gif('open-a-lesson', at.lesson, at.end);
+}
+await b.close(); s.close(); fs.rmSync(tmp, { recursive: true }); for (const f of fs.readdirSync(out)) console.log(Math.round(fs.statSync(`${out}/${f}`).size / 1024) + ' KB', f);
