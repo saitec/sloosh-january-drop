@@ -1,0 +1,50 @@
+/* Connecting an agent, calling it from code, and the Adobe panel. The lines to copy are the live ones. */
+const AT = 'https://mcp.sloosh.ai/mcp', J = o => JSON.stringify(o, null, 2);
+export default {
+  mcp: [
+    ['p', 'One address. Your agent signs in, then it can look things up, tell you a price, and make things.'],
+    ['c', 'The address', AT],
+    ['h', 'Pick yours'],
+    ['tabs', 'Your agent', [
+      ['Claude', [['s', ['Open **Customize**, then **Connectors**.', 'Press **Add**, then **Add custom connector**.', 'Call it Sloosh and paste the address.', 'Sign in when the browser opens.']], ['c', 'Address', AT], ['p', 'On a Team or Enterprise plan, an owner adds it first.']]],
+      ['Claude Code', [['c', 'In your terminal', `claude mcp add --transport http sloosh ${AT}`], ['p', 'Then type `/mcp` and sign in.']]],
+      ['ChatGPT', [['s', ['Open **Plugins** on the web and press plus.', 'Choose **Add custom MCP server**.', 'Call it Sloosh, paste the address, pick OAuth.', 'Say yes to the warning and create it.']], ['c', 'Address', AT], ['p', 'Making things needs Business, Enterprise or Edu. Pro can only read. On anything else, use Codex.']]],
+      ['Codex', [['c', 'In your terminal', `codex mcp add sloosh --url ${AT}\ncodex mcp login sloosh --scopes spacelab:read,spacelab:author,spacelab:execute,user:org:read,offline_access`], ['p', 'The second line opens your browser.']]],
+      ['Cursor', [['c', '.cursor/mcp.json', J({ mcpServers: { sloosh: { url: AT } } })], ['p', 'Save, press connect, sign in.']]],
+      ['VS Code', [['c', '.vscode/mcp.json', J({ servers: { sloosh: { type: 'http', url: AT } } })], ['p', 'Run `MCP: List Servers`, start `sloosh`, sign in.']]],
+      ['Something else', [['p', 'If it takes remote servers, paste the address. If it only starts local ones, use this bridge.'], ['c', 'Your config file', J({ mcpServers: { sloosh: { command: 'npx', args: ['-y', 'mcp-remote@0.14.3', AT, '--transport', 'http-only'] } } })]]]]],
+    ['p', 'You never paste a password or a key.'],
+    ['h', 'How much can it spend'], ['d', 'limit'],
+    ['p', 'It starts at 50 credits a day, shared by all your agents, and starts again at midnight UTC. An agent can’t raise it. [Change it](#settings/agents).'],
+    ['h', 'What to ask it'],
+    ['l', [['Look', 'What did we make last week?'], ['Price', 'What would four 5 second films cost?'], ['Make', 'Our bottle on wet stone, two versions, show me the cost first.'], ['Run', 'Run the relight Space on these ten photos.'], ['Build', '[Wire me a new Space](#docs/learn/tutorials/agent-build).']]],
+    ['h', 'If it won’t spend'], ['s', ['Is the daily limit 0? Raise it.', 'Used up? Wait for midnight UTC, or raise it.', 'Still no? Connect again and say yes to everything.']],
+    ['h', 'If something’s odd'],
+    ['l', [['Added, but it can’t see Sloosh', 'Adding isn’t signing in. Find Connect and press it.'], ['ChatGPT shows old tools', 'An admin publishes the update. Then start a new chat.'], ['Wrong team', 'It stays where you signed in. Connect again and choose.'], ['It can’t publish', 'Only an admin can.']]],
+    ['go', 'plug', 'Connect mine', '#connect']],
+  'mcp-api': [
+    ['p', 'The same address your agent uses, from your own code. One POST for each call. There are no API keys: people sign in.'],
+    ['h', 'Making something is three calls'],
+    ['s', ['`quote_generation` tells you the price. It’s free, and good for five minutes.', '`generate` spends. Send the quote back with a key of your own.', '`get_generation` until `state` is `settled`.']],
+    ['h', 'Ask for a price'],
+    ['tabs', 'Price', [['You send', [['c', 'POST ' + AT, J({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'quote_generation', arguments: { mode: 'image_gen', prompt: 'An orange bottle on wet stone', modelConfig: { modelName: '<from list_models>', aspectRatio: '4:5' }, generationCount: 2 } } })]]], ['You get', [['c', 'result.structuredContent', J({ quoteId: '<quoteId>', credits: '<number>', expiresAt: '<time>', budget: { fitsDailyLimit: true, requiresConfirmation: true, remainingCredits: '<number>', settingsUrl: '<link>' } })]]]]],
+    ['h', 'Say yes'],
+    ['tabs', 'Yes', [['You send', [['c', 'POST ' + AT, J({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'generate', arguments: { quoteId: '<quoteId>', idempotencyKey: '<your own key, 8 to 200 characters>', confirmed: true } } })]]], ['You get', [['c', 'result.structuredContent', J({ operationId: '<operationId>', state: '<state>', owner: { quotedCredits: '<number>', chargedCredits: '<number>', refundedCredits: '<number>', outputs: [{ generationId: '<id>', status: '<status>', url: '<link>' }], errorCode: null } })]]]]],
+    ['p', 'If the line drops, send the same key again. You’re charged once.'],
+    ['h', 'Signing in'], ['p', 'OAuth 2.0 with PKCE (S256). Ask only for what you need.'],
+    ['t', ['Scope', 'Lets it'], [['`spacelab:read`', 'See the team, library, Spaces, models and balance'], ['`spacelab:author`', 'Build and publish canvases. Never spends'], ['`spacelab:execute`', 'Spend, upload and change projects'], ['`user:org:read`', 'Know which team was chosen'], ['`offline_access`', 'Stay signed in']]],
+    ['h', 'The calls'],
+    ['l', [['Account', '`get_account`, `list_projects`, `create_project`'], ['Library', '`list_assets`, `import_asset`, `share_asset`, `set_asset_review_status`'], ['Making', '`list_models`, `quote_generation`, `generate`, `get_generation`'], ['Spaces', '`list_spaces`, `get_space_input_schema`, `quote_space`, `run_space`, `get_space_run`, `get_space_run_outputs`']]],
+    ['h', 'When it says no'],
+    ['t', ['You see', 'It means', 'Do this'], [['200 with `isError: true`', 'The call ran and failed', 'Read `message`. Try again only if `retryable`'], ['`insufficient_credits`', 'Not enough left', 'Top up, or make less'], ['A daily limit message', 'The person’s own cap', 'Send them to `settingsUrl`'], ['JSON-RPC `error`', 'The request is shaped wrong', 'Check names and types'], ['401', 'No token, or it’s old', 'Sign in again'], ['403 `insufficient_scope`', 'Permission is missing', 'Ask for the scope and reconnect']]]],
+  adobe: [
+    ['p', 'A Sloosh panel inside Premiere Pro and After Effects. Results land in your project.'],
+    ['h', 'You need'], ['l', [['The app', 'Premiere Pro or After Effects, 2022 or newer.'], ['A computer', 'Mac or Windows.'], ['A plan', 'Any of them.']]],
+    ['h', 'Put it in'],
+    ['tabs', 'Your computer', [['Mac', [['s', ['Unzip the file. Keep everything together.', 'Open **Install (Mac).command**.', 'Blocked? Right-click it, choose Open, then Open again.', 'Quit the app fully and open it again.', 'Choose **Window**, **Extensions**, **Sloosh**.']]]], ['Windows', [['s', ['Unzip the file. Keep everything together.', 'Open **Install (Windows).bat**.', 'SmartScreen shows up? More info, then Run anyway.', 'Quit the app fully and open it again.', 'Choose **Window**, **Extensions**, **Sloosh**.']]]]]],
+    ['p', 'The installer turns on a setting that lets any unsigned extension load, not only ours. Good to know.'],
+    ['h', 'What’s in the panel'], ['l', [['Create', 'Picture or film, up to four at once.'], ['Spaces', 'Run one, and say yes when it pauses.'], ['Library', 'Bring things in and out, up to 64 MB each.']]],
+    ['h', 'Where files go'], ['p', 'A **Sloosh Media** folder beside your project, sorted by day.'],
+    ['h', 'What it can spend'], ['p', 'It uses the same [daily limit](#docs/mcp?h=how-much-can-it-spend) as your agents. If a price goes up by more than a tenth, it asks again.'],
+    ['go', 'plug', 'Get the panel', '#plugins']]
+};
