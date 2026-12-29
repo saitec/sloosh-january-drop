@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sloosh drops</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/website/kit/core.css"><link rel="icon" href="/website/kit/critters/cat-up.webp">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#FECC15;color:#0A0A0A;font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;padding:clamp(28px,5vw,72px) clamp(18px,4vw,64px) 0;overflow:clip}h1{margin:0 0 clamp(20px,4vw,56px);font-size:clamp(64px,13vw,220px);font-weight:800;line-height:.86;letter-spacing:-.06em}header img{width:clamp(110px,22vw,340px);display:block}
+main{background:#0A0A0A;color:#FAFAFA;padding:clamp(20px,3vw,48px) clamp(18px,4vw,64px) 80px}article{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 210px;gap:10px 40px;align-items:center;padding:26px 0;border-top:2px solid #333}article:first-child{border:0}
+h2{margin:0;font-size:clamp(30px,3.6vw,58px);font-weight:750;line-height:1;letter-spacing:-.045em}p{margin:8px 0 0;font-size:18px;line-height:1.4;color:#B5B5B5}ul{margin:0;padding:0;list-style:none;font-size:16px;line-height:1.45}li+li{margin-top:6px}b{font-weight:700}
+a.go{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 22px;border-radius:18px;background:#FECC15;color:#0A0A0A;font-size:18px;font-weight:700;text-decoration:none}a.go.is-read{background:#262626;color:#FAFAFA}a.go svg{width:22px;height:22px;flex:none}a.go:focus-visible{outline:3px solid #FAFAFA;outline-offset:3px}@media(hover:hover){a.go:hover{background:#FFDA4A}a.go.is-read:hover{background:#383838}}
+code{font:600 14px/1.5 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+@media(max-width:860px){article{grid-template-columns:minmax(0,1fr);gap:18px}a.go{justify-content:flex-start}}
+</style></head>
+<body><header><h1>Press every<br>one of them.</h1><img src="/website/kit/critters/cat-up.webp" alt=""></header><main id="list"></main>
+<script type="module">
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>'), svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const all = await (await fetch('/pieces.json')).json();
+document.querySelector('#list').innerHTML = all.map(p => `<article><div><h2>${esc(p.name)}</h2><p>${esc(p.line)}</p></div><ul><li><b>${esc(p.stage)}.</b> ${p.owner ? 'With ' + esc(p.owner) + '.' : 'Nobody has it yet.'}</li>${p.left.map(l => `<li>${esc(l)}</li>`).join('')}${p.run ? `<li>To run it: <code>${esc(p.run)}</code></li>` : ''}</ul>${p.open ? `<a class="go" href="/${p.open}" aria-label="Open ${esc(p.name)}">${svg('M4 12h16M14 6l6 6-6 6')}Open it</a>` : `<a class="go is-read" href="/${p.folder}/README.md" aria-label="Read about ${esc(p.name)}">${svg('M5 4h14v16H5zM9 9h6M9 13h6')}Read about it</a>`}</article>`).join('');
+</script></body></html>

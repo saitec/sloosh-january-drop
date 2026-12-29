@@ -1,7 +1,7 @@
 /* Which page to show. Addresses are plain names: #lessons, #lesson-4, #prompts-4, #fix, #film, #shelf, #credits. */
 import { $, $$, button, icon, copy, store, ready, calm } from './lib.js';
 import { LESSONS, nextUp, done } from './data.js';
-import * as films from './films.js';
+import * as films from './films.js'; import { channel } from './tv.js';
 import home from './home.js'; import lesson from './lesson.js'; import start from './start.js'; import words from './words.js'; import { prompts, fix, film, shelf, credits, found } from './tools.js';
 const PAGES = { lessons: home, start, words, lesson, prompts, fix, film, shelf, credits }, page = $('#page'), q = $('#q'), root = document.documentElement;
 history.scrollRestoration = 'manual'; let bye = null, was = null; const spots = {};
@@ -14,17 +14,11 @@ function draw(fn, at) {
   $('.mark img').src = `kit/sloosh-wordmark${root.classList.contains('on-yellow') || document.body.dataset.theme === 'light' ? '-ink' : ''}.svg`;
   document.title = (at.p === 'lesson' ? LESSONS[(at.n || 1) - 1].t : { start: 'Your first shot', words: 'Film words', lessons: 'Sloosh film course', prompts: 'Prompts', fix: 'Fix it', film: 'Your film', shelf: 'Shelf', credits: 'Who made what' }[at.p]) + (at.p === 'lessons' ? '' : ', Sloosh film course'); goOn(); $('[data-go-on]').hidden = at.p === 'lessons' || at.p === 'start';
 }
-/* Between pages: the film you pressed grows into its lesson, and everything else changes under it. */
-const tilePic = n => { const a = $(`a.t[href="#lesson-${n}"] .pic`, page), r = a?.getBoundingClientRect(); return r && r.bottom > 0 && r.top < innerHeight ? a : null; };
-let live = null;
 function route(e) {
-  const at = where(), old = page.querySelector('.stage .pic'), from = old && was?.match(/^#lesson-(\d+)/)?.[1], pic = at.p === 'lesson' ? tilePic(at.n) : at.p === 'lessons' ? old : null;
+  const at = where();
   /* the first shot moves between its own questions, so the browser's Back does too */
   if (e && at.p === 'start' && document.body.dataset.page === 'start' && start.to && !q.value) { was = location.hash; return start.to(at.n); }
-  if (!e || !document.startViewTransition || calm.matches || document.hidden) return go(e);
-  live?.skipTransition(); if (pic) pic.style.viewTransitionName = 'film';
-  const t = live = document.startViewTransition(() => { go(e); const a = from && $(`a.t[href="#lesson-${from}"]`, page); if (a?.closest('.row')) a.closest('.row').style.contentVisibility = 'visible'; const to = at.p === 'lesson' ? $('.stage .pic', page) : tilePic(from); if (pic && to) to.style.viewTransitionName = 'film'; });
-  t.finished.finally(() => { $$('.pic', page).forEach(x => { x.style.viewTransitionName = ''; }); $$('.row', page).forEach(x => { x.style.contentVisibility = ''; }); if (live === t) live = null; }); t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {});
+  e ? channel(() => go(e)) : go(e);
 }
 function go(e) {
   const at = where(); if (was) spots[was] = scrollY; const key = location.hash || '#lessons';
