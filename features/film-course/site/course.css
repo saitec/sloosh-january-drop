@@ -84,11 +84,7 @@ summary::after{content:"";flex:none;width:30px;height:30px;background:currentCol
   .fm li{grid-template-columns:minmax(0,1fr);gap:12px}.fm-e{flex-direction:row;align-items:center;min-height:44px}.fm-e .eye{width:32px;height:32px;mask-size:28px}.fm-b{margin-left:-10px}
   .sh>div a{grid-template-columns:minmax(0,1fr) 24px}.sh>div a span{grid-column:1}.sh>div a svg{grid-area:1/2}
 }
-/* between pages */
-.top{view-transition-name:top}.tabs{view-transition-name:tabs}
-::view-transition-group(film){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.8,.2,1);z-index:2}::view-transition-old(film),::view-transition-new(film){animation-duration:.2s;width:100%;height:100%;object-fit:contain}::view-transition-group(top),::view-transition-group(tabs){z-index:3;animation-duration:.18s}
-::view-transition-old(root),::view-transition-new(root),::view-transition-old(top),::view-transition-new(top){mix-blend-mode:normal}::view-transition-old(root),::view-transition-old(top){animation:none}::view-transition-new(root),::view-transition-new(top){animation-duration:.13s}
-@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.tv{position:absolute;width:0;height:0;overflow:hidden}.top{transition:none}
 /* the film and the words that made it */
 .read{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);background:var(--background)}.read video{width:100%;height:auto;aspect-ratio:1274/720}.read-w{container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:clamp(20px,2.4vw,40px)}.read-w h2{color:var(--muted-foreground)}
 .read-w p{margin:0;font:750 clamp(26px,9.4cqw,54px)/1.06 var(--font-sans);letter-spacing:-.042em;min-height:5.4em;text-wrap:balance}.read-b{display:flex;gap:8px;flex-wrap:wrap}
