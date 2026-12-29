@@ -1,8 +1,8 @@
 # Checks the film course like a visitor would, then puts it on GitHub Pages.
 name: Film course
 on:
-  push: { branches: [main], paths: ['film-course/**', '.github/workflows/film-course.yml'] }
-  pull_request: { paths: ['film-course/**', '.github/workflows/film-course.yml'] }
+  push: { branches: [main], paths: ['features/film-course/**', '.github/workflows/film-course.yml'] }
+  pull_request: { paths: ['features/film-course/**', '.github/workflows/film-course.yml'] }
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: 'film-course-${{ github.ref }}', cancel-in-progress: true }
@@ -11,13 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with: { sparse-checkout: film-course }
+        with: { sparse-checkout: features/film-course }
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
-      - run: npm install --no-save --prefix film-course playwright@1.63.0 && npx --prefix film-course playwright install --with-deps chromium
-      - run: node film-course/tools/check.mjs
+      - run: npm install --no-save --prefix features/film-course playwright@1.63.0 && npx --prefix features/film-course playwright install --with-deps chromium
+      - run: node features/film-course/tools/check.mjs
       - name: Put the site in its folder
-        run: mkdir -p out && cp -r film-course/site out/film-course && cp film-course/tools/front.html out/index.html
+        run: mkdir -p out && cp -r features/film-course/site out/film-course && cp features/film-course/tools/front.html out/index.html
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with: { path: out }
