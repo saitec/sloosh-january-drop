@@ -98,3 +98,5 @@
 :is([data-page=chat],[data-page=shell]) .foot-w{display:none}:is([data-page=chat],[data-page=shell]) .foot{padding-top:0}
 .ch-m{scroll-margin:110px}
 @media(min-width:861px){.ch{grid-template-rows:minmax(0,1fr)}.ch>section{min-height:0}}
+
+.j-robot{display:block}.j-robot img{display:block;width:100%;height:auto}.j-course .t-shout{font-size:clamp(52px,8.200vw,146px)}

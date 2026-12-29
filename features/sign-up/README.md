@@ -52,7 +52,7 @@ Jump to a screen with the end of the address: `#door`, `#code`, `#caught`, `#add
 - The server has to tell new people from returning ones. This page only guesses from the browser.
 - We know no direct link to Sloosh inside ChatGPT, so people search for it.
 
-An earlier version, built with React and Stageshow, is on the [`sign-up` branch](../../../tree/sign-up/sign-up). This one keeps its flow and takes its look from [`spaces-remix`](../spaces-remix/).
+An earlier version, built with React and Stageshow, is on the [`sign-up` branch](../../../../tree/sign-up/sign-up). This one keeps its flow and takes its look from [`spaces-remix`](../spaces-remix/).
 
 Two ideas in the film come from Codrops, with our own code: the [leaning wall](https://tympanus.net/codrops/2024/10/16/staggered-3d-grid-animations-with-scroll-triggered-effects) and the [trailing pictures](https://tympanus.net/codrops/2025/04/28/animating-in-frames-repeating-image-transition/).
 
