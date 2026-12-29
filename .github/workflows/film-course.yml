@@ -1,0 +1,34 @@
+# Checks the film course like a visitor would, then puts it on GitHub Pages.
+name: Film course
+on:
+  push: { branches: [main], paths: ['film-course/**', '.github/workflows/film-course.yml'] }
+  pull_request: { paths: ['film-course/**', '.github/workflows/film-course.yml'] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: 'film-course-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: film-course }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm install --no-save --prefix film-course playwright@1.63.0 && npx --prefix film-course playwright install --with-deps chromium
+      - run: node film-course/tools/check.mjs
+      - name: Put the site in its folder
+        run: mkdir -p out && cp -r film-course/site out/film-course && cp film-course/tools/front.html out/index.html
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with: { path: out }
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.go.outputs.page_url }}film-course/' }
+    steps:
+      - id: go
+        uses: actions/deploy-pages@v5
+      - name: Open the live address
+        run: curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors '${{ steps.go.outputs.page_url }}film-course/' | grep -q 'Sloosh film course'
