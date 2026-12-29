@@ -126,7 +126,7 @@ What is left:
 
 Makers set a price on any Space and get paid.
 
-- **See it:** run `node start.mjs` at the top of the repo, then press **Creator earnings**
+- **See it:** in `features/creator-earnings`, run `sh build.sh && python3 -m http.server 4730 -d site`
 - **Change it in:** [`features/creator-earnings`](creator-earnings/)
 - **Owner:** nobody yet
 
