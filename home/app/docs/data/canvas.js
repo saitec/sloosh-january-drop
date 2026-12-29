@@ -1,0 +1,73 @@
+/* Running a Space, and wiring your own. */
+export default {
+  spaces: [
+    ['p', 'Someone worked out how to do a job well. You fill in a short form and get their result, with your things in it.'],
+    ['s', ['Open one from [Spaces](#spaces).', 'Fill in the form. Anything with a * is needed.', 'Look at the price on the button.', 'Press **Generate**. You can leave, we’ll tell you when it’s done.']],
+    ['h', 'Button won’t press'], ['p', 'The line under it says why. Usually an empty field, or an upload still going.'],
+    ['h', 'Point at an upload'], ['p', 'In Spaces that use Seedance, type @ and pick `@Image 1`. Take that upload out and the tag turns into `@Image ?` until you fix it.'],
+    ['h', 'A whole folder at once'], ['p', 'Turn on **Batch** and pick a folder with one folder inside per product. It comes with Pro and Max.'],
+    ['h', 'Show someone'], ['p', '**Share** makes a link that opens without an account.'],
+    ['h', 'Make it yours'], ['p', '**Remix** copies the whole canvas to you, unless its maker keeps it private.'],
+    ['go', 'eye', 'Find a Space', '#spaces']],
+  'new-space': [
+    ['p', 'A canvas. Put pieces on it, join them with wires, press Run. If it’s good, publish it and other people get a simple form.'],
+    ['h', 'The whole idea'], ['d', 'wire'],
+    ['h', 'Three ways in'],
+    ['l', [['Say it', 'Describe the job and we wire a first version.'], ['Copy it', 'Start from one that works.'], ['Build it', 'Press + and add pieces yourself.']]],
+    ['h', 'Your first one'],
+    ['s', ['Add an **Image Input**. Call it Product photo.', 'Add a **Prompt** and describe the scene.', 'Wire both into an **Image Model**.', 'Wire that into an **Upscaler**.', 'Press **Run**. The price is on the button.']],
+    ['h', 'Give it to people'],
+    ['l', [['Publish', 'Makes a Space with a short link. Any plan can.'], ['Put it in the community', 'Tick the box. It needs one finished result to show.'], ['Hide the canvas', 'People can run it, but not see how.'], ['Share', 'A look-only link. Turn it off when you like.']]],
+    ['go', 'add', 'Open an empty one', '#new-space']],
+  'new-space/how': [
+    ['p', 'Each piece does one job. Things go in on the left and come out on the right.'],
+    ['h', 'What fits what'], ['d', 'wire'],
+    ['p', 'Words go into words, pictures into pictures. Models have no box to type in, so each needs a **Prompt** wired to it. One Prompt can feed many.'],
+    ['h', 'Running it'],
+    ['l', [['Run', 'Everything, in order.'], ['Run on one piece', 'Only that step, using the latest results before it.'], ['Run till here', 'The same button, on a piece that feeds others.']]],
+    ['h', 'Lists multiply'], ['p', 'An iterator runs everything after it once for each thing in the list. Two lists of four make 16. We warn you past 16 and stop at 64.'],
+    ['d', 'matrix'],
+    ['h', 'Before you publish'], ['p', 'It needs one thing to fill in, one model, and one result.']],
+  'new-space/inputs': [
+    ['p', 'Each of these becomes a field in the form, unless it says so.'],
+    ['h', 'Words'],
+    ['l', [['Prompt', 'What the model reads. Write `{{scene}}` and a wire fills it. Not a field.'], ['Text Input', 'A name, a headline, a line.'], ['Document', 'PDF, Word, slides, text or CSV, up to 25 MB.'], ['URL Input', 'Reads a public web page.'], ['Number', 'With a lowest and a highest.'], ['Select', 'They pick from your list.']]],
+    ['h', 'Pictures'],
+    ['l', [['Image Input', 'The main picture, up to 25 MB.'], ['Reference Image Input', 'A helper: a look, a pose, a mood.'], ['Multi Image Input', 'Up to ten down one wire.'], ['Background, Characters, Poses', 'Pick from a library, up to ten.'], ['Image Pool', 'Draws one at random each run. Not a field.'], ['Pinterest Scraper', '1 to 100 pins from a search. Not a field.']]],
+    ['h', 'Film, sound and shape'],
+    ['l', [['Video Input', '20 seconds in a form. 500 MB on the canvas.'], ['Audio Input', '50 MB in a form. 200 MB on the canvas.'], ['Aspect ratio', 'One shape for everything it touches. Starts at 3:4.']]]],
+  'new-space/makers': [
+    ['p', 'These cost credits. The Run button adds them up before you press.'],
+    ['l', [['Any LLM', 'Writes, rewrites, or describes a picture. Up to 10 pictures and 3 documents.'], ['Image Model', 'A picture from words, and up to 10 pictures.'], ['Video', 'A clip from words. Add a first or last frame if you like. Kling needs a first one.'], ['Video (references)', 'Keeps the same product or person through the clip.'], ['Lyria 3', 'Music. A 30 second clip, or a full song on Pro.'], ['Text to speech', 'Up to 1,000 characters, about a minute.'], ['Lipsync', 'Makes a face say your sound, up to 30 seconds.'], ['3D Generate', 'A photo in, [a thing you can turn](#docs/new-space/3d) out.']]],
+    ['h', 'How they charge'],
+    ['t', ['Piece', 'You pay'], [['Image Model', 'For each picture'], ['Video', 'For each second'], ['Any LLM', 'For how much it reads and writes'], ['Music, speech, 3D', 'Once per run']]],
+    ['h', 'Guess the bill'], ['d', 'cost']],
+  'new-space/editors': [
+    ['p', 'Most of these are free, so use as many as you like.'],
+    ['h', 'Free, on pictures and film'],
+    ['l', [['Crop, Rotate, Resize', 'Any shape. Pictures up to 7,680 pixels.'], ['Colour Grade, Levels', 'Warmer, darker, more punch.'], ['Blur, Invert, Channels', 'For masks and tricks.'], ['Painter', 'Draw on it by hand.'], ['Compositor', 'Stack up to 30 pictures, films and words.'], ['3D Render', 'Shoot a 3D thing from any side.']]],
+    ['h', 'Free, on film'],
+    ['l', [['Extract Frame', 'Pull one picture out.'], ['Trim video', 'Keep the good part.'], ['Video Concat', 'Join 2 to 10 clips.'], ['Merge audio + video', 'New sound, same picture.']]],
+    ['h', 'These cost credits'],
+    ['l', [['Prompt Enhancer', 'Rough idea in, full prompt out.'], ['BG Remove, Auto Mask', 'Cut one thing out.'], ['Upscaler', '2, 4 or 6 times bigger.'], ['Video edit', 'Change or extend a clip with words.'], ['Veed Subtitles', 'Listens, then writes captions on.'], ['Depth Map', 'Near is light, far is dark. Up to 40 seconds.']]]],
+  'new-space/outputs': [
+    ['p', 'The last pieces, and the ones that keep a canvas tidy.'],
+    ['l', [['Download', 'A button on the canvas. People running your Space don’t see it.'], ['PDF Export', 'Up to 50 pictures, one a page.'], ['Text Iterator, Image Iterator', 'Runs the rest once per thing. Free, but what comes after isn’t.'], ['Bundle', 'Gathers it all back into one set.'], ['Image Randomizer', 'Picks one. Surprise.'], ['Garment Classifier', 'Sorts pictures into your groups. Costs credits.'], ['Video Analyzer', 'Watches a film and answers you. Costs credits.'], ['Sticky Note, Group', 'For the next person. Often you.']]],
+    ['h', 'See it multiply'], ['d', 'matrix']],
+  'new-space/starters': [
+    ['h', 'One photo, new place'],
+    ['s', ['**Image Input**: Product photo. **Text Input**: Scene.', '**Prompt**: put the product in `{{scene}}`. Same colour, shape and label. Soft light.', 'Wire photo and Prompt into an **Image Model**, 4:5.', 'Wire that into an **Upscaler**, 2 times.']],
+    ['p', 'People see two fields and get one big picture.'], ['d', 'build'],
+    ['h', 'One photo, many places'],
+    ['s', ['Swap Scene for a **Text Iterator**, one place a line.', 'Add a **Bundle** after the model.', 'Wire it into **Download**.']],
+    ['p', 'One run, every scene, one download. Put an **Image Iterator** on the photo to do it the other way round.'],
+    ['h', 'Two shots and a song'],
+    ['s', ['Photo and first Prompt go into **Video** one.', '**Extract Frame** takes its last picture.', 'That starts **Video** two, with the second Prompt.', '**Video Concat** joins them.', '**Lyria 3** makes music. **Merge audio + video** puts it on.']],
+    ['p', 'Each shot has its own Run, so you can [redo just one](#docs/learn/tutorials/run-till).']],
+  'new-space/3d': [
+    ['p', 'Make the thing once in 3D. Then photograph it from anywhere, for free.'],
+    ['s', ['Add an **Image Input** with one clear photo.', 'Wire it into **3D Generate** and run it. It takes a few minutes.', 'Wire that into **3D Render**.', 'Pick an angle for a still, or a move for a film.']],
+    ['h', 'A photo that works'], ['p', 'One whole thing, sharp, plain background, even light. Small words and logos may come out soft.'],
+    ['h', 'Good to know'],
+    ['l', [['Price', '3D Generate is one flat price. 3D Render is free, so keep shooting.'], ['Film', '2 to 30 seconds, always on white.'], ['Still', 'Can have a see-through background.'], ['Size', 'Up to 150 MB.'], ['Where it plugs in', 'Only into 3D Render. Send that picture onwards.']]]]
+};

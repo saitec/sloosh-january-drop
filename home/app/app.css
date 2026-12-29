@@ -1,0 +1,60 @@
+/* The app pages: studio, library, settings, docs. ui.css draws the controls, site.css the public pages. This only places things. */
+.p>.a-page{padding:0 var(--pad) 90px}
+.a-head{display:flex;align-items:flex-end;gap:20px;padding:clamp(24px,4vw,56px) 0 clamp(18px,2vw,28px)}.a-head h1{text-wrap:balance}.a-head .t-body{margin-top:12px;color:var(--muted-foreground)}.a-act{margin-left:auto;display:flex;gap:8px;flex:none}
+.a-back{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;flex:none;align-self:center;background:var(--accent);color:var(--foreground)}.a-back svg{width:22px;height:22px}
+.a-tabs{display:flex;gap:4px clamp(16px,2vw,30px);overflow-x:auto;scrollbar-width:none;min-height:56px;align-items:center}
+.a-tabs a{flex:none;padding:12px 0;font:750 20px/1 var(--font-sans);letter-spacing:-.03em;text-decoration:none;color:var(--muted-foreground)}.a-tabs a[aria-current]{color:var(--foreground)}.a-tabs a[aria-current]::before{content:"";display:inline-block;width:20px;height:20px;margin:0 7px -3px 0;background:var(--eye) center/contain no-repeat}
+@media(hover:hover){.a-tabs a:hover{color:var(--foreground)}}
+/* tools that stay at the top while a wall scrolls */
+.a-bar{position:sticky;top:var(--top);z-index:9;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;background:var(--background)}.a-bar>.end{margin-left:auto}
+/* walls keep every shape whole */
+.a-wall{display:flex;flex-wrap:wrap;gap:var(--g)}.a-wall::after{content:"";flex:1000 0 0}
+.a-tile,.a-wall>[data-slot=skeleton]{position:relative;margin:0;flex:calc(var(--r)*10) 1 calc(var(--r)*var(--tall,230px));max-width:calc(var(--r)*var(--tall,230px)*1.6);aspect-ratio:var(--r);min-width:0;overflow:hidden}
+.a-wall.is-big{--tall:340px}.a-wall.is-small{--tall:130px}
+.a-tile .pic{display:block;width:100%;height:100%;padding:0;border:0;aspect-ratio:auto;cursor:pointer;background:var(--muted);color:inherit}.a-tile .pic:focus-visible{outline:5px solid var(--yellow);outline-offset:-5px}
+.a-tile .pic>video[data-hover]{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}.a-tile .pic>video.on{opacity:1}
+.a-tile.is-on::after{content:"";position:absolute;inset:0;border:6px solid var(--yellow);pointer-events:none}
+.a-pick{position:absolute;left:10px;top:10px;z-index:2}@media(hover:hover){.a-tile .a-pick[aria-checked=false]{opacity:0}.a-tile:is(:hover,:focus-within) .a-pick,.is-picking .a-pick{opacity:1!important}}
+.a-tile .a-over{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;z-index:2}@media(hover:hover){.a-tile:not(:hover,:focus-within) .a-over{opacity:0}}
+.a-job .pic{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;padding:16px;cursor:default;background:var(--background);color:var(--foreground)}.a-job b{font:800 24px/1 var(--font-sans);letter-spacing:-.045em}.a-job small{font:550 14px/1.3 var(--font-sans)}.a-job [data-slot=progress]{width:100%}
+/* nothing, lost, broken */
+.a-nil{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:min(62svh,560px);padding:40px 20px;text-align:center}.a-nil .critter{height:min(30svh,250px);width:auto}.a-nil h2{font-size:clamp(28px,3.4vw,48px);line-height:1}
+.a-stage{background:#FECC15;color:#0A0A0A}
+/* two columns: words or controls beside the work */
+.a-two{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}.a-two>aside{position:sticky;top:calc(var(--top) + 12px);max-height:calc(100svh - var(--top) - 24px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.a-side{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:start}.a-side>nav{position:sticky;top:calc(var(--top) + 20px);display:flex;flex-direction:column}.a-side>nav a{padding:11px 0;font:650 17px/1.2 var(--font-sans);letter-spacing:-.015em;text-decoration:none;color:var(--muted-foreground)}.a-side>nav a[aria-current]{color:var(--foreground);font-weight:800}
+/* plain rows with one line between them */
+.a-rows{display:flex;flex-direction:column;border-top:2px solid var(--border)}.a-rows>*{display:flex;align-items:center;gap:16px;min-height:64px;padding:10px 0;border-bottom:2px solid var(--border);text-decoration:none}.a-rows b{font-weight:750;letter-spacing:-.015em}.a-rows .end{margin-left:auto;display:flex;align-items:center;gap:10px}.a-rows small{font:500 15px/1.35 var(--font-sans);color:var(--muted-foreground);display:block}.a-rows img{width:52px;height:52px;object-fit:cover;border-radius:12px}
+.a-form{display:flex;flex-direction:column;gap:20px;max-width:560px}.a-sec{padding:0 0 44px}.a-sec>h2{margin-bottom:16px}
+.a-sw{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;font-weight:650;cursor:pointer}
+.a-menu{position:fixed;margin:0;inset:auto;min-width:220px;max-width:min(340px,calc(100vw - 16px));max-height:min(70svh,560px);overflow:auto;padding:6px}.a-menu:not(:popover-open){display:none}.a-menu [role=menuitem]{width:100%}.a-menu svg{width:20px;height:20px;flex:none}.a-menu [aria-current]::after{content:"";margin-left:auto;width:20px;height:20px;background:var(--eye) center/contain no-repeat}
+.sheet.a-small{width:min(560px,calc(100vw - 24px))}.a-sure{display:grid;grid-template-columns:minmax(0,150px) 1fr;gap:22px;align-items:center}.a-sure .critter{width:100%}.a-sure>div{display:flex;flex-direction:column;gap:14px}.a-ask{display:flex;flex-direction:column;gap:18px;margin:0}
+.sheet.a-full{width:100vw;height:100dvh;max-height:none;border-radius:0;padding:0}
+/* the frame */
+.top .bell,.top .me{position:relative;flex:none}.top .bell[data-new]::after{content:"";position:absolute;left:auto;bottom:auto;right:8px;top:8px;width:11px;height:11px;border-radius:50%;background:#F0301E}
+.top .me{width:44px;height:44px;border-radius:50%;border:0;padding:0;background:var(--yellow);color:#0A0A0A;font:800 18px/44px var(--font-sans);cursor:pointer;overflow:hidden}.on-yellow .top .me{background:#0A0A0A;color:#FAFAFA}.top .me img{width:100%;height:100%;object-fit:cover}
+.creds[data-level=critical],.creds[data-level=empty]{text-decoration:underline;text-decoration-color:#F0301E;text-decoration-thickness:4px;text-underline-offset:5px}
+.mega{position:fixed;inset:auto;top:var(--top);left:0;right:0;width:100%;margin:0;border:0;padding:8px var(--pad) 34px;max-width:none}.mega:not(:popover-open){display:none}
+.mega>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 34px}.mega a{display:flex;flex-direction:column;gap:5px;padding:18px 0;border-top:3px solid #0A0A0A;text-decoration:none;min-height:96px}.mega b{font:800 30px/1 var(--font-sans);letter-spacing:-.045em}.mega small{font:600 15px/1.3 var(--font-sans)}@media(hover:hover){.mega a:hover b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:5px}}
+.bell-l{width:min(400px,calc(100vw - 16px));max-width:none!important}.bell-l h2{padding:12px 12px 8px}.bell-l a{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;text-decoration:none}.bell-l a:hover,.bell-l a:focus-visible{background:var(--accent)}.bell-l img{width:44px;height:44px;object-fit:cover;border-radius:10px}.bell-l i{width:44px;height:44px;background:var(--eye) center/30px no-repeat}.bell-l b{font-weight:650;display:block}.bell-l a:not([data-new]) b{font-weight:500}.bell-l small{color:var(--muted-foreground)}
+.strip-n{position:relative;z-index:21;display:flex;align-items:center;justify-content:center;gap:14px;min-height:48px;padding:6px 56px 6px var(--pad);background:var(--n,#FAFAFA);color:#0A0A0A;font:700 16px/1.2 var(--font-sans)}.strip-n a{color:inherit}.strip-n button.x{position:absolute;right:8px;top:4px;color:#0A0A0A}
+.cookie{position:fixed;left:16px;bottom:16px;z-index:50;width:min(420px,calc(100vw - 32px));padding:20px;border-radius:22px;background:#FAFAFA;color:#0A0A0A;display:flex;flex-direction:column;gap:14px}
+.more-l{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.more-l a,.more-l button{display:flex;align-items:center;min-height:54px;border:0;border-top:2px solid #0A0A0A;background:none;color:inherit;font:750 19px/1.1 var(--font-sans);letter-spacing:-.03em;text-align:left;text-decoration:none;padding:0;cursor:pointer}
+/* the map */
+.map{columns:3 300px;column-gap:40px}.map section{break-inside:avoid;padding-bottom:34px}.map h2{padding-bottom:10px;border-bottom:3px solid var(--foreground)}.map a{display:block;padding:9px 0;font:600 16px/1.3 var(--font-sans);text-decoration:none;border-bottom:1px solid var(--border)}.map a:hover{text-decoration:underline}
+@media(max-width:1000px){.a-two{grid-template-columns:1fr}.a-two>aside{position:static;max-height:none;overflow:visible}}
+@media(max-width:860px){.a-head{flex-wrap:wrap}.a-act{margin-left:0;width:100%}.a-act>*{flex:1}.a-side{grid-template-columns:1fr}.a-side>nav{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:20px}.a-side>nav a{flex:none}.a-wall{--tall:150px}.a-wall.is-big{--tall:220px}.a-wall.is-small{--tall:96px}.a-sure{grid-template-columns:90px 1fr}.mega{display:none!important}.cookie{bottom:88px}.sheet.a-small{margin-bottom:12px}}
+
+.a-menu [role=menuitem]:not(:hover,:focus,[aria-current]){background:none}.a-job .pic>*{height:auto}
+@media(max-width:700px){.a-job [data-slot=button]{min-height:44px}}
+/* a page that is one yellow stage ends there: no second critter under it */
+html:has(#page>.p>.a-stage:only-child) .foot-w,html:has(#page>.p>.a-page>:is(.a-stage,.a-nil)) .foot-w{display:none}
+/* a finger needs more than a small switch shows */
+@media(pointer:coarse){[data-slot=switch]::before{content:"";position:absolute;inset:-9px -4px;border-radius:0;opacity:0}}
+/* a hopping critter may lean past the edge of a phone */
+#page,#home{overflow-x:clip;position:relative}
+/* one critter in sight: the footer cat stays home where the page brought its own */
+html:has(#page:not([hidden]) .critter) .foot-w .critter{display:none}
+html:has(.ac-pay) .foot{padding-bottom:40px}
+@media(max-width:860px){html:has(.ac-pay) .foot{padding-bottom:calc(170px + env(safe-area-inset-bottom))}}
+.x-pick{position:relative}.x-pick::before{content:"";position:absolute;inset:-9px}

@@ -1,0 +1,78 @@
+/* How to ask for things, in general and model by model. */
+export default {
+  'prompt-guide': [
+    ['p', 'Write to it like you’d brief a photographer. Sentences, not a pile of keywords.'],
+    ['h', 'Four things to say'],
+    ['l', [['What', 'A tan leather tote with brass buckles. Not “a bag”.'], ['Where', 'On a marble side table by a window.'], ['How it looks', 'Soft morning light from the left, eye level.'], ['What it’s for', 'Leave the right side empty for a headline.']]],
+    ['h', 'Swap one part'], ['d', 'build'],
+    ['h', 'Skip the magic words'], ['p', '“4K” and “ultra detailed” do nothing in a sentence. Set the size with the size button. Say where the light comes from instead.'],
+    ['h', 'Words in the picture'], ['p', 'Put them in quotes. Say where they go, what the letters look like, and that they appear once.'],
+    ['h', 'Nearly there?'], ['p', 'Change one thing, then run it again. Now you know what helped.'],
+    ['h', 'Too long'], ['p', 'Kling stops at 2,500 characters. Nano Banana reads 50,000. If the button goes grey, cut, or change model.']],
+  'video-prompts': [
+    ['p', 'One shot at a time. Write it in the order you’d see it.'],
+    ['h', 'The order'], ['d', 'order'],
+    ['l', [['The scene', 'Same as for a picture.'], ['What moves', 'First this, then that.'], ['The camera', 'One move. Slow push in, pan, or perfectly still.'], ['The feel', 'Slow and calm, or quick and loud.']]],
+    ['h', 'One that works'], ['c', 'Try it', 'A perfume bottle on wet stone. Water splashes at its base. The camera pushes in slowly until the label fills the frame. Soft light.'],
+    ['h', 'Start and end pictures'], ['p', 'Optional. Give it the first picture, the last, or both, then say what happens in between.'],
+    ['h', 'Sound'], ['p', 'Ask for it: wind, footsteps, a line in quotes. Some models always make sound. Kling 2.5 never does.'],
+    ['h', 'Longer than it allows'], ['p', 'Most stop between 10 and 30 seconds. Make a few and [join them on a canvas](#docs/new-space/editors).'],
+    ['go', 'film', 'Make a film', '#studio/video']],
+  references: [
+    ['p', 'A picture you add so the model can see your real thing. Give each one a job, and say it.'],
+    ['h', 'Four jobs'], ['d', 'roles'],
+    ['l', [['Product', 'Say what must not change: colour, logo, shape.'], ['Person', 'Whose face it is.'], ['Scene', 'Where it happens.'], ['Style', 'The look to borrow.']]],
+    ['h', 'How to say it'], ['c', 'Try it', 'Put the jacket from the first image on the person in the second image. Keep the jacket’s colour and buttons exactly the same.'],
+    ['h', 'How many'],
+    ['t', ['Model', 'Pictures'], [['Ideogram 4.5', '5'], ['Nano Banana', '14'], ['GPT Image', '16'], ['Seedance 2.5', '30'], ['Kling 3.0, Kling 2.5, MiniMax H3', 'None. Use a start picture.']]],
+    ['h', 'Reference or start picture?'], ['p', 'A start picture is the first thing you see. A reference is something to include. Many film models take one or the other, not both.']],
+  tagging: [
+    ['p', 'Type @, pick a thing, and the model knows exactly which one you mean.'],
+    ['h', 'Try it'], ['d', 'tag'],
+    ['h', 'What you can tag'],
+    ['l', [['In the studio', 'Anything you [saved to Elements](#docs/library).'], ['On a canvas', 'Whatever is wired in: `@Image 1`, `@Video 1`, `@Audio 1`.'], ['In a Space', 'Your uploads, in Spaces that use Seedance.']]],
+    ['h', 'How they’re counted'], ['p', 'Pictures, films and sounds each start at 1. Move the wires and the numbers fix themselves.'],
+    ['h', 'A red tag'], ['p', 'It points at something that isn’t there any more. Pick again, or delete it.'],
+    ['h', 'Say it as well'], ['p', 'Seedance reads a tag as a pointer. Others read it as a word, so also say what it’s for.']],
+  'prompting-gpt-image': [
+    ['p', 'It reads like a builder reads a plan. Be exact, one instruction a line.'],
+    ['h', 'One line each'], ['s', ['What it is and where it’s going.', 'The thing itself.', 'The place and the light.', 'The camera.', 'The exact words, in quotes.', 'What must stay the same.']],
+    ['h', 'Try it'], ['c', 'A poster', 'A 4:5 poster for a drinks bottle.\nThe bottle stands on wet black stone.\nOne soft light from the left.\nEye level, straight on.\nAcross the top, once, in thick white letters: "Still cold."\nKeep the bottle’s colour and lid exactly as in image 1.'],
+    ['h', 'Changing a picture'], ['p', 'Say “change only this”, then list what to keep. Say the list again every round, or it wanders.'],
+    ['h', 'Which one'], ['p', 'Sketch on Flare. Move to Sunburst when small details won’t hold.'],
+    ['h', 'No clear background'], ['p', 'It can’t make one. Use Remove background after.']],
+  'prompting-nano-banana': [
+    ['p', 'Tell it a scene in full sentences.'],
+    ['h', 'Keep someone the same'], ['s', ['Name them: “Mia is the woman in image 1.”', 'Hold them: “Keep her face and hair exactly as in image 1.”', 'Then use the name.']],
+    ['h', 'Fix one thing'], ['c', 'Try it', 'Keep everything. Change only the mug: make it dark green.'],
+    ['p', '“Make it more premium” gets you nowhere. Name the thing.'],
+    ['h', 'Other languages'], ['p', 'Write to it in English. Put the translated words in quotes.'],
+    ['h', 'Which one'], ['p', 'Try ideas on Lite, then run the winner on 3, 2.1 or Pro. The same words work on all of them.'],
+    ['h', 'Try a change of light'], ['d', 'light']],
+  'prompting-gemini-omni': [
+    ['p', 'One moment, one take. Don’t hand it a shot list.'],
+    ['h', 'The order'], ['s', ['The shot and the camera move.', 'The style.', 'The light.', 'The place.', 'What happens.', 'A line of its own for sound.']],
+    ['h', 'Say what you want'], ['p', 'It doesn’t understand “no”. Describe the thing you’d like instead.'],
+    ['h', 'Words on screen'], ['p', 'One caption a clip. In quotes, with where and when. Two and they garble.'],
+    ['h', 'Your pictures'], ['p', 'Up to six, plus one film to edit. Say “the bottle in the first image”.'],
+    ['h', 'Limits'], ['t', ['', '1.1 Flash', '1.2 Flash'], [['Length', '3 to 10 seconds', '3 to 15 seconds'], ['Film to edit', '10 seconds', '15 seconds'], ['Longest, extended', '40 seconds', '30 seconds'], ['Shape', '16:9 or 9:16', '16:9 or 9:16']]]],
+  'prompting-muse-video-2': [
+    ['p', 'Brief it like a small film crew: who, where, what, camera, sound.'],
+    ['h', 'Talking'], ['p', 'Put each line in quotes, once, with who says it. Write “no speech” if nobody should talk.'],
+    ['h', 'Length'], ['l', [['Up to 12 seconds', 'One go.'], ['13 to 30', 'One go, then check the second half.'], ['Longer', 'Make an opening, then extend it once.']]],
+    ['h', 'Changing a clip'], ['p', 'Say only the change. A long “keep everything” list can hand your clip straight back.'],
+    ['h', 'Carrying on'], ['c', 'Start with one of these', 'Continue seamlessly:\nHard cut to:'],
+    ['h', 'Limits'], ['l', [['Size', '720p, 4 to 30 seconds.'], ['Adds', '20 pictures, 4 films, 5 sounds.'], ['Frames', 'A start picture. No end picture.'], ['Sound', 'Always on.'], ['Won’t do', 'Famous people, politicians, film characters.']]]],
+  'prompting-seedance-2-6': [
+    ['p', 'Give it a clock. Beats in whole seconds, no gaps.'],
+    ['h', 'The order'], ['s', ['What each reference is for.', 'Length, shape, place, light.', 'The beats.', 'Sound.', 'What to leave out.']],
+    ['h', 'Try it'], ['c', '12 seconds', '12 seconds, 16:9. A small bakery at dawn, warm lamps.\n0-4s: Wide. The baker pulls a tray from the oven. Camera still.\n4-8s: Close on the bread. Steam rises. Slow push in.\n8-12s: Medium. She says "First one’s yours." Camera still.\nSound: oven hum, crackling crust. No music. No subtitles.'],
+    ['h', 'If it goes wrong'], ['l', [['It skipped something', 'Fewer actions in a beat. Give each three seconds.'], ['It cut when it shouldn’t', 'Write “one continuous shot”.'], ['The colour wandered', 'Name the exact details.'], ['It added captions', 'End with “No subtitles.”']]],
+    ['h', 'Limits'], ['p', '4 to 30 seconds, 720p up to 4K. References or start and end pictures, never both.']],
+  'prompting-magi-2': [
+    ['p', 'It wants a shot script. Fill in the parts, in this order.'],
+    ['h', 'The parts'], ['l', [['The idea', 'Length, look, what happens, the last picture.'], ['Timing', 'Shape, number of shots, when it cuts.'], ['Who and what', 'Names, clothes, materials. Never change them.'], ['Where', 'Place, hour, where light comes from.'], ['Shots', 'One block each, with times. No gaps.'], ['Rules', 'Look, who speaks, music.'], ['Leave out', 'One closing list.']]],
+    ['h', 'Try it'], ['c', '8 seconds', 'An 8 second café scene, 9:16, two shots.\nShot 01 | 00.00-04.00: Close-up. The barista slides a latte across the counter and says "Oat milk, extra hot."\nHard cut.\nShot 02 | 04.00-08.00: Medium. The customer lifts the cup and smiles. Hold to the end.\nLeave out: subtitles, logos, music, other voices.'],
+    ['h', 'Talking'], ['p', 'About two words a second. One person at a time.'],
+    ['h', 'Limits'], ['p', '4 to 30 whole seconds at 1080p. Up to 10 pictures, 5 films and 5 sounds. Don’t write “4K”.']]
+};
