@@ -1,0 +1,17 @@
+/* The add menu: everything you can put down, found by typing. Given a loose wire it shows only what fits. */
+import { $, $$, esc, icon } from '../../js/lib.js';
+import { KINDS, ORDER, ALSO, glyph, fits } from './kinds.js';
+
+/* from: { side, t } the loose end. pick(k) puts it down. */
+export function adder({ x, y, from, small, pick, shut }) {
+  $('.addr')?.remove(); const m = document.createElement('div'); m.className = 'a-menu addr'; m.dataset.slot = 'popover-content'; m.dataset.theme = 'dark'; m.popover = 'auto'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Add a piece'); if (small) m.dataset.small = '';
+  const can = ORDER.filter(k => !from || from.wire?.(k) || !from.wire && (from.side === 'out' ? KINDS[k].ins.some(p => fits(from.t, p.t)) : KINDS[k].outs.some(p => fits(p.t, from.t)))); let at = 0, list = can;
+  m.innerHTML = `<label class="q">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="addl" aria-label="Find a piece" placeholder="${from ? 'What goes here?' : 'Add something'}" autocomplete="off" spellcheck="false"></label><div id="addl" role="listbox" aria-label="Pieces"></div>`; document.body.append(m); m.showPopover(); const box = $('#addl', m), q = $('input', m);
+  const draw = () => { const v = q.value.trim().toLowerCase(), score = k => { const n = KINDS[k].name.toLowerCase(); return n.startsWith(v) ? 0 : n.includes(v) ? 1 : `${ALSO[k]} ${KINDS[k].say}`.toLowerCase().includes(v) ? 2 : 9; }; list = v ? can.filter(k => score(k) < 9).sort((a, b) => score(a) - score(b)) : can; at = Math.min(at, Math.max(0, list.length - 1)); box.innerHTML = list.map((k, i) => `<button type="button" role="option" id="a-${k}" tabindex="-1" data-k="${k}" data-f="${KINDS[k].f}" aria-selected="${i === at}"${i && KINDS[list[i - 1]].f !== KINDS[k].f && !v ? ' data-gap' : ''}><i>${glyph(KINDS[k].ic)}</i><b>${KINDS[k].name}</b><span>${KINDS[k].say}</span></button>`).join('') || `<p>No piece called “${esc(q.value)}”.</p>`; q.setAttribute('aria-activedescendant', list[at] ? 'a-' + list[at] : ''); };
+  const move = i => { at = (i + list.length) % list.length; $$('[role=option]', box).forEach((b, j) => b.setAttribute('aria-selected', j === at)); q.setAttribute('aria-activedescendant', 'a-' + list[at]); $(`[data-k="${list[at]}"]`, box)?.scrollIntoView({ block: 'nearest' }); };
+  let took = false; const take = k => { if (!k) return; took = true; m.hidePopover(); pick(k); };
+  draw(); if (!small) { const w = m.offsetWidth, h = m.offsetHeight; m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px'; m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px'; } q.focus();
+  q.addEventListener('input', () => { at = 0; draw(); }); m.addEventListener('click', e => { const k = e.target.closest('[data-k]')?.dataset.k; if (k) take(k); }); m.addEventListener('pointermove', e => { const i = list.indexOf(e.target.closest('[data-k]')?.dataset.k); if (i >= 0 && i !== at) { at = i; $$('[role=option]', box).forEach((b, j) => b.setAttribute('aria-selected', j === at)); } });
+  q.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'ArrowDown') { e.preventDefault(); move(at + 1); } if (e.key === 'ArrowUp') { e.preventDefault(); move(at - 1); } if (e.key === 'Enter') { e.preventDefault(); take(list[at]); } });
+  m.addEventListener('toggle', e => { if (e.newState === 'closed') { m.remove(); if (!took) shut?.(); } }); return m;
+}
