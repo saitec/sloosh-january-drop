@@ -1,0 +1,55 @@
+/* What stays while pages change: the menus, credits, the bell, your account, notices, and the sheets that stop a run. */
+import { $, $$, esc, icon, button, credits, dialog, toast, critter, store } from '../js/lib.js';
+import * as S from './state.js';
+import { menu, input, area } from './ui.js';
+const ago = S.since;
+const MENUS = {
+  home: [['Spaces', 'Finished work, ready to remix', '#spaces'], ['Templates', 'One look, your thing in it', '#templates'], ['Models', 'Every model, side by side', '#models'], ['Contests', 'Make, enter, get paid', '#contests'], ['School', 'Learn to make this for a living', '#school'], ['Hire a creative', 'Someone who sits with your team', '#hire'], ['January drop', 'What is new right now', '#drop']],
+  create: [['Image', 'Describe it, or change one', '#studio/image'], ['Video', 'From words, frames or a film', '#studio/video'], ['Audio', 'Voices, music and sounds', '#studio/audio'], ['New space', 'Wire up your own', '#new-space'], ['Influencer', 'Someone made up, every time', '#influencer'], ['Avatar', 'A face that says your script', '#avatar'], ['Calypso', 'A whole film from one idea', '#calypso'], ['Quick tools', 'Crop, squash, convert', '#tools']],
+  library: [['Everything', 'All you have made', '#library'], ['Projects', 'Kept together, by job', '#projects'], ['Runs', 'What is cooking, what is done', '#runs'], ['Coins', 'From people who remix you', '#coins']],
+  connect: [['Your agent', 'Claude, ChatGPT, Cursor and more', '#connect'], ['Warehouse', 'Your brand, remembered', '#warehouse'], ['Skills', 'Taste it can load', '#skills'], ['Any chat', 'Ask, look, then pay', '#chat'], ['Plugins', 'Inside Premiere and After Effects', '#plugins']]
+};
+const ALL = [['Image', '#studio/image'], ['Video', '#studio/video'], ['Audio', '#studio/audio'], ['New space', '#new-space'], ['Spaces', '#spaces'], ['Templates', '#templates'], ['Models', '#models'], ['Contests', '#contests'], ['Influencer', '#influencer'], ['Avatar', '#avatar'], ['Calypso', '#calypso'], ['Quick tools', '#tools'], ['Projects', '#projects'], ['Runs', '#runs'], ['Warehouse', '#warehouse'], ['Skills', '#skills'], ['School', '#school'], ['Hire a creative', '#hire'], ['January drop', '#drop'], ['Plans', '#pricing'], ['Docs', '#docs'], ['Blog', '#blog'], ['Settings', '#settings'], ['Help', '#docs/support']];
+
+export function start() {
+  /* menus open under the pointer, or with the down arrow */
+  let shutT, openT, went = 0; addEventListener('hashchange', () => { went = performance.now(); clearTimeout(openT); });
+  /* a page change can slide another word under a pointer that never moved: that is not a hover */
+  for (const a of $$('.top nav a[data-menu]')) {
+    const m = document.createElement('div'); m.className = 'mega'; m.dataset.theme = 'yellow'; m.popover = 'manual'; m.innerHTML = `<div>${MENUS[a.dataset.menu].map(([n, l, h]) => `<a href="${h}"><b>${n}</b><small>${l}</small></a>`).join('')}</div>`; document.body.append(m);
+    const show = () => { clearTimeout(shutT); $$('.mega:popover-open').forEach(x => x !== m && x.hidePopover()); if (!m.matches(':popover-open')) m.showPopover(); a.setAttribute('aria-expanded', true); }, hide = () => { m.matches(':popover-open') && m.hidePopover(); a.setAttribute('aria-expanded', false); }, later = () => { clearTimeout(openT); clearTimeout(shutT); shutT = setTimeout(hide, 160); };
+    a.setAttribute('aria-expanded', false); a.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || performance.now() - went < 700) return; clearTimeout(shutT); clearTimeout(openT); openT = setTimeout(show, $('.mega:popover-open') ? 0 : 130); }); a.addEventListener('pointerleave', later); m.addEventListener('pointerenter', () => clearTimeout(shutT)); m.addEventListener('pointerleave', later);
+    a.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); show(); $('a', m).focus(); } }); a.addEventListener('click', () => { clearTimeout(openT); hide(); }); m.addEventListener('click', hide);
+    m.addEventListener('keydown', e => { const l = $$('a', m), i = l.indexOf(document.activeElement); if (e.key === 'Escape') { hide(); a.focus(); } if (/Down|Right/.test(e.key)) { e.preventDefault(); l[(i + 1) % l.length].focus(); } if (/Up|Left/.test(e.key)) { e.preventDefault(); i ? l[i - 1].focus() : (hide(), a.focus()); } }); m.addEventListener('focusout', e => { if (e.relatedTarget && !m.contains(e.relatedTarget)) hide(); });
+  }
+  addEventListener('hashchange', () => $$(':popover-open').forEach(m => m.hidePopover()));
+  for (const w of ['user', 'credits', 'notes']) S.on(w, draw); S.on('sim', notices); addEventListener('offline', notices); addEventListener('online', () => { notices(); toast('Back online.'); }); draw(); notices();
+}
+function draw() {
+  const u = S.user(); for (const j of $$('[data-join]')) { $('b', j).textContent = u ? 'Your turn.' : 'Your first credits are free.'; const a = $('[data-slot=button]', j), t = [...a.querySelectorAll('span')].at(-1); a.dataset.act = u ? 'studio' : 'door'; if (t) t.textContent = u ? 'Make something' : 'Continue'; }
+  const c = $('[data-credits]'), bell = $('[data-act=bell]'), me = $('[data-act=me]'), out = $$('.top [data-act=door],.top [data-out]'); c.hidden = bell.hidden = me.hidden = !u; out.forEach(b => { b.hidden = !!u; });
+  if (!u) return; const n = S.credits(); c.innerHTML = credits(Math.floor(n)); c.dataset.level = S.level(); c.href = n <= 25 ? '#settings/usage' : '#settings/usage'; c.setAttribute('aria-label', `${Math.floor(n)} credits left. See your usage`);
+  me.innerHTML = u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc(u.name[0]); bell.toggleAttribute('data-new', S.notes().some(x => !x.read)); bell.setAttribute('aria-label', S.notes().some(x => !x.read) ? 'News, something new' : 'News');
+}
+/* the thin strips over the header, and the cookie question */
+function notices() {
+  $('.strip-n')?.remove(); $('.cookie')?.remove(); const s = S.sim(), off = s === 'offline' || navigator.onLine === false;
+  if (off || s === 'news') { const d = document.createElement('div'); d.className = 'strip-n'; d.setAttribute('role', 'status'); if (off) d.style.setProperty('--n', '#F0301E'); d.style.color = off ? '#fff' : ''; d.innerHTML = off ? `<span>You’re offline. Your work is safe.</span>${button('again', 'Try again', { size: 'sm', act: 'online', variant: 'secondary' })}` : `<a href="#drop">The January drop is here.</a><button type="button" class="x" data-slot="button" data-variant="ghost" data-size="icon-sm" data-act="strip-x" aria-label="Close">${icon('x')}</button>`; $('.top').before(d); }
+  if (s === 'cookies') { const d = document.createElement('div'); d.className = 'cookie'; d.innerHTML = `<b class="t-title">Cookies?</b><p class="t-body">Two kinds: needed, and counting visits.</p><div class="duo">${button('x', 'Only the needed ones', { act: 'cookie-x' })}${button('check', 'Allow both', { act: 'cookie-x', variant: 'secondary' })}</div>`; document.body.append(d); }
+}
+export const ACTS = {
+  studio: () => { location.hash = 'studio/image'; },
+  online: () => { document.documentElement.removeAttribute('data-offline'); $('.strip-n')?.remove(); toast('Back online.'); }, 'strip-x': () => $('.strip-n')?.remove(), 'cookie-x': () => $('.cookie')?.remove(),
+  bell: b => {
+    const l = S.notes(), m = document.createElement('div'); m.className = 'a-menu bell-l'; m.dataset.slot = 'popover-content'; m.popover = 'auto'; m.innerHTML = `<h2 class="t-title">News</h2>${l.length ? l.slice(0, 7).map(x => `<a href="${esc(x.go || '#library')}"${x.read ? '' : ' data-new'}>${x.src ? `<img src="${esc(x.src)}" alt="">` : '<i aria-hidden="true"></i>'}<span><b>${esc(x.text)}</b><small>${ago(x.at)}</small></span></a>`).join('') : '<p class="t-body" style="padding:0 12px 14px">Nothing new. Go make something.</p>'}`;
+    document.body.append(m); m.showPopover(); const r = b.getBoundingClientRect(); m.style.top = r.bottom + 6 + 'px'; m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px'; m.addEventListener('toggle', e => { if (e.newState === 'closed') { m.remove(); S.readAll(); } }); m.addEventListener('click', e => { if (e.target.closest('a')) m.hidePopover(); });
+  },
+  me: b => { const u = S.user(), to = h => () => { location.hash = h; }; menu(b, [['hand', u.name, to('settings')], u.team && ['box', u.space, to('settings/team')], ['copy', 'Library', to('library')], ['eye', 'Runs', to('runs')], null, ['wand', u.plan === 'max' ? 'Your plan' : 'Get more credits', to('pricing')], ['cap', 'Docs', to('docs')], ['mail', 'Tell us something', tellUs], null, ['back', 'Sign out', () => { S.signOut(); location.hash = 'home'; toast('Signed out. See you.'); }]].filter(x => x !== false && x !== undefined), { label: 'Your account' }); },
+  more: () => { const u = S.user(); dialog(`<h2 class="t-title" style="padding-bottom:16px">Everything</h2><nav class="more-l" aria-label="Everything">${ALL.map(([n, h]) => `<a href="${h}">${n}</a>`).join('')}<button type="button" data-act="tell">Tell us something</button>${u ? '<button type="button" data-act="bye">Sign out</button>' : '<button type="button" data-act="door">Sign in</button>'}</nav>`, { label: 'Everything', kind: 'a-small' }); },
+  tell: () => { $('dialog[open]')?.close(); tellUs(); }, bye: () => { $('dialog[open]')?.close(); S.signOut(); location.hash = 'home'; }
+};
+export function tellUs() { const d = dialog(`<form class="a-ask"><h2 class="t-head">Go on. Say it.</h2>${area('tell', { hint: 'What broke, what’s missing, what’s good', rows: 5, attrs: 'required aria-label="Your message"' })}<div class="duo"><button data-slot="button" data-size="lg" data-variant="default">${icon('mail')}<span>Send it</span></button></div></form>`, { kind: 'a-small', label: 'Tell us something' }); $('form', d).onsubmit = e => { e.preventDefault(); if (!$('#tell', d).value.trim()) return; d.close(); toast('Got it. A person will read it.'); }; }
+/* Not enough credits for this run. */
+export function shortOf(cost, why) { const have = S.credits(), need = Math.ceil(cost - have); dialog(`<div class="a-sure">${critter('mouse-wow')}<div><h2 class="t-title">${need} credits short.</h2><p class="t-body">${why || 'This run'} needs ${credits(Math.ceil(cost))}. You have ${credits(Math.floor(have))}.</p><div class="duo">${button('wand', 'Top up', { href: `#pay/topup/${Math.max(50, Math.ceil(need / 50) * 50)}` })}${button('eye', 'See plans', { href: '#pricing', variant: 'secondary' })}</div></div></div>`, { kind: 'a-small', label: 'Not enough credits' }); }
+/* Something only a bigger plan has. */
+export function bigger(need, what) { const name = { lite: 'Lite', creator: 'Creator', pro: 'Pro', max: 'Max' }[need]; dialog(`<div class="a-sure">${critter('dog-up')}<div><h2 class="t-title">${esc(what)} comes with ${name}.</h2><div class="duo">${button('next', `Get ${name}`, { href: `#pay/${need}` })}${button('back', 'Not now', { act: 'close', variant: 'secondary' })}</div></div></div>`, { kind: 'a-small', label: `${what} needs ${name}` }); }
