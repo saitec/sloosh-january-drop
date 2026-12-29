@@ -36,5 +36,6 @@ export const STATUS = [
   ['105 skills', 'Real today.', 'Nothing. A recount before we print the number.'],
   ['The Warehouse', 'Real code, made-up brands.', 'A check on real data, then a merge.'],
   ['Coins', 'Works as a demo.', 'A decision on what coins buy.'],
-  ['Shell', 'Works as a demo.', 'One real brand to try it with.']
+  ['Shell', 'Works as a demo.', 'One real brand to try it with.'],
+  ['The film course', 'Works.', 'A yes from the course’s maker and the film makers.']
 ];

@@ -186,9 +186,6 @@ a.t>b:has(+small){padding-bottom:2px}.t>small{padding:0 14px 15px;font:500 15px/
 .preview{margin-top:8px;font-size:14px;color:var(--muted-foreground)}.preview summary{cursor:pointer;padding:10px 0;width:fit-content}.preview div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.preview span{margin:0 4px 0 12px}.preview span:first-child{margin-left:0}
 
 /* ---------- moving between pages ---------- */
-::view-transition-group(piece){animation-duration:.38s;animation-timing-function:var(--ease)}::view-transition-group(piece){z-index:2}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
-::view-transition-old(piece),::view-transition-new(piece){height:100%;width:100%;object-fit:cover}
 
 @media(max-width:1180px){.top nav .quiet{display:none}}
 @media(max-width:1000px){.open{grid-template-columns:minmax(0,min(calc(var(--h)*var(--r)),56vw)) minmax(330px,1fr)}.rail .duo [data-slot=button]:not([data-size^=icon]){padding-inline:16px;gap:8px;letter-spacing:-.03em}.find{flex-basis:200px;min-width:0}.find kbd{display:none}.tools{grid-template-columns:1fr 1fr}.four{grid-template-columns:1fr 1fr}}
