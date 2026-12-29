@@ -28,6 +28,14 @@ python3 -m http.server 4710 --directory home
 
 ![The new home page](pictures/new-home.webp)
 
+## New: the film course
+
+Never made an AI film? [`film-course/`](film-course/) is the place to start. Answer five questions, be the camera, and your first shot is written. Then 24 films, taken apart.
+
+**[Open the film course](https://saitec.github.io/sloosh-january-drop/film-course/)**
+
+![Writing a first shot](film-course/pictures/first-shot.gif)
+
 ## What is in this one, ranked
 
 First at the top. The order is my first pass, by how much a brand would feel it and how soon it could be live. Argue with it.
@@ -41,6 +49,7 @@ First at the top. The order is my first pass, by how much a brand would feel it 
 | 5 | [**The new Warehouse**](warehouse/) | Their files and rules live in one place that looks like them | Real code, made-up data | A check on real data, then a merge |
 | 6 | [**Creator coins**](creator-coins/) | Makers earn when a new person remixes their work | Works as a demo | A decision on what coins buy |
 | 7 | [**Shell**](shell/) | One screen for a brand and the team working for it | Internal pilot, sample data | One real brand to try it with |
+| 8 | [**The film course**](film-course/) | Someone who has never made a film leaves with their first shot | Works | A yes from the course's maker and the film makers |
 
 ## A closer look
 
@@ -89,6 +98,12 @@ Share a Space. Earn one coin for each new person who remixes it. The same person
 A shared screen where a brand and the company working for it see the same work, and whose turn it is. This one is an internal pilot, so expect it to change.
 
 ![Shell](pictures/shell.webp)
+
+### 8. The film course
+
+A whole course for beginners. The sentence writes itself while you pick, the camera really moves, and one button sends the shot to your agent with the price asked first. There is a word book in plain English, and a page for when something looks wrong. The course is by [@unicodef1wn](https://x.com/unicodef1wn) and the films are by Higgsfield community makers. [Whose work is whose](film-course/THIRD-PARTY.md).
+
+![Open a film and it grows into its lesson](film-course/pictures/open-a-lesson.gif)
 
 ### Also in here: the critters lab
 
