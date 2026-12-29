@@ -3,14 +3,14 @@
 Every piece of the January drop in one site, on Sloosh design system 8. This folder is built: change it in [Sloosh-Warehouse](https://github.com/saitec/Sloosh-Warehouse/tree/main/design-system), then run `node pack.mjs`.
 
 ```bash
-python3 -m http.server 4710 --directory home
+python3 -m http.server 4710 --directory website
 ```
 
 Then open http://localhost:4710.
 
 | Address | What |
 |---|---|
-| `#drop` | The January drop: all seven pieces, each one working |
+| `#drop` | The January drop: all eight pieces, each one working |
 | `#chat` | Sloosh in any chat: it looks, shows, asks, then makes |
 | `#skills` | All 105 skills, with search |
 | `#warehouse` | Three made-up brands, their files and their rules |
