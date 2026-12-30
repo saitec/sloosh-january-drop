@@ -22,19 +22,14 @@ const PHONE = matchMedia('(max-width:700px),(max-height:500px)');
 /* The line typed in the film. */
 const JOBS = [{ ask: 'Make an ad for our winter hat' }];
 /* Who waits on each screen. The door deals a different one each visit. Press them to meet the next. */
-const CAST = {
-  door: ['fox-camera', 'octopus-tools', 'cat-paint', 'frog-megaphone', 'hedgehog-swatches', 'mouse-clapper', 'squirrel-blocks', 'rabbit-pencil', 'dog-headphones', 'bird-mic'],
-  login: ['owl-wink', 'hamster-heart', 'red-panda'], caught: ['raccoon'], code: ['penguin-envelope'], add: ['mouse-plug']
-};
+/* which 3D object each screen gets (toys.js) */
+const TOY = { door: 'gum', login: 'crate', caught: 'guise', code: 'mail', add: 'plug' };
 const SPACES = 'https://claude.ai/artifact/S3bADucNmMG4VhhzjG4wZk';
 
-/* Runs in the head, before anything is drawn: how this person came in last time (never their email), and which mascot waits for them. */
+/* Runs in the head, before anything is drawn: how this person came in last time (never their email). */
 const ASK = new URLSearchParams(location.search), last = {
   get: () => ASK.get('last') || (() => { try { return localStorage.getItem('sloosh-last') } catch { return '' } })() || '',
   set: v => { try { localStorage.setItem('sloosh-last', v) } catch {} }
 };
-const TURN = Object.fromEntries(Object.entries(CAST).map(([k, l]) => [k, ASK.has('still') ? 0 : Math.random() * l.length | 0]));
-const mascot = k => `mascots/${CAST[k][TURN[k] % CAST[k].length]}.webp`;
 { const s = location.hash.slice(1).split('-')[0] || 'door', k = s === 'door' && last.get() ? 'login' : s;
-  if (k !== 'door') document.documentElement.classList.add('hold');
-  if (CAST[k]) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: mascot(k), fetchPriority: 'high' })); }
+  if (k !== 'door') document.documentElement.classList.add('hold'); }
