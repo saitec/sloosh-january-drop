@@ -1,27 +1,27 @@
 import type { ReactElement, ReactNode, Ref } from "react";
-import { Critter, type CritterId } from "./Critter";
+import { Toy, type ToyId } from "./Toy";
 import { Logo } from "./Logo";
 import { Mute } from "./Mute";
-import { Flies, Screen, Wipe } from "./Screen";
+import { Flies, Screen, Through } from "./Screen";
 
 export interface StageProps {
   /** A new value plays the entrance again. */
   k: string;
-  critter: CritterId;
+  toy: ToyId;
   /** The middle of the top bar: the set-up steps. */
   middle?: ReactNode;
   /** The right of the top bar, before the sound switch. */
   corner?: ReactNode;
-  /** Shown above the critter: what the read has found. */
+  /** Shown above the object: what the read has found. */
   art?: ReactNode;
   children: ReactNode;
   mainRef?: Ref<HTMLElement>;
 }
 
-/** The yellow stage: sign-in and set-up. Words on the left, one critter on the right. */
+/** The stage, always dark: sign-in and set-up. Words on the left, one object on the right. */
 export function Stage({
   k,
-  critter,
+  toy,
   middle,
   corner,
   art,
@@ -29,8 +29,8 @@ export function Stage({
   mainRef,
 }: StageProps): ReactElement {
   return (
-    <Wipe>
-      <div className="stage" data-theme="yellow">
+    <Through>
+      <div className="stage" data-theme="dark">
         <header className="stage__top">
           <Logo />
           <div className="stage__mid">{middle}</div>
@@ -45,17 +45,17 @@ export function Stage({
           </Screen>
           <div className="stage__art">
             {art}
-            <Flies name="critter">
-              <Critter id={critter} ground="yellow" />
+            <Flies name="toy">
+              <Toy id={toy} ground="ink" />
             </Flies>
           </div>
         </main>
       </div>
-    </Wipe>
+    </Through>
   );
 }
 
-/** The two-tone headline: a white lead-in, then the payoff in ink. Yellow stage only. */
+/** The two-tone headline: a white lead-in, then the payoff in yellow. Stage only. */
 export function Two({
   lead,
   pay,

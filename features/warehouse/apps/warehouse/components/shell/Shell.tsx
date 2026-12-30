@@ -10,7 +10,7 @@ import { currentThemeChoice, followSystemTheme } from "@/lib/theme";
 import { Continue } from "@/components/ui/Continue";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
-import { Wipe } from "@/components/ui/Screen";
+import { Through } from "@/components/ui/Screen";
 import { DropOverlay } from "@/components/upload/DropOverlay";
 import { Later } from "./Later";
 import { MeMenu } from "./MeMenu";
@@ -74,13 +74,13 @@ export function Shell({ children }: { children: ReactNode }): ReactElement {
   useThemeSync();
   useBrandLook();
   return (
-    <Wipe>
+    <Through>
       <div className="shell">
         <TopBar />
         {children}
         <DropOverlay />
         <Later />
       </div>
-    </Wipe>
+    </Through>
   );
 }

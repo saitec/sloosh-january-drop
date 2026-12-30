@@ -585,7 +585,7 @@ describe("DrawerState", () => {
         text="It may have been deleted or moved."
         action="Back to the folder"
         icon="left"
-        critter="cat-yawn"
+        toy="gum"
         onAction={back}
         onClose={noop}
       />,

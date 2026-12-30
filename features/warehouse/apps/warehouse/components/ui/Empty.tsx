@@ -1,8 +1,8 @@
 import type { ReactElement, ReactNode } from "react";
-import { Critter, type CritterId } from "./Critter";
+import { Toy, type ToyId } from "./Toy";
 
 export interface EmptyProps {
-  critter: CritterId;
+  toy: ToyId;
   title: string;
   /** One line. */
   text?: string;
@@ -12,9 +12,9 @@ export interface EmptyProps {
   role?: "status" | "alert";
 }
 
-/** An empty place, a wait or a failure: one critter, a headline, a line and a button. */
+/** An empty place, a wait or a failure: one object, a headline, a line and a button. */
 export function Empty({
-  critter,
+  toy,
   title,
   text,
   children,
@@ -22,7 +22,7 @@ export function Empty({
 }: EmptyProps): ReactElement {
   return (
     <div className="empty" role={role}>
-      <Critter id={critter} />
+      <Toy id={toy} />
       <h2>{title}</h2>
       {text ? <p>{text}</p> : null}
       {children ? <div className="row">{children}</div> : null}

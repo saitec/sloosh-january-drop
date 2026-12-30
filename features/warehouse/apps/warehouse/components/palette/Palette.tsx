@@ -167,7 +167,7 @@ function PaletteDialog(): ReactElement | null {
   if (failed) {
     body = (
       <Empty
-        critter="lizard"
+        toy="unplugged"
         role="status"
         title="Search isn’t working right now"
       >
@@ -184,7 +184,7 @@ function PaletteDialog(): ReactElement | null {
   } else if (!rows.length) {
     body = (
       <Empty
-        critter="mouse-sniff"
+        toy="gum"
         role="status"
         title={`Nothing matches “${q}”`}
       >

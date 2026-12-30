@@ -668,7 +668,7 @@ describe("SignInScreen", () => {
     await findByRole("heading", { name: "Check your inbox" });
     fireEvent.click(button(container, "Use a different email"));
     expect(
-      await findByRole("heading", { name: "Sign in to Warehouse" }),
+      await findByRole("heading", { name: "Continue to Warehouse" }),
     ).not.toBeNull();
     expect(input(container, "#in-email").value).toBe("mira@northwind.example");
   });

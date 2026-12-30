@@ -17,18 +17,23 @@ sign in to see and edit what the AI reads.
   (`lib/brand-theme.ts`, `html[data-brand]`). It is only new values for Sloosh's tokens, so style with
   tokens (`--brand-accent`, never `--sloosh-yellow-500`) and it follows. Every text colour is moved
   until it reads at 4.5:1. The CSS is kept in localStorage `wh-brand` and worn before the first paint
-  on the next visit; sign-out forgets it. No kit, sign-in and set-up stay Sloosh yellow.
+  on the next visit; sign-out forgets it. With no kit, and at sign-in and
+  set-up, the page is dark with Sloosh yellow for the button.
 - Motion is small and only transforms, opacity and colour (warehouse.css, "Small motion"). Hover
   motion sits in the `(hover: hover)` block; the reduced-motion block at the end turns it all off.
 - The mark is "Sloosh" with "Warehouse" under it in the same letters (`components/ui/Logo.tsx`,
   `app/styles/logo/`). Do not set it in a font.
-- Critters (`components/ui/`) keep people company in a wait, an empty state, an error or the drop
-  zone: one at a time, calm loops only, in a yellow disc on dark, bare on yellow or paper.
-- A page fades into the next (`components/ui/Screen.tsx`). Pass `transitionTypes: WIPE` between the
-  yellow stage and the app.
+- Objects (`components/ui/Toy.tsx`) keep people company in a wait, an empty state, an error or the
+  drop zone: one at a time, doing one thing. They are SVG: `lib/toys/objects.js` is a copy of
+  `objects.js` from Sloosh Spaces: change it there. On paper the gold parts turn black by themselves;
+  on the stage pass `ground="ink"`. No canvas or 3D engine.
+- Yellow is an accent: the button, a tick, the payoff of a headline. Never a whole page, panel or
+  overlay. A brand's own colours (`lib/brand-theme.ts`) are the one exception.
+- A page fades into the next (`components/ui/Screen.tsx`). Pass `transitionTypes: THROUGH` between the
+  stage and the app: out to black, then the next screen eases in. No wipes.
 - A folder is drawn with `FolderArt`: up to three real pictures behind a pocket, sheets for
   documents, blank prints while loading, one dashed outline when empty. An emoji stands next to its
-  name (`lib/folders.ts`). No clay or 3D objects on folders.
+  name (`lib/folders.ts`). No objects on folders.
 - Content is at most 1100px wide, centred, and a grid is never more than three columns.
 - There is no side column. A page is one top bar and its content; do not add one back.
 - The Warehouse is a stop on the way, not the end: every screen with something to use has
@@ -94,7 +99,7 @@ The wire contract is `lib/contract.ts` (zod). memory-service has the same shapes
 - `lib/helpers.ts`: pure helpers ported from the prototype. `lib/theme.ts`, `lib/keyboard.ts`,
   `lib/live.ts` (screen-reader announcements), `lib/dom.ts`.
 - `lib/icons.ts` + `lib/icon-data.ts`: the icons. `icon-data.ts` is generated; do not hand-edit it.
-- `components/ui/`: the shared components (Btn, Field, Menu, ModalFrame, ToastHost, Critter,
+- `components/ui/`: the shared components (Btn, Field, Menu, ModalFrame, ToastHost, Toy,
   FolderArt, Screen, Thumb, ConnectBody, ...). Screens build on these.
 
 ## Screens map
@@ -114,7 +119,7 @@ The wire contract is `lib/contract.ts` (zod). memory-service has the same shapes
   full one: the brand's own saved copy when it has one, else the generated one.
 - `components/drawer/` is `/f/[folder]/[file]`, a sheet over the folder. Links to a file carry
   `?type=ref|doc`.
-- The opening wipe is `.opener` in `app/layout.tsx`, CSS only, once per full page load.
+- The opening fade is `.opener` in `app/layout.tsx`, CSS only, once per full page load.
 - `components/dialogs/`: every wall and folder dialog. Open one with `openFor(name, subject)`.
   `openConnect(app)` opens the connect dialog on one of 13 agents, "Any app" last;
   `components/ui/connect-steps.ts` holds each one's steps and `AppMark` its mark. The dialogs and

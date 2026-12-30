@@ -3,17 +3,17 @@
 import { useRef, type ReactElement, type ReactNode } from "react";
 import { useAutofocus } from "@/components/auth/useAutofocus";
 import { MeMenu } from "@/components/shell/MeMenu";
-import type { CritterId } from "@/components/ui/Critter";
+import type { ToyId } from "@/components/ui/Toy";
 import { ReadPill } from "@/components/ui/ReadPill";
 import { Stage, Two } from "@/components/ui/Stage";
 import { SETUP_STEPS, stepIndex, type SetupStep } from "./setup-logic";
 
 /** Each step's company: Sloo asks, Boof sniffs out files, Squeak looks in, Sloo tidies up. */
-const CRITTER: Readonly<Record<SetupStep, CritterId>> = {
-  brand: "bird-tilt",
-  read: "dog-sniff",
-  import: "mouse-sniff",
-  connect: "bird-preen",
+const TOY: Readonly<Record<SetupStep, ToyId>> = {
+  brand: "crate",
+  read: "toaster",
+  import: "crate",
+  connect: "plug",
 };
 
 export interface SetupShellProps {
@@ -21,10 +21,10 @@ export interface SetupShellProps {
   title: readonly [lead: string, pay: string];
   /** One line under the headline. */
   text?: ReactNode;
-  /** Shown above the critter. */
+  /** Shown above the object. */
   art?: ReactNode;
-  /** A different critter for this state. */
-  critter?: CritterId;
+  /** A different object for this state. */
+  toy?: ToyId;
   children: ReactNode;
   /** Back, then what comes next. */
   foot: ReactNode;
@@ -39,7 +39,7 @@ export function SetupShell({
   title,
   text,
   art,
-  critter,
+  toy,
   children,
   foot,
 }: SetupShellProps): ReactElement {
@@ -50,7 +50,7 @@ export function SetupShell({
     <Stage
       k={step}
       mainRef={main}
-      critter={critter ?? CRITTER[step]}
+      toy={toy ?? TOY[step]}
       art={art}
       middle={
         <span

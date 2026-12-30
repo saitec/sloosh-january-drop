@@ -1,6 +1,6 @@
 "use client";
 
-import { WIPE } from "@/components/ui/Screen";
+import { THROUGH } from "@/components/ui/Screen";
 import { useEffect, type ReactElement } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
@@ -89,7 +89,7 @@ export function SetupPage({ step }: { step: string }): ReactElement {
     const fromMenu = getUi().newBrandFromMenu;
     setNewBrandFromMenu(false);
     if (fromMenu) router.back();
-    else router.push("/", { transitionTypes: WIPE });
+    else router.push("/", { transitionTypes: THROUGH });
   };
 
   if (!isLoaded || !isSignedIn) return waiting;

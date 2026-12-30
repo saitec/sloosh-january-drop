@@ -139,7 +139,7 @@ function SrcRow({
   );
 }
 
-/** At most this many pictures over the critter. */
+/** At most this many pictures over the object. */
 const FOUND_MAX = 6;
 
 /** What the read has found so far: the brand's colours, then its pictures. */
@@ -245,7 +245,7 @@ export function ReadStep({ org }: { org: SetupOrg }): ReactElement {
   return (
     <SetupShell
       step="read"
-      critter={done ? "dog-wag" : undefined}
+      toy={done ? "crate" : undefined}
       art={<Found total={total} />}
       title={done ? [org.name, "is in"] : ["Reading", org.name]}
       text={

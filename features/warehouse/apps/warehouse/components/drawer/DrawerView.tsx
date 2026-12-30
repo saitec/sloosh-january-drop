@@ -18,7 +18,7 @@ import {
 import { describedText } from "./ai-text";
 import { Badge } from "@/components/ui/Badge";
 import { Btn, IconBtn } from "@/components/ui/Btn";
-import type { CritterId } from "@/components/ui/Critter";
+import type { ToyId } from "@/components/ui/Toy";
 import { Empty } from "@/components/ui/Empty";
 import { Field } from "@/components/ui/Field";
 import { HasPop, Menu, useMenu } from "@/components/ui/Menu";
@@ -503,7 +503,7 @@ export interface DrawerStateProps {
   action: string;
   /** The button's icon key. */
   icon: string;
-  critter: CritterId;
+  toy: ToyId;
   onAction: () => void;
   onClose: () => void;
   closeRef?: Ref<HTMLButtonElement>;
@@ -515,14 +515,14 @@ export function DrawerState({
   text,
   action,
   icon,
-  critter,
+  toy,
   onAction,
   onClose,
   closeRef,
 }: DrawerStateProps): ReactElement {
   return (
     <DrawerFrame onClose={onClose} closeRef={closeRef}>
-      <Empty critter={critter} title={title} text={text}>
+      <Empty toy={toy} title={title} text={text}>
         <Btn label={action} icon={icon} kind="primary" onClick={onAction} />
       </Empty>
     </DrawerFrame>

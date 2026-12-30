@@ -20,7 +20,7 @@ export function NoWarehouse({ email }: NoWarehouseProps): ReactElement {
   return (
     <AuthFrame
       k="none"
-      critter="cat-yawn"
+      toy="gum"
       title={["No Warehouse", "here yet"]}
       text={
         <>

@@ -34,7 +34,7 @@ export function NotSetUp(): ReactElement {
   return (
     <main className="page">
       <Empty
-        critter="cat-yawn"
+        toy="gum"
         role="status"
         title="Not set up yet"
         text="Your folders show here when they are ready."
@@ -53,7 +53,7 @@ export function WallError({
   return (
     <main className="page">
       <Empty
-        critter="lizard"
+        toy="unplugged"
         role="alert"
         title="We can’t open this Warehouse"
         text={text}
@@ -164,7 +164,6 @@ export function WallPage(): ReactElement {
         <BrandHero
           name={brand || kit.data?.name || "Your brand"}
           kit={kit.data ?? null}
-          waiting={kit.isPending}
           pic={pic}
         />
         <ReadPill />
