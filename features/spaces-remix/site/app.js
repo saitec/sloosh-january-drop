@@ -25,6 +25,8 @@ const I = {
   home: '<path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/>', news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/>',
   /* one for every tab */
   cube: '<path d="M12 2.500 20.500 7.300v9.400L12 21.500l-8.500-4.800V7.300z"/><path d="m3.700 7.400 8.300 4.700 8.300-4.700M12 12.100v9.300"/>', clap: '<path d="M3 11h18v7.500a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11l-.6-2.700a1.500 1.500 0 0 1 1.100-1.800L17.800 3a1.500 1.500 0 0 1 1.800 1.100l.6 2.700zM7.300 5.700l3.200 3.600M12.900 4.300l3.200 3.600"/>',
+  drop: '<path d="M12 3c3.500 4.200 6 7.300 6 10.700a6 6 0 0 1-12 0C6 10.300 8.500 7.200 12 3z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   star: '<path d="M12 3c.7 5.600 3.400 8.300 9 9-5.600.7-8.300 3.400-9 9-.7-5.600-3.400-8.300-9-9 5.600-.7 8.300-3.400 9-9z"/>', horn: '<path d="m3 11 17-5v12L3 14zM11.500 16.700a3 3 0 0 1-5.800-1.700"/>', wand: '<path d="m3 21 9.500-9.500M15 3v3M15 13v3M8.500 9.500h2M19.500 9.500h2M18 6.500l1.500-1.500M18 12.500l1.500 1.500M11.500 6 10 4.500"/>',
   cam: '<path d="M14.500 4.500h-5L7 7.500H4a2 2 0 0 0-2 2v8.500a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9.500a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13.200" r="3.200"/>', bag: '<path d="M5.500 8h13l1.200 12.500H4.300zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/>', shirt: '<path d="M8.500 3 3 5.500l1.300 5.200H7V21h10V10.700h2.700L21 5.500 15.500 3a3.500 3.500 0 0 1-7 0z"/>',
   fork: '<path d="M6.500 3v18M3 3v5a3 3 0 0 0 3 3h1a3 3 0 0 0 3-3V3M17.500 21v-6.500H14V8c0-3 1.500-5 3.500-5z"/>', snip: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.300 8.300 20 20M8.300 15.700 20 4"/>', again: '<path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/>',
@@ -132,20 +134,25 @@ async function handOff(e) {
 }
 /* Before a Space goes to your agent: say what it's for and add what it should look like. Everything is optional. */
 const LIKE = { '3D': ['Our logo on it. Cream and red.', 'For a candle brand. Warm and quiet.'], Animation: ['Our cold brew can, limes, big ice.', 'A trainer launch. Loud and fast.'], '': ['For a candle brand. Warm and quiet.', 'Our cold brew can. Summer, big type.'] };
-const briefText = (s, w, link, pics, secs) => `${askFor(s)}${secs && secs !== Math.round(s.secs) ? `\n\nMake it ${secs} seconds long. Keep the best moments.` : ''}${w ? `\n\nMy brief: ${w}\nChange the recipe above to fit it.` : ''}${link || pics ? `\n\nMy references: ${[link, pics && `${n(pics, 'picture')} I’ll add to this chat`].filter(Boolean).join(', and ')}. Start from these.` : ''}\n\n${FIRST}`;
-function openBrief(k = job.space, secs) {
-  const s = find(k), a = nowAgent(), eg = LIKE[tabOf(s)?.name || ''], pic = s.shot || (s.type === 'mine' ? s.img : `media/${s.out[0]}.webp`); let files = [];
+/* What you changed on a Space, kept while you move around: colours, and pictures of your own product. */
+const yours = {}, own = k => yours[k] ??= { to: {}, files: [] };
+const PAINT = [['#E5432D', 'red'], ['#F28A1E', 'orange'], ['#F7C948', 'yellow'], ['#1F9D61', 'green'], ['#2F6BFF', 'blue'], ['#8B5CF6', 'purple'], ['#F28DB2', 'pink'], ['#F3EEE4', 'cream'], ['#1B1B1D', 'black']];
+const hueName = h => h < 8 || h > 338 ? 'pink' : h < 38 ? 'red' : h < 72 ? 'orange' : h < 105 ? 'yellow' : h < 165 ? 'green' : h < 215 ? 'teal' : h < 285 ? 'blue' : 'purple';
+const paintName = v => PAINT.find(p => p[0] === v)?.[1] || v;
+const swapText = s => { const c = own(s.k), l = Object.entries(c.to).map(([i, v]) => i === 'light' ? `make the light ${paintName(v)}${paintName(v) === v ? '' : ` (${v})`}` : `turn the ${hueName(window.TINTS[s.out[0]][i][1])} (#${window.TINTS[s.out[0]][i][0]}) ${paintName(v)}${paintName(v) === v ? '' : ` (${v})`}`); return l.length ? `\n\nChange the colours: ${l.join(', ')}. Keep skin and everything else as it is.` : ''; };
+const briefText = (s, w, link, pics, secs) => `${askFor(s)}${swapText(s)}${secs && secs !== Math.round(s.secs) ? `\n\nMake it ${secs} seconds long. Keep the best moments.` : ''}${w ? `\n\nMy brief: ${w}\nChange the recipe above to fit it.` : ''}${link || pics ? `\n\nMy references: ${[link, pics && `${n(pics, 'picture')} I’ll add to this chat`].filter(Boolean).join(', and ')}. Start from these.` : ''}\n\n${FIRST}`;
+function openBrief(k = job.space, secs, start = '') {
+  const s = find(k), a = nowAgent(), eg = LIKE[tabOf(s)?.name || ''], pic = s.shot || (s.type === 'mine' ? s.img : `media/${s.out[0]}.webp`); const files = own(k).files;
   open(`<div class="rn-v bf-v${s.shot ? ' post' : ''}"><img src="${esc(pic)}" alt=""></div><form class="rn-b form bf" novalidate>${hd('Edit this to fit your brief')}
     <label for="bf-w">What’s it for?</label><textarea class="area" id="bf-w" rows="3" maxlength="900" placeholder="${esc(eg[0])}"></textarea><div class="eg"><span>Try</span>${eg.map(t => `<button type="button">${esc(t)}</button>`).join('')}</div>
     <label for="bf-l">Add references</label><div class="bf-r"><div class="sl-input"><input id="bf-l" inputmode="url" autocomplete="off" placeholder="Paste a link"></div><div class="bf-p"><span class="sl-btn sl-btn--48">${ic('pics')}<b>Pictures</b></span><input type="file" accept="image/*" multiple aria-label="Add pictures"></div></div><div class="bf-t" data-thumbs></div>
     <div class="dfoot up"><a class="sl-btn sl-btn--primary sl-btn--48" data-go2 role="button" tabindex="0">${logo(a.k)}Continue with ${esc(a.name)}</a></div></form>`); dlg.classList.add('rn');
   const w = $('#bf-w'), l = $('#bf-l'), go = $('[data-go2]', dlg), text = () => briefText(s, w.value.trim(), l.value.trim(), files.length, secs), aim = () => { const h = linkTo(a, text()); if (h) { go.href = h; go.target = '_blank'; go.rel = 'noopener'; } };
   const thumbs = () => { $('[data-thumbs]', dlg).innerHTML = files.map((f, i) => `<button type="button" data-i="${i}" aria-label="Remove ${esc(f.name)}"><img src="${f.url}" alt="">${ic('x')}</button>`).join(''); aim(); };
-  aim(); w.addEventListener('input', aim); l.addEventListener('input', aim);
+  w.value = start; thumbs(); w.addEventListener('input', aim); l.addEventListener('input', aim);
   $('.eg', dlg).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { w.value = b.textContent; aim(); w.focus({ preventScroll: true }); } });
-  $('.bf-p input', dlg).addEventListener('change', e => { files = [...files, ...[...e.target.files].filter(f => f.type.startsWith('image/')).map(f => ({ name: f.name, url: URL.createObjectURL(f) }))].slice(0, 6); e.target.value = ''; thumbs(); });
-  $('[data-thumbs]', dlg).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { URL.revokeObjectURL(files[+b.dataset.i].url); files.splice(+b.dataset.i, 1); thumbs(); } });
-  dlg.addEventListener('close', () => files.forEach(f => URL.revokeObjectURL(f.url)), { once: true });
+  $('.bf-p input', dlg).addEventListener('change', e => { addFiles(k, e.target.files); e.target.value = ''; thumbs(); });
+  $('[data-thumbs]', dlg).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { URL.revokeObjectURL(files[+b.dataset.i].url); files.splice(+b.dataset.i, 1); thumbs(); $('[data-my]')?._draw(); } });
   const leave = async e => { const t = text(); let ok = true; if (!a.url) e.preventDefault(); try { await navigator.clipboard.writeText(t); } catch { ok = false; } AB.log('handoff', { k: s.k, agent: a.k, brief: !!w.value.trim(), refs: files.length + (l.value.trim() ? 1 : 0) }); if (!a.url && !ok) return copy(t, ''); const c = files.length; dlg.close(); toast(c ? `Now drop your ${c === 1 ? 'picture' : 'pictures'} into ${a.url ? a.name : 'the chat'}` : a.url ? `Opening ${a.name}` : a.k === 'any' ? 'Copied. Paste it in' : `Copied. Paste it in ${a.name}`); };
   go.addEventListener('click', leave); go.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter' && !go.href) { e.preventDefault(); go.click(); } });
   $('form', dlg).addEventListener('submit', e => { e.preventDefault(); go.click(); }); if (matchMedia('(pointer:fine)').matches) w.focus({ preventScroll: true }); else { const h = $('#dlg-h'); h.tabIndex = -1; h.focus({ preventScroll: true }); }
@@ -192,11 +199,11 @@ const mint = root => {
   if ($('canvas[data-draw]', root)) need('draws.js').then(() => window.Draws?.mount(root.isConnected === false ? document : root));
   if ($('[data-ob]', root)) things().then(() => window.Ob?.mount(root));
   $$('[data-coin]', root).forEach(e => window.Coin?.(e, { scroll: e.dataset.coin === 'scroll', busy: e.dataset.coin === 'busy' })); $$('.mk-n,.rain', root).forEach(e => rolled.observe(e)); };
-const wake = root => mint(root) || $$('.jn', root).forEach(c => lit.observe(c)) || $$('video[data-loop]', root).forEach(v => { if (!v.dataset.on) { v.dataset.on = 1; v.addEventListener('playing', () => v.classList.add('ready')); } seen.observe(v); });
+const wake = root => $$('.tile .pic,.ac .pic', root).forEach(p => dye.observe(p)) || mint(root) || $$('.jn', root).forEach(c => lit.observe(c)) || $$('video[data-loop]', root).forEach(v => { if (!v.dataset.on) { v.dataset.on = 1; v.addEventListener('playing', () => v.classList.add('ready')); } seen.observe(v); });
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function film(root, s, on = () => {}) {
   const v = $('video[data-film]', root), box = $('[data-tl]', root); if (!v) return;
-  let key = s.out[0], raf, want = null, held = false, cur = -1, W = 1, len = 1, marks = [0], picture = 1;
+  let key = s.out[0], dyed = '', raf, want = null, held = false, cur = -1, W = 1, len = 1, marks = [0], picture = 1;
   const playB = $('[data-act="play"]', root), sndB = $('[data-act="film-sound"]', root), track = $('.tl-track', box), cells = $('.tl-cells', box), head = $('.tl-head', box), peek = $('.tl-peek', box), time = $('.tl-time', box);
   /* Some hosts can't serve part of a file, so a film can't jump. Then we load it whole, once, and jump in that. */
   const seek = async (t, play) => {
@@ -215,7 +222,7 @@ function film(root, s, on = () => {}) {
     if (sndB) { sndB.innerHTML = ic(v.muted ? 'mute' : 'sound'); sndB.setAttribute('aria-label', v.muted ? 'Turn film sound on' : 'Turn film sound off'); }
   };
   const shotAt = t => { let i = marks.length - 1; while (i > 0 && t < marks[i] - .02) i--; return i; };
-  const frame = (el, t, w, h) => { const f = Math.min(11, Math.max(0, Math.floor(t / len * 12))); el.style.backgroundImage = `url(media/${key}-strip.webp)`; el.style.backgroundSize = `${w * 12}px ${h}px`; el.style.backgroundPosition = `${-f * w}px 0`; };
+  const frame = (el, t, w, h) => { const f = Math.min(11, Math.max(0, Math.floor(t / len * 12))); el.style.backgroundImage = `url(${dyed || `media/${key}-strip.webp`})`; el.style.backgroundSize = `${w * 12}px ${h}px`; el.style.backgroundPosition = `${-f * w}px 0`; };
   /* The track is the film itself: as many frames as fit, with a gap at every cut. */
   function build() {
     const m = strips[key]; if (!m || !box) return; len = m.secs; picture = m.ratio; marks = s.shots ? s.shots.map(x => x.at) : m.cuts; W = track.clientWidth || 1; const H = track.clientHeight, n0 = Math.max(4, Math.min(40, Math.round(W / (H * picture)))), cw = W / n0, pw = Math.max(cw, H * picture);
@@ -244,7 +251,7 @@ function film(root, s, on = () => {}) {
   sndB?.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted && v.paused) { v._held = false; v.play().catch(() => {}); } });
   const ro = new ResizeObserver(() => { if (!track.isConnected) return ro.disconnect(); if (Math.abs(track.clientWidth - W) > 1) build(); }); build(); ro.observe(track);
   btns(); seen.observe(v);
-  return { seek: t => seek(t, !calm.matches), peek: t => { if (t === null) return peek.classList.remove('up'); const h = 120, w = h * picture; peek.style.width = w + 'px'; peek.style.transform = `translateX(${Math.min(W - w, Math.max(0, t / len * W))}px)`; frame(peek, t, w, h); peek.dataset.t = clock(t); peek.classList.add('up'); }, use: k => { key = k; build(); } };
+  return { seek: t => seek(t, !calm.matches), peek: t => { if (t === null) return peek.classList.remove('up'); const h = 120, w = h * picture; peek.style.width = w + 'px'; peek.style.transform = `translateX(${Math.min(W - w, Math.max(0, t / len * W))}px)`; frame(peek, t, w, h); peek.dataset.t = clock(t); peek.classList.add('up'); }, use: k => { key = k; dyed = ''; build(); }, strip: u => { if (u === dyed) return; if (dyed) URL.revokeObjectURL(dyed); dyed = u; build(); } };
 }
 const line = `<div class="tl" data-tl><div class="tl-rule" aria-hidden="true"></div><div class="tl-track" role="slider" tabindex="0" aria-label="Move through the film" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><div class="tl-cells"></div><div class="tl-peek" aria-hidden="true"></div><div class="tl-head" aria-hidden="true"></div></div><time class="tl-time"></time></div>`;
 
@@ -264,16 +271,16 @@ addEventListener('scroll', () => { const c = $('.jn'); if (c?._in) gleam(c); }, 
 const X = '<svg class="x-l" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z"/></svg>';
 /* One screenshot of the post. If there isn't one, the lesson's name fills the tile. */
 const shot = s => `<b>${esc(s.name)}</b>${s.shot ? `<img src="${esc(s.shot)}" alt="Post by @${esc(s.at)} on X" loading="lazy">` : ''}`;
-const postTile = (s, i) => `<article class="tile in xp" style="--i:${i % 6}"><a href="#space-${s.k}" data-piece="${s.k}" aria-label="${esc(s.name)}, from a post by @${esc(s.at)}"><div class="pic">${shot(s)}</div></a><span class="xp-l">${X}${esc(s.shot ? s.name : '@' + s.at)}</span><button class="take" type="button" data-act="copy" data-k="${s.k}" aria-label="Copy ${esc(s.name)} for your agent">${ic('copy')}Copy</button></article>`;
+const postTile = (s, i) => `<article class="tile in xp" style="--i:${i % 6}"><a href="#space-${s.k}" data-piece="${s.k}" aria-label="${esc(s.name)}, from a post by @${esc(s.at)}"><div class="pic">${shot(s)}</div></a><span class="xp-l">${X}${esc(s.shot ? s.name : '@' + s.at)}</span><button class="take" type="button" data-act="copy" data-k="${s.k}" aria-label="Copy ${esc(s.name)} for your agent">${ic('copy')}</button></article>`;
 /* A tile is {s, r} for a Space, with o for another picture of it or shot for one shot. */
 function tile(t, i) {
   if (t.join) return joinCard(i); if (t.s.type === 'post') return postTile(t.s, i);
   const s = t.s, shot = t.shot, h = `space-${s.k}${shot ? '-shot' + shot : ''}`;
   const name = shot ? `Shot ${shot}, ${s.name}` : s.name;
-  const isNew = !shot && !t.o && (s.type === 'mine' || s.published >= NEW_SINCE);
+  const isNew = !shot && !t.o && s.type === 'mine';
   return `<article class="tile in" style="--i:${i % 6}"><a href="#${h}" data-piece="${s.k}" aria-label="${esc(name)} by ${esc(s.by || 'you')}">${shot ? `<div class="pic"><img src="media/${s.k}-${shot}.webp" alt="" loading="lazy"></div>` : pic(s, t.o || s.out[0])}</a>
-    ${isNew ? `<span class="tag">${s.type === 'mine' ? 'Yours' : 'New'}</span>` : ''}<div class="who" aria-hidden="true"><i>${esc((s.by || 'You')[0])}</i><span>${esc(name)}</span></div>${!shot && earned(s) ? coin(earned(s)) : ''}
-    <button class="take" type="button" data-act="copy" data-k="${s.k}" aria-label="Copy ${esc(name)} for your agent">${ic('copy')}Copy</button></article>`;
+    ${isNew ? `<span class="tag">Yours</span>` : ''}<div class="who" aria-hidden="true"><span>${esc(name)}</span></div>${!shot && earned(s) ? coin(earned(s)) : ''}
+    <button class="take" type="button" data-act="copy" data-k="${s.k}" aria-label="Copy ${esc(name)} for your agent">${ic('copy')}</button></article>`;
 }
 const asTile = s => ({ s, r: s.ratio });
 
@@ -350,7 +357,7 @@ function details(l) {
 }
 /* Three ways in, one site. a: Spaces. b: Discover first, Spaces one tap away. c: Spaces with the apps on top. */
 function home() {
-  main.innerHTML = `<h1 class="vh">Spaces</h1>${AB.version === 'c' ? appStrip() : ''}${chips([...DROP.tabs.map(d => d.name), 'Recent picks', ...KINDS, 'Newest', 'Most recreated'], homeChip, 'home-chip', 'Filter Spaces')}<div data-dt></div>
+  main.innerHTML = `<h1 class="vh">Spaces</h1>${AB.version === 'c' ? appStrip() : ''}<div class="wbr">${chips([...DROP.tabs.map(d => d.name), 'Recent picks', ...KINDS, 'Newest', 'Most recreated'], homeChip, 'home-chip', 'Filter Spaces')}${paintBar()}</div><div data-dt></div>
     <div class="flow" data-flow></div><div class="end" data-end></div>${foot()}`; drawHome(); mint(main);
 }
 /* The 3D posts people liked most, by the count on our screenshot of each. */
@@ -387,12 +394,13 @@ const adShelf = () => shelf('ads', 'Ads for your brand', WANTS.map(k => { const 
 const cover = s => /^t-(loud|cuts)$/.test(s.film) ? poster(s.film, 1).replace(/<(img|video)/g, '<$1 class="wide"') : s.draw ? `<canvas data-draw="${s.draw}" aria-hidden="true"></canvas>` : poster(s.film, 1);
 const tplCard = s => `<a class="tp" href="#space-${s.k}"${s.film ? ` data-piece="${s.k}"` : ''}><div class="pic">${cover(s)}</div><b>${esc(s.name)}</b><span>${esc(s.line)}</span></a>`;
 /* One from each kind, over and over, so the first row already shows the range. */
+const filmed = l => l.filter(t => t.film), drawn = l => l.filter(t => t.draw);
 const spread = () => { const by = TPL.cats.map(c => TPL.items.filter(t => t.cat === c.k)), o = []; for (let i = 0; o.length < TPL.items.length; i++) by.forEach(l => l[i] && o.push(l[i])); return o; };
-const tplShelf = () => shelf('templates', 'Start from a template', spread().slice(0, 12).map(tplCard).join(''), `<a class="sl-btn" href="#templates">${ic('next')}See all</a>`);
+const tplShelf = () => shelf('templates', 'Start from a template', filmed(spread()).slice(0, 12).map(tplCard).join(''), `<a class="sl-btn" href="#templates">${ic('next')}See all</a>`);
 const tplChips = (on, act) => `<div class="chips" role="group" aria-label="Kind of template">${[{ k: '', name: 'All', icon: 'grid', n: TPL.items.length }, ...TPL.cats].map(c => act ? `<button class="chip" type="button" data-tc="${c.k}" aria-pressed="${c.k === on}">${ic(c.icon)}${c.name}</button>` : `<a class="chip" href="#templates${c.k && '-' + c.k}" aria-pressed="${c.k === on}">${ic(c.icon)}${c.name}</a>`).join('')}</div>`;
 function templates(k = '') {
   const c = TPL.cats.find(c => c.k === k), [name, url] = TPL.from[k] || TPL.from[''], l = c ? TPL.items.filter(t => t.cat === k) : spread();
-  main.innerHTML = `<div class="head"><div><h1>${c ? c.name : 'Templates'}</h1></div><a class="src" href="${url}" target="_blank" rel="noopener">Formats from ${name}${ic('out')}</a></div>${tplChips(k)}<div class="tpg">${l.map(tplCard).join('')}</div>${foot()}`; trail = l.map(t => t.k); wake(main);
+  main.innerHTML = `<div class="head"><div><h1>${c ? c.name : 'Templates'}</h1></div><a class="src" href="${url}" target="_blank" rel="noopener">Formats from ${name}${ic('out')}</a></div>${tplChips(k)}${filmed(l).length ? `<div class="tpg">${filmed(l).map(tplCard).join('')}</div>` : ''}${drawn(l).length ? `${filmed(l).length ? '<div class="sec"><h2>Drawn</h2></div>' : ''}<div class="tpg">${drawn(l).map(tplCard).join('')}</div>` : ''}${foot()}`; trail = [...filmed(l), ...drawn(l)].map(t => t.k); wake(main);
 }
 /* Techniques you can string together. Tap them in the order you want. The film above plays the result. */
 let picked = ['t-circle', 't-dots', 't-loud'];
@@ -426,7 +434,7 @@ function list(title, l, empty, head = '') {
 }
 function maker(k) {
   const l = spaces.filter(s => s.by === k).sort((a, b) => (b.used || 0) - (a.used || 0));
-  list(k, l, '', `<div class="who-p"><i class="av">${esc(k[0])}</i><h1>${esc(k)}</h1><div class="stats"><div><b>${coin(coins(k))}</b>earned</div><div><b>${l.length}</b>${l.length === 1 ? 'Space' : 'Spaces'}</div></div></div>`); andMore(l, 'From other creators');
+  list(k, l, '', `<div class="who-p"><h1>${esc(k)}</h1><div class="stats"><div><b>${coin(coins(k))}</b>earned</div><div><b>${l.length}</b>${l.length === 1 ? 'Space' : 'Spaces'}</div></div></div>`); andMore(l, 'From other creators');
 }
 const specs = m => `${m.max ? `<span>${m.max} s</span>` : ''}<span>${m.res}</span>${m.sound ? `<span>${ic('sound')}Sound</span>` : ''}${m.refs ? `<span>${ic('pics')}${m.refs} pictures</span>` : ''}`;
 function modelPage(m, name, l) {
@@ -444,7 +452,7 @@ function search() {
   if (!read && q.value.trim()) { readFirst(); if (nowHash === 'search' && $('.sr', main)) return; }
   const w = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean), hay = s => [s.name, s.at, s.who, s.title, s.line, s.model, s.by, s.tags, s.prompt, ...(s.kinds || [])].join(' ').toLowerCase();
   const score = s => w.filter(v => s.name.toLowerCase().includes(v)).length * 5 + w.filter(v => (s.kinds.join() + s.line).toLowerCase().includes(v)).length;
-  const l = [...newest(all()), ...posts(), ...films].filter(s => w.every(v => hay(s).includes(v))).sort((a, b) => w.length ? score(b) - score(a) : 0), ms = w.length ? [...VM, ...PM].filter(m => w.every(v => m.name.toLowerCase().includes(v))).slice(0, 6) : [];
+  const l = [...newest(all()), ...posts(), ...films].filter(s => w.every(v => hay(s).includes(v))).sort((a, b) => w.length ? score(b) - score(a) : (b.used || 0) - (a.used || 0)), ms = w.length ? [...VM, ...PM].filter(m => w.every(v => m.name.toLowerCase().includes(v))).slice(0, 6) : [];
   main.innerHTML = `<div class="head sr"><h1>${!w.length ? 'Search' : l.length ? `${l.length} for <em>${esc(q.value.trim())}</em>` : 'No matches'}</h1></div><div class="chips found" role="group" aria-label="${ms.length ? 'Models' : 'Try one of these'}">${ms.length ? ms.map(m => `<a class="chip" href="#model-${slug(m.name)}">${ic('play')}${esc(m.name)}</a>`).join('') : l.length && w.length ? '' : TRY.map(([v, i]) => `<button class="chip" type="button" data-act="look" data-v="${v}">${ic(i)}${v}</button>`).join('')}</div><div class="flow" data-feed></div><div class="end" data-end></div>`;
   if (l.length) { flow($('[data-feed]'), l.map(asTile)); if (w.length) andMore(l, 'More to try'); } else { $('[data-end]').innerHTML = nil('Nothing for that yet.', `<button class="sl-btn sl-btn--primary" type="button" data-act="clear">${ic('x')}Clear search</button>`); mint(main); }
 }
@@ -491,26 +499,106 @@ function openPost() {
     if (!store.set('posts', [s, ...myPosts])) return say('This browser won’t save it.', u); myPosts = [s, ...myPosts]; stale(); dlg.close(); location.hash = 'space-' + s.k;
   });
 }
+/* ---------- your colour, on the whole wall ----------
+   Pick it once. Every piece with a colour to change turns, starting nearest your tap, and opens that way too. */
+let colour = store.get('colour', ''), painting = 0; const stem = src => (src || '').match(/media\/([\w-]+?)(?:-s|-loop)?\.(?:webp|mp4)/)?.[1] || '';
+const mainOf = o => { const T = window.TINTS[o] || []; return T.reduce((a, t, i) => t[2] > (T[a]?.[2] ?? 7) ? i : a, -1); };
+const dress = s => { const c = own(s.k); if (c.mine) return; const i = mainOf(s.out[0]); c.to = colour && i >= 0 ? { [i]: colour } : {}; };
+let carried = null; const wall = { cv: null, t: null, on: new Set() };
+const ink = p => { const im = $('img', p), v = $('video', p), k = stem(im?.getAttribute('src')), i = mainOf(k); if (i < 0) return null; return { x: v?.classList.contains('ready') && v.readyState > 1 ? v : im, list: [['#' + window.TINTS[k][i][0], colour]] }; };
+function coat(p, late = 0) {
+  const d = ink(p), old = $('canvas.wt', p); if (!d) return; if (!d.x.complete && d.x.tagName === 'IMG') return d.x.addEventListener('load', () => wall.on.has(p) && coat(p), { once: true });
+  setTimeout(() => { if (!p.isConnected || !colour || !wall.t?.dip(d.x, [[d.list[0][0], colour]])) return; const c = document.createElement('canvas'); c.className = 'wt'; c.setAttribute('aria-hidden', 'true'); c.width = wall.cv.width; c.height = wall.cv.height; c.getContext('2d').drawImage(wall.cv, 0, 0); $('.sb', p) ? $('.sb', p).before(c) : p.append(c); if (old) setTimeout(() => old.remove(), 320); if (!painting) painting = requestAnimationFrame(roll2); }, late);
+}
+/* Films on the wall keep moving in your colour */
+function roll2() { painting = 0; if (!colour) return; let any = 0; wall.on.forEach(p => { if (!p.isConnected) return wall.on.delete(p); const v = $('video', p); if (!v || (v.paused && !v._held)) return; any = 1; const c = $('canvas.wt', p), d = c && ink(p); if (d?.x === v && wall.t.dip(v, d.list)) { if (c.width !== wall.cv.width || c.height !== wall.cv.height) { c.width = wall.cv.width; c.height = wall.cv.height; } c.getContext('2d').drawImage(wall.cv, 0, 0); } }); if (any) painting = requestAnimationFrame(roll2); else setTimeout(() => { if (!painting && colour && wall.on.size) painting = requestAnimationFrame(roll2); }, 400); }
+const dye = new IntersectionObserver(es => es.forEach(e => { const p = e.target; if (e.isIntersecting) { wall.on.add(p); if (colour && !$('canvas.wt', p)) ready().then(() => wall.t && wall.on.has(p) && !$('canvas.wt', p) && coat(p)); } else { wall.on.delete(p); $('canvas.wt', p)?.remove(); } }), { rootMargin: '300px 0px' });
+const ready = () => need('tint.js').then(() => { if (wall.cv) return; wall.cv = document.createElement('canvas'); wall.cv._max = 960; wall.t = window.Tint?.(wall.cv, null); });
+function paintWall(at) { if (!colour) { $$('canvas.wt').forEach(c => { c.classList.add('go'); setTimeout(() => c.remove(), 240); }); return; } ready().then(() => { if (!wall.t) return toast('This browser can’t change colours. Open a Space to do it there.'); [...wall.on].forEach(p => { const r = p.getBoundingClientRect(); coat(p, calm.matches || !at ? 0 : Math.min(700, Math.hypot(r.left + r.width / 2 - at.x, r.top + r.height / 2 - at.y) * .55)); }); }); }
+const swatches = (on, name) => PAINT.map(([v, nm]) => `<button type="button" data-${name}="${v}" aria-pressed="${on === v}" aria-label="${nm[0].toUpperCase() + nm.slice(1)}" style="--b:${v}"></button>`).join('');
+const paintBar = () => `<div class="pb" data-pb><button class="chip pb-b" type="button" data-act="paint" aria-expanded="false"${colour ? ` style="--b:${colour}"` : ''}><i class="pb-d${colour ? ' one' : ''}" aria-hidden="true"><u></u><u></u><u></u></i><span>Your colour</span></button><div class="pb-s my-p" role="group" aria-label="Your colour">${swatches(colour, 'wall')}<label class="my-x"><input type="color" value="${colour || '#fecc15'}" data-wallx aria-label="Any colour">${ic('plus')}</label><label class="my-x pb-f"><input type="file" accept="image/*" data-wallf aria-label="Take it from your logo">${ic('pics')}</label><button type="button" class="pb-x" data-act="paint" data-v="off" aria-label="${colour ? 'Take the colour off' : 'Close'}">${ic('x')}</button></div></div>`;
+function setColour(v, at) { colour = v; store.set('colour', v); const b = $('[data-pb]'); if (b) { const o = b.classList.contains('up'); b.outerHTML = paintBar(); $('[data-pb]').classList.toggle('up', o); $('.pb-b').setAttribute('aria-expanded', o); } paintWall(at); }
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-wall]'); if (!b) return; const r = b.getBoundingClientRect(), v = b.dataset.wall; setColour(colour === v ? '' : v, { x: r.left, y: r.top }); $(`[data-wall="${v}"]`)?.focus({ preventScroll: true }); });
+document.addEventListener('change', e => { if (e.target.dataset?.wallx !== undefined) { const r = e.target.getBoundingClientRect(); setColour(e.target.value.toUpperCase(), { x: r.left, y: r.top }); } });
+
+/* Slide across a film to move through it. It plays on when you stop leaning on it. */
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || calm.matches) return; const t = e.target.closest?.('.tile'), v = t?.querySelector('video[data-loop]'); if (!v || !v.duration || !v.classList.contains('ready')) return;
+  const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; if (t._x === undefined) { t._x = e.clientX; t.addEventListener('pointerleave', () => { t._x = undefined; t.classList.remove('sc'); v._held = false; recast(); }, { once: true }); }
+  if (!v._held) { if (Math.abs(e.clientX - t._x) < 24) return; v._held = true; v.pause(); t.classList.add('sc'); if (!$('.sb', t)) $('.pic', t).insertAdjacentHTML('beforeend', '<i class="sb" aria-hidden="true"></i>'); if (!v._sk) { v._sk = 1; v.addEventListener('seeked', () => { if (v._to !== undefined && Math.abs(v._to - v.currentTime) > .04) v.currentTime = v._to; }); } }
+  v._to = Math.min(.985, Math.max(0, x)) * v.duration; $('.sb', t).style.transform = `translateX(${x * r.width}px)`; if (!v.seeking) v.currentTime = v._to;
+}, { passive: true });
+
+/* The strongest colour in a picture you bring: your logo, your product. Vivid beats large, the middle beats the edges, and greys and beiges never win. */
+async function strongest(file) {
+  const im = await createImageBitmap(file), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = 48; g.drawImage(im, 0, 0, 48, 48); im.close?.();
+  const d = g.getImageData(0, 0, 48, 48).data, bins = Array.from({ length: 24 }, () => ({ w: 0, r: 0, g: 0, b: 0 })); let seen = 0;
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; seen++; const [R, G, B] = [d[i], d[i + 1], d[i + 2]], hi = Math.max(R, G, B), lo = Math.min(R, G, B), s = hi - lo; if (s < 22 || hi < 45 || s / hi < .34) continue; const h = (hi === R ? ((G - B) / s + 6) % 6 : hi === G ? (B - R) / s + 2 : (R - G) / s + 4) * 4, b = bins[Math.floor(h) % 24], px = i / 4 % 48 - 24, py = (i / 4 / 48 | 0) - 24, w = s / 255 * (s / hi) ** 2 * Math.exp(-(px * px + py * py) / 420); b.w += w; b.r += R * w; b.g += G * w; b.b += B * w; }
+  const top = bins.reduce((a, b) => b.w > a.w ? b : a); if (top.w < seen * .001) return ''; const up = Math.max(1, 128 * top.w / Math.max(top.r, top.g, top.b)); return '#' + [top.r, top.g, top.b].map(v => Math.round(v / top.w * up).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+document.addEventListener('change', async e => { if (e.target.dataset?.wallf === undefined || !e.target.files[0]) return; const r = e.target.parentElement.getBoundingClientRect(), v = await strongest(e.target.files[0]).catch(() => ''); if (v) setColour(v, { x: r.left, y: r.top }); else toast('No strong colour in that picture. Try your logo.'); });
+
+/* ---------- make it yours: change a colour on the work itself, hold your product up to it ---------- */
+const canChange = s => !s.draw && s.type !== 'post' && s.out.length > 0 && !s.own && s.type !== 'mine';
+const addFiles = (k, list) => { const c = own(k), one = [...list].find(f => f.type.startsWith('image/')); if (one && !c.mine && !colour) strongest(one).then(v => { if (v && !c.mine) $('[data-my]')?._own?.(v); }, () => {}); c.files.push(...[...list].filter(f => f.type.startsWith('image/')).map(f => ({ name: f.name, url: URL.createObjectURL(f), x: 6 + c.files.length * 5, y: 62 - c.files.length * 4 }))); c.files.length = Math.min(6, c.files.length); $('[data-my]')?._draw(); };
+const tinted = (s, o = s.out[0]) => { const c = own(s.k).to, T = window.TINTS[o] || []; return [T.map(([h], i) => ['#' + h, c[i]]), c.light]; };
+const tintParts = () => need('tint.js');
+/* One picture, painted once and handed back as a file */
+const paintStill = (src, s, o) => tintParts().then(() => new Promise(ok => { const im = new Image(); im.onerror = () => ok(''); im.onload = () => { const cv = document.createElement('canvas'), t = window.Tint?.(cv, im); if (!t) return ok(''); t.now(...tinted(s, o)); cv.toBlob(b => { t.stop(); ok(b ? URL.createObjectURL(b) : ''); }, 'image/webp', .85); }; im.src = src; }));
+/* Your colours on any copy of the work: the run window uses this */
+const wear = (box, s) => { if (!Object.keys(own(s.k).to).length) return; tintParts().then(() => { const src = $('video,img', box); if (!src?.isConnected) return; const cv = document.createElement('canvas'); cv.className = 'tint'; src.after(cv); const t = window.Tint?.(cv, src); if (!t) return cv.remove(); t.set(...tinted(s)); dlg.addEventListener('close', () => t.stop(), { once: true }); }); };
+function makeYours(el, s) {
+  const c = own(s.k), media = $('.media', main), held = $('[data-held]', main); let paint = null, at = (window.TINTS[s.out[0]] || []).length ? 0 : 'light', now = s.out[0]; if (at === 0) at = Math.max(0, mainOf(now));
+  const T = () => window.TINTS[now] || [], changed = () => Object.keys(c.to).length > 0;
+  const apply = () => { const on = changed(); if (!on && !paint) return; tintParts().then(() => { if (!el.isConnected) return; if (!paint) { const src = $('video,img', media), cv = document.createElement('canvas'); cv.className = 'tint'; cv.setAttribute('aria-hidden', 'true'); media.append(cv); paint = window.Tint?.(cv, src); if (!paint) return cv.remove(); if (src.tagName === 'IMG') src.addEventListener('load', () => paint.fresh()); const c0 = $('.carry', media); if (c0) { const off = () => cv.classList.contains('on') ? c0.remove() : c0.isConnected && requestAnimationFrame(off); off(); } live.push(() => paint.stop()); } if (first && changed()) paint.now(...tinted(s, now)); else paint.set(...tinted(s, now)); clearTimeout(after); after = setTimeout(settle, first ? 60 : 460); first = false; }); };
+  let after, first = true; live.push(() => clearTimeout(after));
+  /* What stands around the work follows it: the ground behind a picture, the frames under a film. */
+  const settle = () => { if (!el.isConnected) return; const o = $('.open', main), cv = $('.tint', media); if (!changed()) { o.style.setProperty('--ground', ground(now)); reel?.strip(''); return; } const c2 = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c2.canvas.width = c2.canvas.height = 24; try { c2.drawImage(cv, 0, 0, 24, 24); const d = c2.getImageData(0, 0, 24, 24).data, a = [0, 0, 0]; for (let y = 0; y < 24; y++) for (const x of [0, 1, 22, 23]) for (let i = 0; i < 3; i++) a[i] += d[(y * 24 + x) * 4 + i] / 96; const k = Math.min(1, 107 / (Math.max(...a) || 1)); o.style.setProperty('--ground', `rgb(${a.map(v => Math.round(v * k))})`); } catch {}
+    if (reel && s.video) paintStill(`media/${now}-strip.webp`, s, now).then(u => el.isConnected && changed() && reel.strip(u)); };
+  const draw = () => {
+    const src = [...T().map(([h, hue], i) => ({ i, from: '#' + h, name: hueName(hue) })), { i: 'light', name: 'light' }], on = c.to[at];
+    el.innerHTML = `<h2 id="my-h"${src.length > 1 ? '' : ' class="vh"'}>Make it yours</h2><div class="my-c${src.length > 1 ? '' : ' one'}"><div class="my-s" role="group" aria-label="What to change">${src.map(x => `<button type="button" data-from="${x.i}" aria-pressed="${String(at) === String(x.i)}" aria-label="Change the ${x.name}">${x.from ? `<i style="--a:${x.from};--b:${c.to[x.i] || x.from}"></i>` : `<i class="sun" style="--b:${c.to.light || '#A3A3A3'}">${ic('sun')}</i>`}</button>`).join('')}</div><div class="my-p" role="group" aria-label="New colour">${PAINT.map(([v, nm]) => `<button type="button" data-to="${v}" aria-pressed="${on === v}" aria-label="${nm[0].toUpperCase() + nm.slice(1)}" style="--b:${v}"></button>`).join('')}<label class="my-x" style="--b:${on && !PAINT.some(p => p[0] === on) ? on : 'transparent'}"><input type="color" value="${on || '#fecc15'}" aria-label="Any colour">${ic('plus')}</label></div></div>
+      <div class="my-f">${c.files.map((f, i) => `<button type="button" class="my-t" data-off="${i}" aria-label="Remove ${esc(f.name)}"><img src="${f.url}" alt="">${ic('x')}</button>`).join('')}${c.files.length < 6 ? `<label class="my-a${c.files.length ? ' sm' : ''}"><input type="file" accept="image/*" multiple aria-label="Add your product">${ic(c.files.length ? 'plus' : 'pics')}${c.files.length ? '' : '<span>Add your product</span>'}</label>` : ''}</div>
+      ${s.eg && !s.steps && s.type !== 'space' ? `<button class="my-e" type="button" data-eg>${ic('wand')}<span>${esc(s.eg)}</span>${ic('next')}</button>` : ''}`;
+    held.innerHTML = c.files.map((f, i) => `<div class="hc" data-h="${i}" style="left:${f.x}%;top:${f.y}%;--t:${i % 2 ? 5 : -5}deg"><img src="${f.url}" alt="Your product" draggable="false"></div>`).join(''); mark();
+  };
+  const mark = () => { let b = $('[data-was]', main); if (!changed()) return b?.remove(); if (!b) { $('.stage', main).insertAdjacentHTML('beforeend', `<div class="ctl br"><button class="sl-btn paper" type="button" data-was aria-label="Hold to see the original">${ic('eye')}<span>Original</span></button></div>`); b = $('[data-was]', main); const show = on => { $('.tint', media)?.classList.toggle('off', on); b.classList.toggle('down', on); }; b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); show(true); }); ['pointerup', 'pointercancel', 'blur'].forEach(t => b.addEventListener(t, () => show(false))); b.addEventListener('keydown', e => { if (/^( |Enter)$/.test(e.key)) { e.preventDefault(); show(true); } }); b.addEventListener('keyup', () => show(false)); } };
+  const put = v => { c.mine = true; if (v === null || c.to[at] === v) delete c.to[at]; else c.to[at] = v; apply(); if (job) dock(); };
+  el._draw = () => { draw(); if (job) dock(); }; el._look = o => { now = o; if (at !== 'light' && !T()[at]) at = T().length ? 0 : 'light'; if (paint) { paint.set(...tinted(s, now)); paint.fresh(); } draw(); };
+  el._own = v => { put(v); draw(); };
+  const again = sel => { draw(); $(sel, el)?.focus({ preventScroll: true }); };
+  el.addEventListener('click', e => { const a = e.target.closest('[data-from]'), b = e.target.closest('[data-to]'), o = e.target.closest('[data-off]');
+    if (a) { at = a.dataset.from === 'light' ? 'light' : +a.dataset.from; again(`[data-from="${at}"]`); } if (b) { put(b.dataset.to); again(`[data-to="${b.dataset.to}"]`); } if (o) { URL.revokeObjectURL(c.files[+o.dataset.off].url); c.files.splice(+o.dataset.off, 1); el._draw(); } if (e.target.closest('[data-eg]')) openBrief(s.k, 0, s.eg + '.'); });
+  el.addEventListener('input', e => { if (e.target.type !== 'color') return; c.mine = true; c.to[at] = e.target.value.toUpperCase(); apply(); e.target.parentElement.style.setProperty('--b', e.target.value); mark(); if (job) dock(); }); el.addEventListener('change', e => { if (e.target.type === 'color') draw(); if (e.target.type === 'file') addFiles(s.k, e.target.files); });
+  /* Your product hangs on the picture. Drag it next to what it replaces. */
+  held.addEventListener('pointerdown', e => { const h = e.target.closest('.hc'); if (!h || e.button) return; const f = c.files[+h.dataset.h], r = held.getBoundingClientRect(), b = h.getBoundingClientRect(), dx = e.clientX - r.left - parseFloat(h.style.left) / 100 * r.width, dy = e.clientY - r.top - parseFloat(h.style.top) / 100 * r.height; h.setPointerCapture(e.pointerId); h.classList.add('up'); const mv = m => { f.x = Math.min(96 - b.width / r.width * 100, Math.max(1, (m.clientX - r.left - dx) / r.width * 100)); f.y = Math.min(98 - b.height / r.height * 100, Math.max(1, (m.clientY - r.top - dy) / r.height * 100)); h.style.left = f.x + '%'; h.style.top = f.y + '%'; }; h.addEventListener('pointermove', mv); const end = () => { h.classList.remove('up'); h.removeEventListener('pointermove', mv); }; h.addEventListener('pointerup', end, { once: true }); h.addEventListener('pointercancel', end, { once: true }); });
+  /* Drop a picture anywhere on the page */
+  const over = e => { if ([...e.dataTransfer?.types || []].includes('Files')) { e.preventDefault(); $('.stage', main)?.classList.add('drop'); } }, off = e => { if (e.type === 'dragleave' && e.relatedTarget) return; $('.stage', main)?.classList.remove('drop'); if (e.type === 'drop' && e.dataTransfer.files.length) { e.preventDefault(); addFiles(s.k, e.dataTransfer.files); } };
+  addEventListener('dragover', over); addEventListener('dragleave', off); addEventListener('drop', off); live.push(() => { removeEventListener('dragover', over); removeEventListener('dragleave', off); removeEventListener('drop', off); });
+  draw(); apply(); if (first && !changed()) first = false;
+}
 const ground = o => window.GROUNDS?.[o] ? '#' + window.GROUNDS[o] : 'var(--carbon)';
 function space(s, shotN) {
   if (s.long && !s.prompt) recipes().then(() => { const p = $('.rx pre', main); if (nowHash.startsWith('space-' + s.k) && p && s.prompt) { p.innerHTML = splitKeys(s.prompt, s.keys); if (job) dock(); } });
-  AB.log('open_space', { k: s.k }); const inDrop = tabOf(s), isT = s.type === 'tpl', moving = s.video && s.type !== 'mine', c = cost(s), src = o => s.type === 'post' ? embed(s) : s.draw ? cover(s) : moving ? `<video data-film data-src="media/${o}.mp4" poster="media/${o}.webp" muted loop playsinline preload="none" aria-label="${esc(s.name)}"></video>` : `<img src="${s.img || `media/${o}.webp`}" alt="${esc(s.name)}">`;
+  dress(s); AB.log('open_space', { k: s.k }); const inDrop = tabOf(s), isT = s.type === 'tpl', moving = s.video && s.type !== 'mine', c = cost(s), src = o => s.type === 'post' ? embed(s) : s.draw ? cover(s) : moving ? `<video data-film data-src="media/${o}.mp4" poster="media/${o}.webp" muted loop playsinline preload="none" aria-label="${esc(s.name)}"></video>` : `<img src="${s.img || `media/${o}.webp`}" alt="${esc(s.name)}">`;
   const kids = mine.filter(m => m.from === s.k), parent = s.from && find(s.from);
   const stat = (i, v, say) => `<span class="st">${i}<i class="vh">${say} </i>${v}</span>`;
   const facts = [inDrop && `<a class="st" href="#drop-${inDrop.k}">${ic(SIGN[inDrop.name])}${esc(inDrop.name)}</a>`, s.secs && stat(ic('clock'), `${Math.round(s.secs)} s`, 'Length'), isT && stat(ic('pics'), s.shape, 'Shape'), s.type === 'tech' ? credit('Free') : s.type === 'space' ? credit('Varies') : '', s.model && `<a class="st" href="#model-${slug(s.model)}">${esc(s.model)}</a>`, parent && `<a class="st" href="#space-${parent.k}">${ic('mix')}${esc(parent.name)}</a>`].filter(Boolean);
   const like = isT ? [...TPL.items.filter(t => t.cat === s.cat && t !== s), ...spread().filter(t => t.cat !== s.cat)].slice(0, 6) : s.type === 'post' ? posts().filter(t => t !== s).slice(0, 6) : (films.includes(s) ? [...films, ...spaces.filter(t => t.video)] : spaces).filter(t => t.k !== s.k).map((t, i) => [t.kinds.filter(k => s.kinds.includes(k)).length * 3 + (t.video === s.video ? 1 : 0) + (t.model && t.model === s.model ? 1 : 0) - i / 100, t]).sort((a, b) => b[0] - a[0]).slice(0, 6).map(a => a[1]);
-  main.innerHTML = `<div class="open${s.draw ? ' drawn' : ''}${moving ? ' moving' : ''}${s.type === 'post' ? ' posted' : ''}" style="--r:${s.ratio};--ground:${ground(s.out[0])}"><div class="left"><div class="stage"><div class="media" data-vt="${s.k}">${src(s.out[0])}</div>
+  main.innerHTML = `<div class="open${s.draw ? ' drawn' : ''}${moving ? ' moving' : ''}${s.type === 'post' ? ' posted' : ''}" style="--r:${s.ratio};--ground:${ground(s.out[0])}"><div class="left"><div class="stage"><div class="media" data-vt="${s.k}">${src(s.out[0])}</div><div class="held" data-held></div>
       <div class="ctl tl"><a class="round" href="#home" data-back aria-label="Back">${ic('back')}</a></div>
       <div class="ctl tr">${s.own ? `<button class="round" type="button" data-act="unpost" data-k="${s.k}" aria-label="Remove">${ic('x')}</button>` : s.type === 'mine' ? `<button class="round" type="button" data-act="remove" data-k="${s.k}" aria-label="Remove">${ic('x')}</button>` : ''}<button class="round" type="button" data-act="step" data-v="-1" aria-label="Previous">${ic('prev')}</button><button class="round" type="button" data-act="step" data-v="1" aria-label="Next">${ic('next')}</button></div>
       ${moving ? `<div class="ctl bl"><button class="round" type="button" data-act="play"></button>${s.type === 'tech' || /^[td]-/.test(s.out[0]) ? '' : '<button class="round" type="button" data-act="film-sound"></button>'}</div>` : ''}</div>
       <div class="under">${moving ? line : ''}${s.out.length > 1 ? `<div class="strip pics">${s.out.map((o, i) => `<button type="button" data-act="example" data-v="${o}" data-r="${s.ratios?.[i] || s.ratio}" aria-label="Example ${i + 1}" aria-current="${!i}"><img src="${still(s, o)}" alt=""></button>`).join('')}</div>` : ''}</div></div>
     <aside class="rail">${s.type === 'post' ? `<div class="duo"><a href="https://x.com/${esc(s.at)}" target="_blank" rel="noopener"><small>Made by</small>${X}@${esc(s.at)}</a>${ic('next')}<span><small>Taught by</small>${av(s.by)}${esc(s.by || 'You')}</span></div>` : isT ? `<a class="maker" href="#templates-${s.cat}">${ic(TPL.cats.find(c => c.k === s.cat).icon)}<div>${TPL.cats.find(c => c.k === s.cat).name}</div></a>` : s.by ? `<a class="maker" href="#by-${slug(s.by)}">${av(s.by)}<div>${esc(s.by)}</div>${coin(coins(s.by))}<small>earned</small></a>` : `<div class="maker">${av()}<div>You<span>Only you can see this</span></div></div>`}
-      <div><h1>${esc(s.name)}</h1>${s.line ? `<p>${esc(s.line)}</p>` : ''}</div>${facts.length ? `<p class="facts">${facts.join('')}</p>` : ''}${rail(s)}${s.seen?.length ? `<div class="wild"><h2>See it done</h2>${s.seen.map(x => `<a href="${x.url}" target="_blank" rel="noopener"><b>${esc(x.name)}</b><span>${esc(x.n)}</span>${ic('out')}</a>`).join('')}</div>` : ''}</aside></div>
+      <div><h1>${esc(s.name)}</h1>${s.line ? `<p>${esc(s.line)}</p>` : ''}</div>${facts.length ? `<p class="facts">${facts.join('')}</p>` : ''}${canChange(s) ? '<section class="my" data-my aria-labelledby="my-h"></section>' : ''}${rail(s)}${s.seen?.length ? `<div class="wild"><h2>See it done</h2>${s.seen.map(x => `<a href="${x.url}" target="_blank" rel="noopener"><b>${esc(x.name)}</b><span>${esc(x.n)}</span>${ic('out')}</a>`).join('')}</div>` : ''}</aside></div>
     ${kids.length ? `<section class="also"><div class="also-h"><h2 class="ph2">You made from this</h2></div><div class="grid" data-kids></div></section>` : ''}
     <section class="also"><div class="also-h"><h2 class="ph2">More like this</h2>${isT || s.type === 'mine' || s.type === 'post' ? '' : `<button class="sl-btn sl-btn--ghost" type="button" data-act="share" data-from="${s.k}">${ic('plus')}Share your version</button>`}</div><div class="grid" data-like></div></section>`;
   const keep = trail; if (isT) { const g = $('[data-like]'); g.className = 'tpg'; g.innerHTML = like.map(tplCard).join(''); wake(g); } else fill($('[data-like]'), like.map(asTile), { batch: 6 }); if (kids.length) fill($('[data-kids]'), kids.map(asTile), {}); trail = keep.includes(s.k) ? keep : (films.includes(s) ? films : isT ? TPL.items : s.type === 'post' ? posts() : all()).map(t => t.k); if (s.draw) mint(main);
-  line2 = lineUp(s); if (moving) { reel = film(main, s, line2.clock); if (shotN && s.shots?.[shotN - 1]) reel.seek(s.shots[shotN - 1].at + .03); }
-  dock({ text: () => ask(s), space: s.k, agent: inDrop?.agent, k: runOf(s) ? s.k : '', link: s.type === 'space' || (isT && !s.run) ? SITE + '/spaces' : '' });
+  if (carried && canChange(s) && Object.keys(own(s.k).to).length) { carried.className = 'tint on carry'; $('.media', main).append(carried); } carried = null;
+  if (canChange(s)) makeYours($('[data-my]'), s); line2 = lineUp(s); if (moving) { reel = film(main, s, line2.clock); if (shotN && s.shots?.[shotN - 1]) reel.seek(s.shots[shotN - 1].at + .03); }
+  const past = new IntersectionObserver(e => document.body.toggleAttribute('data-past', !e.at(-1).isIntersecting && e.at(-1).boundingClientRect.top < 0), { rootMargin: '0px 0px -170px' }); past.observe($('.rail', main)); live.push(() => { past.disconnect(); document.body.removeAttribute('data-past'); });
+  dock({ text: () => briefText(s, '', '', own(s.k).files.length), space: s.k, agent: inDrop?.agent, k: runOf(s) ? s.k : '', link: s.type === 'space' || (isT && !s.run) ? SITE + '/spaces' : '' });
 }
 
 /* ---------- Discover: the newest models, and what they newly make possible ----------
@@ -535,7 +623,7 @@ function discover() {
 }
 /* Two rows of templates. A kind you pick fills them; the rest is one click away. */
 function tplWall(el) {
-  const box = $('.tpg', el), draw = (k, move) => { const l = k ? TPL.items.filter(t => t.cat === k) : spread(); box.innerHTML = l.slice(0, 12).map(tplCard).join(''); wake(box); if (move && !calm.matches) [...box.children].forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: i * 22, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' })); };
+  const box = $('.tpg', el), draw = (k, move) => { const l0 = k ? TPL.items.filter(t => t.cat === k) : spread(), l = [...filmed(l0), ...drawn(l0)]; box.innerHTML = l.slice(0, 12).map(tplCard).join(''); wake(box); if (move && !calm.matches) [...box.children].forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: i * 22, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' })); };
   el.addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (!b) return; $$('[data-tc]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); draw(b.dataset.tc, e.detail); }); draw('');
 }
 /* The stage. Films change through dots; a model we hold no film from gets its number on a board instead. It moves on by itself until you choose. */
@@ -663,7 +751,8 @@ function drawRun() {
     : j.state === 'failed' ? `<p class="quiet">Something broke on our side. It cost you nothing.</p><div class="rn-o"><i class="ob" data-ob="unplugged" aria-hidden="true"></i></div><div class="dfoot up"><button class="sl-btn sl-btn--primary sl-btn--48" type="button" data-act="again" data-k="${k}">${ic('play')}Try again</button></div>`
     : `${made}${pile(j.cost ?? '', j.cost === 1 ? 'credit' : 'credits')}<div class="dfoot up">${plan === 'new' ? `<a class="sl-btn sl-btn--primary sl-btn--48" href="${JOIN}" target="_blank" rel="noopener" data-act="signup" data-k="${k}">${ic('gift')}Continue with free credits</a>` : brief ? `<button class="sl-btn sl-btn--primary sl-btn--48" type="button" data-act="shorter" data-k="${k}">${ic('play')}Make a ${brief.secs} second one<b class="cost">${credit(price(brief))}</b></button><a class="sl-btn sl-btn--48" href="#plans" data-need="${j.cost}">${ic('gift')}See plans</a>` : poor ? `<a class="sl-btn sl-btn--primary sl-btn--48" href="#plans" data-need="${j.cost}">${ic('gift')}See plans</a><span class="quiet">You’re ${n(j.cost - have(), 'credit')} short.</span>` : `<button class="sl-btn sl-btn--primary sl-btn--48" type="button" data-act="make" data-k="${k}" ${j.cost == null ? 'disabled' : ''}>${ic('play')}Make it</button>`}</div>`;
   const title = busy ? 'Making it' : j.state === 'done' ? 'Here it is' : j.state === 'failed' ? 'That didn’t work' : 'Make this in one click';
-  open(`${view}<div class="rn-b">${hd(title)}${body}${RUN.preview && (busy || j.state === 'done') ? '<p class="quiet rn-n">A preview. It shows the original and spends nothing.</p>' : ''}</div>`); dlg.classList.add('rn');
+  open(`${view}<div class="rn-b">${hd(title)}${body}${RUN.preview && (busy || j.state === 'done') ? `<p class="quiet rn-n">A preview. It shows the original${Object.keys(own(k).to).length ? ' in your colours' : ''} and spends nothing.</p>` : ''}</div>`); dlg.classList.add('rn');
+  if (!(busy && s.video)) wear($('.rn-v', dlg), s);
   const v = $('.rn-v video', dlg), cv = $('[data-veil]', dlg); if (v && !calm.matches) v.play().catch(() => {});
   if (cv) dotParts().then(() => { if (!cv.isConnected) return; veil = window.Veil?.(cv, { film: v }); if (veil) { veil.set('bare', 1); v.classList.add('under'); } else cv.remove(); }); paintRun(j);
 }
@@ -846,12 +935,12 @@ async function go() {
   const back = !viaClick && places.has(h), y = back ? places.get(h) : 0, el = clicked, mouse = viaClick === 'pointer' || (back && viaClick === false); clicked = null; viaClick = false; nowHash = h;
   const swap = () => { render(h); scrollTo({ top: y, behavior: 'instant' }); }, after = () => { if (from !== null && !keepFocus) main.focus({ preventScroll: true }); keepFocus = false; };
   if (from === null || !document.startViewTransition || calm.matches || !mouse || h === 'search' || from === 'search') { swap(); after(); return; }
-  const src = el?.querySelector('.pic') || (/^space-/.test(from) && !/^space-/.test(h) ? $('[data-vt]') : null); if (src) src.style.viewTransitionName = 'piece';
+  const src = el?.querySelector('.pic') || (/^space-/.test(from) && !/^space-/.test(h) ? $('[data-vt]') : null); if (src) src.style.viewTransitionName = 'piece'; carried = $('canvas.wt', src || main) && el ? $('canvas.wt', src) : null; document.documentElement.toggleAttribute('data-dyed', !!carried);
   const vt = document.startViewTransition(() => {
     if (src) src.style.viewTransitionName = ''; swap();
     const k = (el ? h : from).replace(/^space-/, '').replace(/-shot\d+$/, ''), to = src && (el ? $(`[data-vt="${CSS.escape(k)}"]`, main) : $(`.tile a[data-piece="${CSS.escape(k)}"] .pic`, main)); if (to) { to.style.viewTransitionName = 'piece'; vt.finished.finally(() => { to.style.viewTransitionName = ''; }); }
   });
-  vt.updateCallbackDone.then(after).catch(() => {}); vt.ready.catch(() => {});
+  vt.finished.finally(() => document.documentElement.removeAttribute('data-dyed')); vt.updateCallbackDone.then(after).catch(() => {}); vt.ready.catch(() => {});
 }
 addEventListener('scroll', () => { lastY = scrollY; }, { passive: true });
 addEventListener('hashchange', go); history.scrollRestoration = 'manual';
@@ -873,13 +962,13 @@ const ACT = {
   ver: b => { AB.set(b.dataset.v); delete kept.home; shell(); const to = landing(); if (nowHash === to && to === 'home') { shown = null; render('home'); } else location.hash = to; },
   'add-post': openPost, unpost: b => { stale(); myPosts = myPosts.filter(s => s.k !== b.dataset.k); store.set('posts', myPosts); location.hash = 'kind-from-x'; toast('Removed.'); },
   plan: b => { delete kept.home; plan = b.dataset.v; store.set('plan', plan); shell(); if (nowHash === 'home') { shown = null; render('home'); } else if (nowHash === 'plans') plansPage(); else dock(); const w = store.get('wait', ''); if (w && plan !== 'new') { store.set('wait', ''); openRun(w); } },
-  'home-chip': b => { homeChip = b.dataset.v; seed = 0; press(b); drawHome(); }, shuffle: () => { seed = 1 + Math.floor(Math.random() * 1e6); drawHome(); },
+  'home-chip': b => { homeChip = b.dataset.v; seed = 0; press(b); drawHome(); }, paint: b => { const o = $('[data-pb]'); if (b.dataset.v === 'off') { if (colour) return setColour(''); } const up = o.classList.toggle('up'); $('.pb-b', o).setAttribute('aria-expanded', up); if (up) { ready(); $(colour ? `[data-wall='${colour}']` : '[data-wall]', o)?.focus({ preventScroll: true }); } else $('.pb-b', o).focus({ preventScroll: true }); }, shuffle: () => { seed = 1 + Math.floor(Math.random() * 1e6); drawHome(); },
   coins: openCoins,
   clear: () => { q.value = ''; search(); q.focus(); }, find: () => { keepFocus = true; if (nowHash !== 'search') location.hash = 'search'; setTimeout(() => q.focus(), 60); },
   to: b => $(`[data-sec="${b.dataset.v}"]`).scrollIntoView({ behavior: calm.matches ? 'instant' : 'smooth' }), side: b => { const r = $('.row-x', b.closest('section')); r.scrollBy({ left: +b.dataset.v * r.clientWidth * .8, behavior: calm.matches ? 'instant' : 'smooth' }); },
   'no-sale': () => { store.set('sale', 'off'); $('.sale').hidden = true; $('.mark').focus({ preventScroll: true }); },
   step: b => step(+b.dataset.v),
-  example: b => { $$('.strip.pics button').forEach(o => o.setAttribute('aria-current', o === b)); $('.open').style.setProperty('--r', b.dataset.r); $('.open').style.setProperty('--ground', ground(b.dataset.v)); const v = $('[data-film]'); if (v) { v._whole = false; v.dataset.src = v.src = `media/${b.dataset.v}.mp4`; reel.use(b.dataset.v); v.poster = `media/${b.dataset.v}.webp`; v.play().catch(() => {}); } else $('.media img').src = `media/${b.dataset.v}.webp`; },
+  example: b => { $$('.strip.pics button').forEach(o => o.setAttribute('aria-current', o === b)); $('.open').style.setProperty('--r', b.dataset.r); $('.open').style.setProperty('--ground', ground(b.dataset.v)); setTimeout(() => $('[data-my]')?._look?.(b.dataset.v)); const v = $('[data-film]'); if (v) { v._whole = false; v.dataset.src = v.src = `media/${b.dataset.v}.mp4`; reel.use(b.dataset.v); v.poster = `media/${b.dataset.v}.webp`; v.play().catch(() => {}); } else $('.media img').src = `media/${b.dataset.v}.webp`; },
   'lesson-step': b => showStep(lessons.find(l => 'lesson-' + l.k === nowHash), +b.dataset.v),
   remove: b => { const old = mine, k = b.dataset.k; mine = mine.filter(s => s.k !== k); stale(); store.set('mine', mine); viaClick = 'key'; location.hash = 'home'; toast('Removed.', ['Undo', () => { mine = old; stale(); store.set('mine', mine); location.hash = 'space-' + k; }]); },
 };
