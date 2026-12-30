@@ -22,6 +22,8 @@ Add `?v=a` for Spaces, `?v=b` for Discover first, or `?v=c` for Spaces with the 
 | `site/brand.js` | Ads and techniques |
 | `site/posts.js` | Posts from X, each with its lesson |
 | `site/discover.js` | What the models can do |
+| `site/templates.js` | 44 templates in groups. Each has our own film or drawing, and a link to where we saw the format |
+| `site/draws.js` | The motion we draw in code |
 | `site/drops.js` | The monthly drop. Add one object for the next one |
 | `site/apps.js` | What's in Apps |
 | `site/plans.js` | Every price, copied from sloosh.ai on 23 December 2026 |
@@ -29,9 +31,13 @@ Add `?v=a` for Spaces, `?v=b` for Discover first, or `?v=c` for Spaces with the 
 | `site/ab.js`, `tools/ab.cjs` | Who sees which front door, and the maths to read the result |
 | `site/config.js` | The sign-up card's picture (`coin` or `cat`), and where test events go |
 | `site/app.js`, `site/site.css` | The pages and how they look |
-| `site/coin.js`, `site/things.js` | The coin, the coin pile and the brand crate, drawn with [Zdog](https://zzz.dog) |
+| `site/coin.js` | The coin you can spin |
+| `site/objects.js` | The crate, letterbox, plug and the rest: plain SVG, one small story each. Sign up and the Warehouse use the same file |
 | `site/ball.js` | The disco ball |
-| `tools/use.cjs`, `tools/new.cjs` | Checks that use the site like a person would |
+| `tools/journeys.cjs` | A new creator, agency and brand: their first visit, and the day they come back, on a laptop and a phone |
+| `tools/use.cjs`, `tools/new.cjs` | Every button, at every size |
+
+Another feature can join without touching these files: it pushes a function to `window.SLOOSH_ADD`.
 
 ## What is real and what is not
 
@@ -54,4 +60,4 @@ EXE=/path/to/chrome node tools/posts.cjs POST_ID
 
 Some pictures and films come from other places, such as model makers' own demos and the X screenshots. Get permission or replace them first. The agent and Google marks belong to their owners.
 
-Icons: [Lobe Icons](https://github.com/lobehub/lobe-icons), MIT. Zdog: MIT. Outfit and JetBrains Mono: Open Font Licence, in `site/fonts`.
+Icons: [Lobe Icons](https://github.com/lobehub/lobe-icons), MIT.  Outfit and JetBrains Mono: Open Font Licence, in `site/fonts`.
