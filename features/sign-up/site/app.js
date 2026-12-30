@@ -47,7 +47,7 @@ function show(first) {
     if (!(first === true && screen === 'door' && $('h1'))) inn.innerHTML = SCREENS[screen](); /* the door is already in the page */
     inn.dataset.s = screen; document.documentElement.classList.remove('hold'); document.title = { door: 'Continue', login: 'Welcome back', code: 'Check your email', caught: 'Nice try', add: 'Add Sloosh', in: 'You’re in' }[screen] + ' · Sloosh'; pop();
     const c = $('[data-coin]'); if (c) need('coin.js').then(() => c.isConnected && window.Coin(c));
-    if (first !== true) (screen === 'code' ? $('#code') : $('h1')).focus({ preventScroll: true });
+    if (first !== true) (screen === 'code' ? $('#code') : (me.retype && $('#email')) || $('h1')).focus({ preventScroll: true }); me.retype = false;
     if (screen === 'code') digits(); if (screen === 'door' || screen === 'in') setTimeout(gleam, 500);
   };
   if (first === true || calm.matches || !document.startViewTransition || document.hidden) draw(); else { const t = document.startViewTransition(draw); t.finished.catch(() => {}); t.ready.catch(() => {}); }
@@ -64,7 +64,7 @@ const actions = {
   hop: () => sound('tap'),
   google: () => { last.set('google'); me.back = screen === 'login'; me.linked = me.linked || me.back; sound('on'); }, linked: () => { me.linked = true; sound('on'); },
   again: () => toast('Sent again'), cmd: () => copy(me.agent.copy), first: () => copy(FIRST, 'Copied. Paste it in ' + me.agent.name), door: () => to('door'),
-  book: () => toast('Your booking link goes here'), real: () => { me.email = ''; to('door'); setTimeout(() => $('#email')?.focus(), 320); }
+  book: () => toast('Your booking link goes here'), real: () => { me.email = ''; me.retype = true; to('door'); }
 };
 inn.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'agent' && !me.agent.open || b.dataset.act === 'first' || b.dataset.act === 'book') e.preventDefault(); actions[b.dataset.act](b); });
 inn.addEventListener('input', e => { if (e.target.id !== 'email') return; const was = isWork(me.email); me.email = e.target.value.trim(); const now = isWork(me.email); $('.mail').classList.toggle('ok', isEmail(me.email)); $('.mail').classList.remove('bad');
