@@ -35,7 +35,8 @@ Add `?v=a` for Spaces, `?v=b` for Discover first, or `?v=c` for Spaces with the 
 | `site/objects.js` | The crate, letterbox, plug and the rest: plain SVG, one small story each. Sign up and the Warehouse use the same file |
 | `site/ball.js` | The disco ball |
 | `tools/journeys.cjs` | A new creator, agency and brand: their first visit, and the day they come back, on a laptop and a phone |
-| `tools/stories.cjs` | 315 short stories, each pressed through from a clean start. 107 of them repeat one story over every Space, app, agent or filter |
+| `tools/stories.cjs` | 316 short stories, each pressed through from a clean start. 107 of them repeat one story over every Space, app, agent or filter |
+| `tools/rules.cjs` | 16 pages held against the checkable rules in the UI UX Pro Max skill: names, headings, touch areas, focus, widths, stillness, load |
 | `tools/audit.cjs` | 56 states on a laptop and a phone, measured against the Sloosh Design System |
 | `site/grounds.js`, `tools/ground.py` | The colour behind each picture |
 | `site/tint.js` | Changes the colours of a picture or a playing film, live, and leaves skin alone. Loaded only when used |

@@ -1,6 +1,11 @@
 /* Which home a visitor gets, and a record of what they did with it. Loads before anything is drawn, so nothing flickers.
    ?v=a, ?v=b or ?v=c shows one version and marks the visit as forced, so it never counts in the test.
    Nothing leaves this browser. To send events, set SLOOSH_CONFIG.send to a function that takes one event. */
+/* "Pause moving pictures" in the menu does what the system setting does: everything that asks about reduced motion hears yes. */
+(() => {
+  const real = window.matchMedia.bind(window), root = document.documentElement; try { root.toggleAttribute('data-still', localStorage.getItem('sloosh-still') === 'true'); } catch {}
+  window.matchMedia = q => { const m = real(q); return /reduced-motion: reduce/.test(q) ? { get matches() { return m.matches || root.hasAttribute('data-still'); }, media: q, addEventListener: (...a) => m.addEventListener(...a), removeEventListener: (...a) => m.removeEventListener(...a) } : m; };
+})();
 (() => {
   const V = ['a', 'b', 'c'], TEST = 'home-2027-01', K = 'sloosh-ab', url = new URLSearchParams(location.search);
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
