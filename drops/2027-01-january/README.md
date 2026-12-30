@@ -1,6 +1,6 @@
 # The January 2027 drop
 
-Eight things, each one started by something a brand, a marketer or a beginner needs. This is the first drop. We should be in great shape for it.
+Nine things, each one started by something a brand, a marketer or a beginner needs. This is the first drop. We should be in great shape for it.
 
 See all of it on one page: run `node start.mjs` at the top of the repo and press **The new sloosh.ai**.
 
@@ -20,6 +20,7 @@ First at the top. The order is my first pass, by how much a brand would feel it 
 | 6 | [**Creator coins**](../../features/creator-coins/) | Makers earn when a new person remixes their work | Works as a demo | A decision on what coins buy |
 | 7 | [**Shell**](../../features/shell/) | One screen for a brand and the team working for it | Internal pilot, sample data | One real brand to try it with |
 | 8 | [**The film course**](../../features/film-course/) | Someone who has never made a film leaves with their first shot | Works | A yes from the course's maker and the film makers |
+| 9 | [**Creator earnings**](../../features/creator-earnings/) | Makers set a price on any Space and get paid | Prototype, made-up sales | A yes from legal, finance and tax, then real payouts |
 
 ## A closer look
 
@@ -27,13 +28,13 @@ First at the top. The order is my first pass, by how much a brand would feel it 
 
 One door for everyone, new or returning. Pick Claude or another agent, Google, or email. It remembers which one you used last. Work emails get 50% more credits. On a phone it is just the door, with nothing to wait for.
 
-Press the critter and it ducks out of sight. Someone else pops up. Try to farm credits with a throwaway email and you meet the raccoon.
+Press the object and it plays again. Try to farm credits with a throwaway email and you meet a fake nose and glasses.
 
 ![Ah ah ah! No farming credits](../../features/sign-up/site/shots/caught-wide.webp)
 
 ### 2. Spaces Remix
 
-A Space is finished work you can use again: the result, the steps and the request behind it. Find one, press **Run on Sloosh** for one click, or **Continue with Claude** to make it your own. This month's drop is a tab: 3D and Animation. Read [what we believe](../../features/spaces-remix/THESIS.md) and [how it's built](../../features/spaces-remix/docs/SPEC.md).
+A Space is finished work you can use again: the result, the steps and the request behind it. Find one, press **Run on Sloosh** for one click, or **Continue with Claude** to make it your own. 3D and Animation come first, and Discover has 44 templates to start from. Read [what we believe](../../features/spaces-remix/THESIS.md) and [how it's built](../../features/spaces-remix/docs/SPEC.md).
 
 **Three front doors to test:** add `?v=a`, `?v=b` or `?v=c` to the address.
 
@@ -74,6 +75,12 @@ A shared screen where a brand and the company working for it see the same work, 
 A whole course for beginners. The sentence writes itself while you pick, the camera really moves, and one button sends the shot to your agent with the price asked first. There is a word book in plain English, and a page for when something looks wrong. The course is by [@unicodef1wn](https://x.com/unicodef1wn) and the films are by Higgsfield community makers. [Whose work is whose](../../features/film-course/THIRD-PARTY.md).
 
 ![Open a film, take it apart, go back](../../features/film-course/pictures/open-a-lesson.gif)
+
+### 9. Creator earnings
+
+Publish any file as a Space, pick a price, keep all of it. It sits on top of Spaces Remix, so it can be tried or dropped on its own.
+
+![Creator earnings](pictures/creator-earnings.webp)
 
 ### Also: the critters lab
 
