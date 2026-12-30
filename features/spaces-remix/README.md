@@ -26,7 +26,7 @@ Add `?v=a` for Spaces, `?v=b` for Discover first, or `?v=c` for Spaces with the 
 | `site/draws.js` | The motion we draw in code |
 | `site/drops.js` | The monthly drop. Add one object for the next one |
 | `site/apps.js` | What's in Apps |
-| `site/plans.js` | Every price, copied from sloosh.ai on 23 December 2026 |
+| `site/plans.js` | Every price and credit rate, copied from sloosh.ai on 23 December 2026. The Plans page (`plansPage` in `app.js`) reads all of it from here: the offer, the plans, the plan finder, the table |
 | `site/run.js` | One-click runs. Three functions to connect to the real thing |
 | `site/ab.js`, `tools/ab.cjs` | Who sees which front door, and the maths to read the result |
 | `site/config.js` | The sign-up card's picture (`coin` or `cat`), and where test events go |
