@@ -11,7 +11,7 @@ const sound = f => new Promise((ok, no) => { const u = URL.createObjectURL(f), a
 
 /* Resolves the things that made it. quiet: no tray, only a word about what failed. */
 export async function upload(files, { project = null, folder = null, quiet = false, kinds = OK, bad = '' } = {}) {
-  if (!S.signedIn()) { (await import('../../js/door.js')).open(); return []; }
+  if (!S.signedIn()) { const { openDoor } = await import('../../js/door.js'); return new Promise(ok => openDoor({ then: () => ok(upload(files, { project, folder, quiet, kinds, bad })) })); }
   const mine = [...files].map(f => ({ id: S.uid('u-'), f, name: f.name, p: 0, state: 'going', project, folder, kinds, bad })); if (!quiet) { rows = [...mine, ...rows.filter(r => r.state !== 'done')]; draw(); }
   const out = []; for (const r of mine) { const i = await one(r, quiet); if (i) out.push(i); }
   const fail = mine.filter(r => r.state === 'bad'); if (quiet && fail.length) toast(fail.length > 1 ? `${fail.length} files did not work.` : `${fail[0].name}: ${fail[0].why}`); else if (!quiet && out.length && !fail.length) { setTimeout(() => { if (rows.every(r => r.state === 'done')) close(); }, 3200); }
@@ -35,7 +35,7 @@ function draw() {
 function press(e) { const a = e.target.closest('[data-act]')?.dataset.act, r = rows.find(x => x.id === e.target.closest('[data-u]')?.dataset.u); if (a === 'u-x') close(); if (a === 'u-stop') { r.state = 'off'; rows = rows.filter(x => x !== r); draw(); } if (a === 'u-again') { r.state = 'going'; r.p = 0; r.bad = ''; draw(); one(r); } if (a === 'u-see') import('./viewer.js').then(m => m.open(r.item)); }
 /* files dropped or pasted anywhere on a page */
 export function dropZone(box, opt) {
-  let n = 0; const has = e => e.dataTransfer?.types.includes('Files'), veil = Object.assign(document.createElement('div'), { className: 'l-veil', innerHTML: '<b class="t-shout">Let go.</b>' }); veil.dataset.theme = 'yellow';
+  let n = 0; const has = e => e.dataTransfer?.types.includes('Files'), veil = Object.assign(document.createElement('div'), { className: 'l-veil', innerHTML: '<b class="t-shout">Let go.</b>' }); veil.dataset.theme = 'light';
   const en = e => { if (has(e) && !$('dialog[open]')) { e.preventDefault(); if (!n++) document.body.append(veil); } }, le = e => { if (has(e) && --n <= 0) { n = 0; veil.remove(); } }, ov = e => { if (has(e)) e.preventDefault(); }, dr = e => { if (!has(e) || $('dialog[open]')) return; e.preventDefault(); n = 0; veil.remove(); upload(e.dataTransfer.files, opt()); }, pa = e => { if (e.clipboardData?.files.length && !$('dialog[open]')) upload(e.clipboardData.files, opt()); };
   addEventListener('dragenter', en); addEventListener('dragleave', le); addEventListener('dragover', ov); addEventListener('drop', dr); addEventListener('paste', pa);
   return () => { veil.remove(); removeEventListener('dragenter', en); removeEventListener('dragleave', le); removeEventListener('dragover', ov); removeEventListener('drop', dr); removeEventListener('paste', pa); };

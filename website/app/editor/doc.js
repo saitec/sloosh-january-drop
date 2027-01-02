@@ -75,20 +75,20 @@ const mid = (d, n) => { const l = into(d, n.id).map(w => by(d, w.a)).filter(Bool
 export const bounds = l => { if (!l.length) return { x: 0, y: 0, w: 1, h: 1 }; let a = 1e9, b = 1e9, c = -1e9, e = -1e9; for (const n of l) { const q = n.w && n.h && !n.k ? n : box(n); a = Math.min(a, q.x); b = Math.min(b, q.y); c = Math.max(c, q.x + q.w); e = Math.max(e, q.y + q.h); } return { x: a, y: b, w: c - a, h: e - b }; };
 
 /* ---- keeping it: one place per canvas and one list ---- */
-const KEY = 'sloosh8-cv-', live = new Map();
+const KEY = 'cv-', live = new Map();
 const index = () => store.get('canvases', null) || seeds().map(row);
 const row = d => ({ id: d.id, name: d.name, at: d.at, live: d.live, pic: cover(d), n: d.nodes.length, guest: d.guest });
 export const cover = d => { for (const n of [...d.nodes].reverse()) if (n.k === 'result') for (const v of n.out?.out || []) if (v.src) return { src: v.src, film: v.film, r: v.r }; for (const n of [...d.nodes].reverse()) for (const v of n.out?.out || []) if (v.src) return { src: v.src, film: v.film, r: v.r }; const p = d.nodes.find(n => n.set.src); return p ? { src: p.set.src, r: p.set.r } : null; };
 export const mine = () => S.flag('items') === '0' || S.sim() === 'empty' ? [] : index().filter(x => S.signedIn() ? true : x.guest).sort((a, b) => b.at - a.at);
 export function get(id) {
-  if (live.has(id)) return live.get(id); let d = null; try { d = JSON.parse(localStorage.getItem(KEY + id)); } catch {} d ||= seeds().find(x => x.id === id && !(store.get('canvases', null) && !index().some(r => r.id === id))) || null;
+  if (live.has(id)) return live.get(id); let d = store.get(KEY + id, null) || seeds().find(x => x.id === id && !(store.get('canvases', null) && !index().some(r => r.id === id))) || null;
   if (d) { for (const n of d.nodes) { n.st = n.st === 'making' || n.st === 'waiting' || n.st === 'yours' ? '' : n.st; /* files from an earlier visit are gone from the browser */ for (const k of ['src', 'film', 'url']) if (/^blob:/.test(n.set[k] || '')) { n.set.src = n.set.film = n.set.url = ''; n.lost = 1; } } live.set(id, d); } return d;
 }
 export const ready = id => { const r = READY.find(x => x.k === id); return r ? r.build() : null; };
 /* true when it is really written down */
 export function save(d) {
   if (S.sim() === 'unsaved' && !d.forced) return false; d.at = Date.now(); live.set(d.id, d);
-  try { localStorage.setItem(KEY + d.id, JSON.stringify({ ...d, forced: undefined })); const l = index().filter(x => x.id !== d.id); localStorage.setItem('sloosh8-canvases', JSON.stringify([row(d), ...l])); return true; } catch { return false; }
+  return store.set(KEY + d.id, { ...d, forced: undefined }) && store.set('canvases', [row(d), ...index().filter(x => x.id !== d.id)]);
 }
 export const keepAll = l => store.set('canvases', l);
 export function away(id) { const l = index(), was = l.find(x => x.id === id); keepAll(l.filter(x => x.id !== id)); return () => keepAll([was, ...index()]); }

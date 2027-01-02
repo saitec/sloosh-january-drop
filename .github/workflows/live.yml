@@ -1,0 +1,33 @@
+# Uses the new site like a visitor would. On main it then puts it on GitHub Pages, with the film course next to it.
+name: The new site
+on:
+  push: { branches: [main], paths: ['website/**', 'features/film-course/site/**', 'tools/live.sh', 'tools/visit.mjs', '.github/workflows/live.yml'] }
+  pull_request: { paths: ['website/**', 'tools/visit.mjs', '.github/workflows/live.yml'] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: 'live-${{ github.ref }}' }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: node tools/visit.mjs
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Put it on the gh-pages branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash tools/live.sh
+      - name: Open the live address
+        run: curl -fsSL --retry 12 --retry-delay 10 --retry-all-errors "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" | grep -q 'Sloosh'

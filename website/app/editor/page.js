@@ -12,7 +12,7 @@ await sheet('../app/editor/editor.css');
 const part = a => (a || '').split('/');
 export const title = a => ({ edit: 'New space', view: 'A Space', mine: 'Your Spaces', runs: 'Runs' })[part(a)[0]] || 'New space';
 const nav = now => tabs([['new', 'Start', '#new-space'], ['mine', 'Yours', '#new-space/mine'], ['runs', 'Runs', '#new-space/runs']], now, 'New space');
-const stageOf = html => `<div class="a-stage" data-theme="yellow">${html}</div>`;
+const stageOf = html => `<div class="a-stage">${html}</div>`;
 
 export function render(el, arg) {
   const [what, id] = part(arg);
@@ -24,7 +24,7 @@ const gone = () => stageOf(empty('mouse-shy', 'That one isn’t here.', `<div cl
 const open = d => { if (!S.signedIn()) d.guest = true; if (!S.signedIn()) { D.save(d); } else D.save(d); location.hash = 'new-space/edit/' + d.id; };
 function start(el) {
   const back = D.mine().filter(x => !x.guest || !S.signedIn()).slice(0, 4), wait = S.sim() === 'loading';
-  el.innerHTML = `<div class="ns" data-theme="yellow"><form class="ns-f"><h1 class="t-shout" tabindex="-1">Wire it up.</h1><label class="ns-q"><span class="vh">What should it make?</span><textarea rows="2" maxlength="400" placeholder="Four pictures of our serum, in four places"></textarea></label><div class="duo"><button data-slot="button" data-variant="default" data-size="lg">${icon('wand')}<span>Wire it for me</span></button>${button('plus', 'Start empty', { act: 'blank', variant: 'secondary' })}</div><p class="ns-e" role="status"></p></form><img class="critter" src="kit/critters/squirrel.webp" alt=""></div>
+  el.innerHTML = `<div class="ns"><form class="ns-f"><h1 class="t-shout" tabindex="-1">Wire it up.</h1><label class="ns-q"><span class="vh">What should it make?</span><textarea rows="2" maxlength="400" placeholder="Four pictures of our serum, in four places"></textarea></label><div class="duo"><button data-slot="button" data-variant="default" data-size="lg">${icon('wand')}<span>Wire it for me</span></button>${button('plus', 'Start empty', { act: 'blank', variant: 'secondary' })}</div><p class="ns-e" role="status"></p></form><img class="critter" src="kit/critters/squirrel.webp" alt=""></div>
     <div class="a-page">${nav('new')}${back.length ? `<section class="ns-s"><h2 class="t-title">Keep going</h2><div class="ns-k">${back.map(card).join('')}</div></section>` : ''}<section class="ns-s"><h2 class="t-title">Already wired</h2><div class="ns-r">${wait ? Array.from({ length: 6 }, () => '<div data-slot="skeleton" class="sk"></div>').join('') : READY.map(tile).join('')}</div></section></div>`;
   const f = $('.ns-f', el), q = $('textarea', f), er = $('.ns-e', f); let busy = false;
   q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } }); q.addEventListener('input', () => { er.textContent = ''; });
@@ -47,7 +47,7 @@ let show = 'all';
 function mine(el) {
   const draw = () => {
     if (S.sim() === 'loading') { el.innerHTML = `<div class="a-page">${head('Yours')}${nav('mine')}<div class="cds" aria-busy="true" aria-label="Loading">${Array.from({ length: 6 }, () => '<div class="cd"><div data-slot="skeleton" class="cd-p"></div></div>').join('')}</div></div>`; return; }
-    if (!S.signedIn() && !D.mine().length) { el.innerHTML = stageOf(empty('cat-up', 'Come in to keep things.', `<div class="duo">${button('next', 'Come in', { act: 'door' })}${button('plus', 'Play without an account', { href: '#new-space', variant: 'secondary' })}</div>`)); return; }
+    if (!S.signedIn() && !D.mine().length) { el.innerHTML = stageOf(empty('cat-up', 'Sign in to keep things.', `<div class="duo">${button('', 'Sign in', { act: 'door' })}${button('plus', 'Play without an account', { href: '#new-space', variant: 'secondary' })}</div>`)); return; }
     const all = D.mine(), l = all.filter(x => show === 'all' || (show === 'live') === !!x.live);
     if (!all.length) { el.innerHTML = stageOf(empty('bird-go', 'Nothing wired yet.', `<div class="duo">${button('plus', 'Start one', { href: '#new-space' })}${button('add', 'Bring in a file', { act: 'bring', variant: 'secondary' })}</div>`)); return; }
     el.innerHTML = `<div class="a-page">${head('Yours', { act: button('add', 'Bring in a file', { act: 'bring', variant: 'secondary' }) + button('plus', 'Start one', { href: '#new-space' }) })}<div class="ns-b">${nav('mine')}${picks([['all', 'All'], ['live', 'Live'], ['draft', 'Drafts']], show, 'show')}</div>${l.length ? `<div class="cds">${l.map(card).join('')}</div>` : `<p class="t-title none">${show === 'live' ? 'Nothing live yet.' : 'No drafts. All out there.'}</p>`}</div>`;
@@ -61,7 +61,7 @@ function mine(el) {
 const HOW = { done: 'Done', failed: 'Broke', stopped: 'Stopped', making: 'Making it', yours: 'Needs your yes' };
 function runs(el) {
   const draw = () => {
-    if (!S.signedIn()) { el.innerHTML = stageOf(empty('dog-turn', 'No runs yet.', `<div class="duo">${button('next', 'Come in', { act: 'door' })}${button('eye', 'Look around', { href: '#new-space', variant: 'secondary' })}</div>`)); return; }
+    if (!S.signedIn()) { el.innerHTML = stageOf(empty('dog-turn', 'No runs yet.', `<div class="duo">${button('', 'Sign in', { act: 'door' })}${button('eye', 'Look around', { href: '#new-space', variant: 'secondary' })}</div>`)); return; }
     const now = D.mine().map(x => run.running(x.id)).filter(Boolean).map(R => ({ id: R.id, doc: R.doc, name: R.d.name, at: R.at, state: R.list.some(n => n.st === 'yours') ? 'yours' : 'making', cost: R.spent, out: [], p: 1 - R.left.size / R.list.length })), l = [...now, ...D.runs()];
     if (!l.length) { el.innerHTML = stageOf(empty('dog-turn', 'No runs yet.', button('plus', 'Start one', { href: '#new-space' }))); return; }
     el.innerHTML = `<div class="a-page">${head('Runs')}${nav('runs')}<div class="a-rows rns">${l.map(r => `<div data-r="${r.id}"><span class="ey" data-s="${{ stopped: 'skipped' }[r.state] || r.state}"></span><a class="rl" href="#new-space/edit/${r.doc}"><b>${esc(r.name)}</b><small>${r.why ? esc(r.why) : `${HOW[r.state]}, ${S.since(r.at).toLowerCase()}`}</small></a><span class="rn-p">${r.out.slice(0, 4).map((v, i) => v.src ? `<button type="button" data-look="${i}" aria-label="Look closer"><img src="${esc(v.src)}" alt=""></button>` : '').join('')}</span><span class="end">${r.cost ? credits(r.cost) : ''}${r.state === 'making' ? button('stop', 'Stop', { act: 'halt', size: 'sm', variant: 'secondary', attrs: `data-d="${r.doc}"` }) : button(r.state === 'yours' ? 'hand' : 'again', r.state === 'yours' ? 'Answer' : 'Open', { href: '#new-space/edit/' + r.doc, size: 'sm', variant: 'secondary' })}</span></div>`).join('')}</div></div>`;

@@ -13,7 +13,7 @@ export function render(el, arg) {
   const soon = () => queueMicrotask(() => gone || start());
   async function start() {
     offs.forEach(f => f()); offs = [];
-    if (!S.signedIn()) { el.innerHTML = signIn('Come in first.'); offs = [S.on('user', soon)]; return; }
+    if (!S.signedIn()) { el.innerHTML = signIn('Sign in first.'); offs = [S.on('user', soon)]; return; }
     el.innerHTML = `<div class="a-page"><div class="a-side ac-side-n">${nav}<div class="ac-main">${loading(4)}</div></div></div>`; const a = $('nav [aria-current]', el); a.parentElement.scrollLeft = a.offsetLeft - 20;
     if (S.sim() === 'loading') return;
     if (S.sim() === 'broken') { box().innerHTML = stop('mouse-wow', 'That didn’t load.', button('again', 'Try again', { href: `#settings/${k}` })); return; }

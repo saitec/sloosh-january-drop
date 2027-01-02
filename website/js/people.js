@@ -10,6 +10,6 @@ export function render(el, arg, name) {
   Promise.all([import('../people/people.js'), sheet('../people/signs.css'), sheet('../people/people.css')]).then(([m]) => {
     if (gone) return; main = m.render('#' + name); main.setAttribute('role', 'presentation'); el.replaceChildren(main);
     const h = main.querySelector('h1,h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-  }).catch(() => { if (gone) return; const [h, p, c] = SHORT[name]; el.innerHTML = `<div class="nil" data-theme="yellow"><h1 class="t-shout" tabindex="-1">${h}</h1><p class="t-title">${p}</p><img class="critter" src="kit/critters/${c}.webp" alt="">${button('eye', 'See the work', { href: '#home' })}</div>`; });
+  }).catch(() => { if (gone) return; const [h, p, c] = SHORT[name]; el.innerHTML = `<div class="nil"><h1 class="t-shout" tabindex="-1">${h}</h1><p class="t-title">${p}</p><img class="critter" src="kit/critters/${c}.webp" alt="">${button('eye', 'See the work', { href: '#home' })}</div>`; });
   return () => { gone = true; main?.destroy(); };
 }

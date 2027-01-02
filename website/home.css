@@ -1,0 +1,143 @@
+/* The front page: the device, a post from X, Up next, the words, the feed's own tile and closing line.
+   Rows, tiles and .pic are in site.css, because other pages use them too. This file only says what is different here. */
+
+/* ---------- the first screen ---------- */
+/* #home is also an address, and the browser scrolls to it by itself */
+#home{scroll-margin-top:calc(var(--top)*2)}
+.home-top{display:grid;grid-template-columns:minmax(0,1fr) 480px minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:center;padding:12px var(--pad)}
+.home-say h1{font-size:clamp(44px,4.05vw,76px);text-wrap:balance;word-spacing:.05em}
+.home-say p span{display:block}.home-say p span[hidden]{display:none}.home-say p{margin-top:18px;font-size:20px;letter-spacing:-.01em;color:var(--muted-foreground)}
+#next{justify-self:end;width:100%;max-width:330px}
+#next h2{margin-bottom:10px;font:700 16px/1.2 var(--font-sans);letter-spacing:-.01em}
+#next button{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;width:calc(100% + 20px);margin-left:-10px;padding:8px 10px;border:0;border-radius:var(--radius-pic);background:none;color:inherit;text-align:left;cursor:pointer}
+#next img{width:84px;height:56px;object-fit:cover;border-radius:12px;background:var(--muted);box-shadow:0 0 0 1px var(--border)}
+#next img[src*=rain]{object-position:50% 8%}#next img[src*=done]{object-position:50% 70%}
+#next b{display:block;font:650 15.5px/1.25 var(--font-sans);letter-spacing:-.01em;text-wrap:balance}#next small{display:block;margin-top:2px;font:500 14px/1.3 var(--font-sans);color:var(--muted-foreground)}
+@media(hover:hover){#next button:hover{background:var(--accent)}}
+
+/* ---------- the device: dark in both themes, only the post inside follows the page ---------- */
+.device{--secondary:var(--input);position:relative;width:480px;height:clamp(540px,calc(100svh - var(--top)*2 - 24px),772px);padding:10px;display:flex;flex-direction:column;border-radius:var(--radius-tile);background:var(--device);box-shadow:0 0 0 1px var(--border)}
+.device-bar{flex:none;height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 8px 6px;font:600 14px/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--muted-foreground)}
+.device-eyes{width:40px;height:22px;overflow:visible}.device-eyes g{transition:transform .12s linear}
+.device-body{display:contents}
+.device-card{position:relative;flex:1;min-height:0;border-radius:var(--radius-pic);overflow:hidden;backface-visibility:hidden}
+.device .device-card,.device .device-card *{touch-action:pan-y}
+.device-say{flex:none;height:66px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;column-gap:12px;padding:0 4px 0 10px}
+.device-say :is(h1,h2){grid-column:1;font:750 21px/1.1 var(--font-sans);letter-spacing:-.03em;text-wrap:balance}
+.device-say small{grid-column:1;margin-top:3px;font:500 15px/1.3 var(--font-sans);color:var(--muted-foreground)}.device-say small:empty{display:none}
+.device-turn{grid-column:2;grid-row:1/span 2;height:44px;display:flex;align-items:center;gap:9px;padding:0 14px 0 5px;border:0;border-radius:14px;background:var(--secondary);color:var(--foreground);font:650 15px/1 var(--font-sans);white-space:nowrap;cursor:pointer;transition:scale var(--tap)}
+.device-turn img{width:34px;height:34px;border-radius:10px;object-fit:cover;object-position:50% 70%}.device-turn:active{scale:.97}
+@media(hover:hover){.device-turn:hover{background:color-mix(in srgb,var(--secondary) 86%,var(--foreground))}}
+.device-say:empty{height:10px}.device-end{display:grid;place-items:center;padding:30px;text-align:center;background:var(--card)}.device-end h2{font:800 40px/1 var(--font-sans);letter-spacing:-.045em;text-wrap:balance}
+
+/* the buttons, and what an idea is doing */
+.device-dock{flex:none;display:flex;align-items:center;gap:8px;min-height:56px}
+.device-dock>[data-size=lg]{flex:1;min-width:0;padding-inline:14px}.device-dock>*{flex:none}
+.device-dock[data-state=end]>*{flex:1;padding-inline:12px}
+.device-cost{display:flex;align-items:center;gap:6px;margin-left:4px;font-weight:750;font-variant-numeric:tabular-nums}
+.device-free{display:flex;align-items:center;height:26px;margin-left:2px;padding:0 10px;border-radius:13px;background:color-mix(in srgb,currentColor 12%,transparent);font:700 14px/1 var(--font-sans);letter-spacing:0}
+/* the coin turns where it is, level with the words */
+:is(.device-dock,.ex-do) [data-slot=coin]{--s:24px;margin:0}:is(.device-dock,.ex-do) [data-slot=coin]::before{display:none}
+:is(.device-dock,.ex-do) [data-slot=coin][data-spin]>i{animation:coin-turn 5s 2s infinite}/* one quick turn, then it faces front: edge on it is only a line */@keyframes coin-turn{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.15,1)}18%,100%{transform:rotateY(360deg)}}
+.device-state{flex:1 1 0!important;min-width:0;padding:0 4px 0 6px;text-wrap:balance}
+.device-state b{display:block;font:700 16px/1.2 var(--font-sans);letter-spacing:-.01em}.device-state small{display:block;margin-top:2px;font:500 14px/1.25 var(--font-sans);color:var(--muted-foreground)}
+.device-state [data-slot=progress]{--h:8px;display:block;margin-top:8px}.device-state [data-slot=progress-indicator]{display:block}.device-state [data-slot=progress-indicator]::after{content:none}
+.device-dock>[data-size=default]{--_h:48px;padding-inline:16px}
+
+/* a finished example, or a poster */
+.device-pic{--cap:34px;height:100%;margin:0;display:flex;flex-direction:column;align-items:center}
+.device-shot{position:relative;flex:none;overflow:hidden;border-radius:var(--radius-pic);background:#0A0A0A;aspect-ratio:var(--r)}
+.device-shot>:is(img,video){width:100%;height:100%;object-fit:cover}
+.device .device-pic{container-type:size;justify-content:space-between}
+.device .device-shot{width:min(100cqw,calc((100cqh - var(--cap))*var(--r)))}
+.device .device-pic[data-fill] .device-shot{width:100%;height:calc(100cqh - var(--cap));aspect-ratio:auto}
+.device-pic figcaption{flex:none;height:var(--cap);padding-top:calc(var(--cap) - 18px);font:500 14px/18px var(--font-sans);color:var(--muted-foreground);text-align:center;white-space:nowrap}
+.device-tag{font-weight:650;color:var(--foreground)}
+
+/* ---------- a post, in X's own type and colours ---------- */
+[data-slot=x-post]{--x-bg:#000;--x-text:#E7E9EA;--x-sub:#8B9298;--x-line:#3A3F44;--x-line-2:#2F3336;--x-link:#4DB1F7;--x-hover:#181818;--x-ok:#1D9BF0;--ring:var(--x-text);
+  position:relative;container-type:inline-size;display:flex;flex-direction:column;padding:16px;background:var(--x-bg);color:var(--x-text);font:400 15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
+:root[data-theme=light] [data-slot=x-post]{--x-bg:#FFF;--x-text:#0F1419;--x-sub:#536471;--x-line:#CFD9DE;--x-line-2:#EFF3F4;--x-link:#006FD6;--x-hover:#F7F9F9}
+[data-slot=x-post][data-fit]{height:100%;justify-content:space-between;overflow:hidden}
+[data-slot=x-post] a{color:inherit;text-decoration:none}[data-slot=x-post] svg{flex:none;width:18px;height:18px}
+.x-who{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) 22px;gap:10px;align-items:center}
+.x-who img{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1px var(--x-line-2)}
+.x-name{display:grid;align-content:center;min-height:44px}.x-name b{display:flex;align-items:center;gap:3px;font-weight:700}.x-name b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.x-name small{display:block;font-size:15px;color:var(--x-sub);white-space:nowrap}.x-day{display:none}
+.x-who .x-mark{position:relative;align-self:start;min-height:24px}.x-mark::after{content:"";position:absolute;inset:-10px -11px}.x-mark svg{width:22px;height:22px}
+.x-text{flex:none;margin:10px 0 12px;font-size:16px;line-height:1.38;white-space:pre-line;overflow-wrap:anywhere}
+.x-text a{color:var(--x-link)}.x-more{white-space:nowrap}
+.x-film{position:relative;flex:none;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--x-line)}.x-film>:is(img,video){width:100%;height:100%;object-fit:cover}
+.device-card video{cursor:pointer}
+.x-ctl{position:absolute;right:6px;bottom:6px;display:flex}.x-ctl button{--ring:#fff;position:relative;width:44px;height:44px;padding:0;border:0;display:grid;place-items:center;background:none;color:#fff;cursor:pointer}.x-ctl button::before{content:"";position:absolute;width:32px;height:32px;border-radius:50%;background:rgb(15 20 25/.78)}.x-ctl svg{position:relative;width:18px;height:18px}
+.x-quote{flex:none;display:block;margin-top:10px;padding:9px 12px;border:1px solid var(--x-line);border-radius:14px;font-size:14.5px;line-height:1.35}.x-quote i{font-style:normal;color:var(--x-sub)}.x-quote span{display:block}
+[data-fit] .x-quote span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-slot=x-post] footer{flex:none}.x-date{display:flex;align-items:center;min-height:40px;font-size:14.5px;color:var(--x-sub)}
+.x-acts{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--x-line-2)}
+.x-acts ul{display:flex;gap:14px;margin:0;padding:0;list-style:none;font-weight:500;font-size:14px;color:var(--x-sub);font-variant-numeric:tabular-nums}.x-acts li{display:flex;align-items:center;gap:5px}
+[data-slot=x-post] .x-open{display:flex;align-items:center;gap:7px;height:44px;padding:0 16px;border:1px solid var(--x-line);border-radius:22px;font-weight:700;white-space:nowrap}.x-open svg{width:15px;height:15px}
+@media(hover:hover){.x-open:hover{background:var(--x-hover)}.x-name:hover b span{text-decoration:underline}.x-text a:hover{text-decoration:underline}}
+/* less room, see fitText: no quoted post, then the date moves up beside the handle, then the film is a little lower */
+[data-noquote] .x-quote,[data-nodate] .x-date{display:none}[data-nodate] .x-day{display:inline}[data-nodate] footer{margin-top:10px}[data-nodate] .x-acts{padding-top:0;border:0}
+[data-tight] .x-film{flex:0 1 auto;aspect-ratio:auto;height:56.25cqw;min-height:44cqw}[data-tight][data-fit]{padding-block:12px}[data-tight] .x-text{margin-block:8px 10px}
+[data-tiny] .x-film{min-height:80px}
+@container(max-width:330px){.x-acts ul{gap:9px}.x-acts li{gap:4px}[data-slot=x-post] .x-open{padding:0 11px;gap:6px;font-size:14px}}
+/* X's own embed, when it was asked for */
+.x-real{position:absolute;inset:0 0 72px;overflow:auto;padding:0 6px;background:var(--x-bg);opacity:0;pointer-events:none;scrollbar-width:none}[data-real] .x-real{opacity:1;pointer-events:auto}[data-real]>:not(.x-real,footer){visibility:hidden}
+
+/* ---------- the same idea on its own page. space.css places the three parts; these are their sizes ---------- */
+[data-at=page] .device-card{flex:none;width:min(480px,100%);border:1px solid var(--border)}[data-at=page] .device-card:has(.device-pic){border:0;overflow:visible}
+[data-at=page] .device-pic{align-items:flex-start;height:auto}[data-at=page] .device-shot{width:min(100%,calc(74svh*var(--r)))}[data-at=page] figcaption{height:auto;min-height:var(--cap);padding-top:12px;text-align:left;white-space:normal;text-wrap:pretty}
+[data-at=page] .device-say{height:auto;padding:0}[data-at=page] .device-say h1{font:800 clamp(34px,4.05vw,64px)/.96 var(--font-sans);letter-spacing:-.045em}[data-at=page] .device-say small{margin-top:10px;font-size:17px}[data-at=page] .device-turn{grid-area:auto/1;justify-self:start;margin-top:16px}
+[data-at=page] .device-dock{flex-direction:column;align-items:stretch;max-width:480px}[data-at=page] .device-dock>*{flex:none}[data-at=page] .device-state{flex:none!important;padding:0}
+
+/* ---------- the words ---------- */
+.words{z-index:19;background:var(--background)}
+.words a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 6px;margin:0 -6px;font:750 20px/1 var(--font-sans);letter-spacing:-.03em;text-decoration:none;color:var(--muted-foreground)}
+.words a[aria-current]{color:var(--foreground)}.words a[aria-current]::before{content:"";width:20px;height:20px;margin-right:7px;background:var(--eye) center/contain no-repeat}
+@media(hover:hover){.words a:hover{color:var(--foreground)}}
+@media(min-width:861px){.words{position:sticky;top:var(--top)}:root[data-words-stuck] .words{box-shadow:0 1px 0 var(--border)}}
+
+/* ---------- the feed ---------- */
+/* the closing line passes over the words as it comes up, so they never stand on top of it */
+#feed-end{position:relative;z-index:19;background:var(--background)}
+#feed{padding-bottom:0}#home .row{max-width:calc(var(--sum)*92svh)}
+/* a neighbour with one more line under it must not stretch this picture */
+#feed .t>.pic{flex:none}
+/* what a job on this idea is doing. Words only */
+.t-badge{position:absolute;left:10px;top:10px;width:auto!important;height:30px!important;display:flex;align-items:center;padding:0 12px;border-radius:15px;background:rgb(10 10 10/.78);color:#FAFAFA;font:650 14px/1 var(--font-sans)}
+/* the way in, as a quiet tile of the same height as its neighbours */
+.home-join{position:relative;flex:calc(var(--r)*10) 1 calc(var(--r)*10px);min-width:0;container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:46px;overflow:clip;background:var(--secondary)}
+.home-join h3{padding:6.5cqw 6cqw 0;font:800 14cqw/.94 var(--font-sans);letter-spacing:-.05em;word-spacing:.05em}
+.home-join .critter{position:absolute;right:5cqw;bottom:max(76px,20cqw);width:auto;height:46%}
+.home-join [data-slot=button]{margin:0 5cqw 5cqw}
+.home-end{display:grid;justify-items:center;gap:26px;padding:clamp(64px,8vw,110px) 20px;text-align:center}.home-end h2{font:800 clamp(34px,4.4vw,64px)/1 var(--font-sans);letter-spacing:-.048em;text-wrap:balance;word-spacing:.05em}
+
+/* ---------- smaller screens ---------- */
+@media(max-width:1199px){.home-top{grid-template-columns:minmax(0,1fr) 480px}#next{display:none}}
+@media(max-width:1000px){.home-top{grid-template-columns:minmax(0,1fr) minmax(0,480px)}.device{width:100%}.home-say h1{font-size:clamp(38px,5vw,48px)}}
+@media(max-width:860px){
+  /* the headline on one line, then the same two lines as on a computer. The tabs' room is kept whether or not they are there, so the first words of the feed show under the device and nothing moves when the tabs slide in. The room is the same whether or not the offer is there, and the device ends 16px above the fold */
+  .home-top{--say:calc(min(7.7vw,52px) + 58px);display:block;padding:0 12px 16px}
+  .home-say{height:var(--say);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:9px;text-align:center}
+  .home-say h1{font-size:min(7.7vw,52px);line-height:.94;white-space:nowrap}.home-say p{margin-top:5px;font-size:16px;line-height:1.2}
+  .device{width:100%;max-width:480px;margin-inline:auto;height:clamp(410px,calc(100svh - var(--top) - 62px - env(safe-area-inset-bottom) - var(--say) - 16px),772px)}
+  .words{height:56px}/* as tall as the picture beside it, with the same room under it for a name */
+  .home-join{align-self:flex-start;aspect-ratio:var(--r);margin-bottom:0}.home-join h3{font-size:15cqw}.home-join [data-slot=button]{padding-inline:8px;font-size:16px}.home-join .critter{height:40%}
+  /* rows here are dealt in twos already, so nothing wraps, and two small ones never fall onto two rows */
+  #feed :is(.t,.home-join){flex-basis:calc(var(--r)*10px)}#feed .row{flex-wrap:nowrap}
+  .device-say :is(h1,h2){font-size:17px}.device-say small{font-size:14px}
+  /* the sentence about the job needs the whole width */
+  .device:has([data-state=waiting],[data-state=making],[data-state=sent]) .device-turn{display:none}.device-state b{font-size:15px}.device-state small{font-size:13px;line-height:1.2}
+  .device-dock>[data-size=default]{padding-inline:12px;font-size:15px}
+  /* a sentence and two buttons don't fit on one line: the sentence stands above, and the row below keeps its arrow */
+  .device .device-dock:is([data-state=sent],[data-state=failed]){flex-wrap:wrap}.device .device-dock:is([data-state=sent],[data-state=failed])>.device-state{order:-1;flex:0 0 100%!important;padding:2px 10px 4px}.device .device-dock:is([data-state=sent],[data-state=failed])>[data-size=default]{flex:1}
+  .device .device-dock{gap:7px}
+}
+@media(max-height:720px){
+  .device-say{height:44px}.device-say :is(h1,h2){font-size:18px}.device-say small{display:none}.device-turn{grid-row:1}.device-pic{--cap:26px}.device-pic figcaption{font-size:13px}
+  .device-turn{height:44px;background:none;padding:0 4px}.device-turn span{padding:9px 12px;border-radius:12px;background:var(--secondary)}.device-turn img{display:none}.device-turn:hover{background:none}
+}
+@media(max-width:860px) and (max-height:720px){.device-say{padding-inline:8px 0}.device-say :is(h1,h2){font-size:16px}.device-dock>[data-size=default]{padding-inline:10px;font-size:14px}}
+/* too narrow for the line under a picture, so it takes two */
+@media(max-width:379px){.device .device-dock>[data-size=lg]{--_g:7px;padding-inline:8px;font-size:16px}.device .device-pic{--cap:44px}.device .device-pic figcaption{padding-top:8px;white-space:normal;text-wrap:balance}}
+@media(prefers-reduced-motion:reduce){.device-eyes g{transition:none}}

@@ -1,6 +1,7 @@
 /* Pieces every area shares. HTML in, behaviour through data attributes, so a page stays a string and one listener. */
-import { $, $$, esc, icon, button, dialog, toast, calm, credits, critter } from '../js/lib.js';
+import { $, $$, esc, icon, button, dialog, toast, calm, credits, critter, guard } from '../js/lib.js';
 import * as S from './state.js';
+import * as G from '../js/go.js'; /* only inside functions: the two import each other */
 
 /* The top of a page. One big line, and at most one main action. */
 export const head = (title, { line = '', act = '', tabs = '', back = '' } = {}) => `<header class="a-head">${back ? `<a class="a-back" href="${back}" aria-label="Back">${icon('back')}</a>` : ''}<div><h1 class="t-head" tabindex="-1">${title}</h1>${line ? `<p class="t-body">${line}</p>` : ''}</div>${act ? `<div class="a-act">${act}</div>` : ''}</header>${tabs}`;
@@ -26,14 +27,14 @@ export function menu(b, list, { label = 'More' } = {}) {
   m.addEventListener('toggle', e => { if (e.newState === 'closed') { m.remove(); if (document.activeElement === document.body) b.focus(); } });
   m.addEventListener('click', e => { const i = e.target.closest('[data-i]')?.dataset.i; if (i == null) return; m.hidePopover(); b.focus(); list[i][2]?.(); });
   m.addEventListener('keydown', e => { const l = $$('[role=menuitem]', m), i = l.indexOf(document.activeElement); if (e.key === 'ArrowDown') l[(i + 1) % l.length].focus(); else if (e.key === 'ArrowUp') l.at(i < 1 ? -1 : i - 1).focus(); else return; e.preventDefault(); });
-  $('[role=menuitem]', m)?.focus({ focusVisible: false }); return m;
+  ($('[aria-current]', m) || $('[role=menuitem]', m))?.focus({ focusVisible: false }); return m;
 }
 /* Are you sure. Resolves true or false. Only for things that can't be undone. */
 export const sure = (title, { line = '', yes = 'Yes, do it', no = 'Keep it', who = 'cat-shy', ic = 'x' } = {}) => new Promise(ok => { let v = false; const d = dialog(`<div class="a-sure">${critter(who)}<div><h2 class="t-title">${title}</h2>${line ? `<p class="t-body">${line}</p>` : ''}<div class="duo">${button(ic, yes, { act: 'yes' })}${button('back', no, { act: 'close', variant: 'secondary' })}</div></div></div>`, { kind: 'a-small', label: title, onclose: () => ok(v) }); $('[data-act=yes]', d).onclick = () => { v = true; d.close(); }; });
 /* Ask for one line of text. Resolves the text or ''. */
-export const askFor = (title, { value = '', hint = '', yes = 'Save' } = {}) => new Promise(ok => { let v = ''; const d = dialog(`<form class="a-ask" method="dialog"><h2 class="t-title">${title}</h2>${input('ask', { value, hint, attrs: 'maxlength="60" required autocomplete="off"' })}<div class="duo"><button data-slot="button" data-size="lg" data-variant="default">${icon('check')}<span>${yes}</span></button></div></form>`, { kind: 'a-small', theme: 'dark', label: title, onclose: () => ok(v) }); const i = $('#ask', d); i.select(); $('form', d).onsubmit = e => { if (!i.value.trim()) return e.preventDefault(); v = i.value.trim(); }; });
+export const askFor = (title, { value = '', hint = '', yes = 'Save' } = {}) => new Promise(ok => { let v = ''; const d = dialog(`<form class="a-ask" method="dialog"><h2 class="t-title">${title}</h2>${input('ask', { value, hint, attrs: 'maxlength="60" required autocomplete="off"' })}<div class="duo"><button data-slot="button" data-size="lg" data-variant="default">${icon('check')}<span>${yes}</span></button></div></form>`, { kind: 'a-small', label: title, onclose: () => ok(v) }); const i = $('#ask', d); i.select(); $('form', d).onsubmit = e => { if (!i.value.trim()) return e.preventDefault(); v = i.value.trim(); }; });
 /* A wall of pictures, whole shapes, no cropping. tile(item) may add HTML after the picture. */
-export const tile = (i, { href = '', more = '', pick = null } = {}) => `<figure class="a-tile" style="--r:${i.r || 1}" data-id="${i.id}"><${href ? `a href="${href}"` : 'button type="button" data-open'} class="pic" aria-label="${esc(i.title)}">${i.src ? `<img src="${i.src}" alt="" loading="lazy" decoding="async">` : ''}${i.film ? `<video data-hover="${i.film}" muted loop playsinline preload="none"></video>` : ''}</${href ? 'a' : 'button'}>${pick == null ? '' : `<button type="button" class="a-pick" data-slot="checkbox" role="checkbox" aria-checked="${pick}" data-state="${pick ? 'checked' : 'unchecked'}" aria-label="Pick ${esc(i.title)}"></button>`}${more}</figure>`;
+export const tile = (i, { href = '', more = '', pick = null } = {}) => `<figure class="a-tile" style="--r:${i.r || 1}" data-id="${i.id}"><${href ? `a href="${href}"` : 'button type="button" data-open'} class="pic" aria-label="${esc(i.title)}">${i.src ? `<img src="${i.src}" alt="" loading="lazy" decoding="async">` : ''}${i.film ? `<video data-hover="${i.film}" muted loop playsinline preload="none"></video><i class="a-film">${icon('play')}</i>` : ''}</${href ? 'a' : 'button'}>${pick == null ? '' : `<button type="button" class="a-pick" data-slot="checkbox" role="checkbox" aria-checked="${pick}" data-state="${pick ? 'checked' : 'unchecked'}" aria-label="Pick ${esc(i.title)}"></button>`}${more}</figure>`;
 export const wall = (html, cls = '') => `<div class="a-wall ${cls}">${html}</div>`;
 /* films in a wall play while the pointer or the keyboard is on them */
 export function hoverFilms(box) {
@@ -55,9 +56,15 @@ export const chooseFiles = (o = {}) => new Promise(ok => { const i = Object.assi
 export const choose = (o = {}) => import('./library/picker.js').then(m => m.choose(o)).catch(() => chooseFiles(o));
 /* Opens one thing big, with everything you can do to it. */
 export const open = (id, ids) => import('./library/viewer.js').then(m => m.open(id, ids));
-/* One job as a tile: waiting, making, failed, stopped. */
-export const jobTile = j => `<figure class="a-tile a-job" style="--r:${[].concat(j.make)[0]?.r || 1}" data-job="${j.id}" data-state="${j.state}"><div class="pic" data-theme="${j.state === 'failed' ? 'light' : 'yellow'}">${j.state === 'failed' ? `<b>That broke.</b><small>Your credits are back.</small>${button('again', 'Try again', { size: 'sm', act: 'job-again' })}` : j.state === 'stopped' ? `<b>Stopped.</b><small>Your credits are back.</small>${button('again', 'Start again', { size: 'sm', act: 'job-again' })}` : `<b>${j.state === 'waiting' ? 'In line' : j.late ? 'Still going' : 'Making it'}</b><div data-slot="progress" role="progressbar" aria-label="${esc(j.title)}" aria-valuenow="${Math.round(j.p * 100)}"><div data-slot="progress-indicator" style="width:${j.p * 100}%;transform:none"></div></div>${button('x', 'Stop', { size: 'sm', variant: 'ghost', act: 'job-stop' })}`}</div></figure>`;
-/* Put once on a page that shows jobTile: handles stop and try again. again(job) starts a new one. */
-export const jobKeys = (box, again) => box.addEventListener('click', e => { const id = e.target.closest('[data-job]')?.dataset.job, a = e.target.closest('[data-act]')?.dataset.act; if (!id) return; if (a === 'job-stop') S.stop(id); if (a === 'job-again') { const j = S.job(id); S.forget(id); again ? again(j) : S.start({ ...j, id: undefined, state: undefined, p: 0, at: undefined, timer: undefined, made: undefined }); } });
+/* One job as a tile, in the words of S.say. An idea's job (it has a key) can also be waiting for a yes in the person's chat. */
+const AGAIN = { again: 'again', stop: 'x' };
+const jobSays = j => j.state === 'stopped' ? { line: 'Stopped.', sub: j.cost ? 'Your credits are back.' : '', acts: [{ act: 'again', text: 'Start again', main: true }] } : S.say(j);
+export const jobTile = j => { const w = jobSays(j), live = ['waiting', 'making'].includes(j.state); return `<figure class="a-tile a-job" style="--r:${j.key ? 1.25 : [].concat(j.make)[0]?.r || 1}" data-job="${j.id}" data-state="${j.state}"><div class="pic">${j.key ? `<small>${esc(j.title)}</small>` : ''}<b>${esc(w.line)}</b>${j.state === 'sent' || !live ? w.sub ? `<small>${esc(w.sub)}</small>` : '' : ''}${live ? `<div data-slot="progress" role="progressbar" aria-label="${esc(j.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(j.p * 100)}"><div data-slot="progress-indicator" style="width:${j.p * 100}%;transform:none"></div></div>` : ''}${w.acts.map(a => button(j.key ? '' : AGAIN[a.act] || '', a.text, { size: 'sm', variant: 'secondary', act: 'job-' + a.act, attrs: j.key ? 'style="min-height:44px;flex:none"' : '' })).join('')}</div></figure>`; };
+/* Put once on a page that shows jobTile: handles every button on it. again(job) starts a new one; ideas always go through js/go.js. */
+export const jobKeys = (box, again) => box.addEventListener('click', e => {
+  const id = e.target.closest('[data-job]')?.dataset.job, a = e.target.closest('[data-act^=job-]')?.dataset.act.slice(4), j = id && a && S.job(id); if (!j) return; if (e.detail) queueMicrotask(() => guard(box)); /* the buttons change under the pointer, and a second press is not for the new ones */
+  if (a === 'forget') return S.forget(id); if (j.key) return G.act(a, j); if (a === 'stop') return S.stop(id);
+  if (a === 'again') { S.forget(id); again ? again(j) : S.start({ ...j, id: undefined, state: undefined, p: 0, at: undefined, timer: undefined, made: undefined, paid: undefined, free: undefined }); }
+});
 export const cost = n => n ? `<span class="n">${credits(Math.ceil(n))}</span>` : '';
 export { S };

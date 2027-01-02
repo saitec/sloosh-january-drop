@@ -1,0 +1,39 @@
+/* The door: signing in, over the page you are on. One narrow sheet, the same on every page and in both themes. */
+.sheet.is-door{width:min(440px,calc(100vw - 24px));padding:28px;border-radius:var(--radius-tile);display:block;min-height:0}
+/* the sheet about credits takes its place now and then, so both stand on the same ground */
+.sheet:is(.is-door,.is-short){background:var(--popover)}:root:not([data-theme=light]) :is(.is-door,.is-short){--secondary:var(--input);--accent:var(--s-line)}
+.door-in h2{font:800 34px/1.02 var(--font-sans);letter-spacing:-.045em;word-spacing:.05em;text-wrap:balance;padding-right:44px;outline:0}
+.door-line{margin-top:10px;font:500 17px/1.4 var(--font-sans);color:var(--muted-foreground);text-wrap:pretty}.door-line b{color:var(--foreground);font-weight:600;overflow-wrap:anywhere}.door-line+.door-line{margin-top:4px;font-size:15px;text-wrap:balance}
+/* what they are about to make */
+.door-idea{display:flex;align-items:center;gap:14px;margin-bottom:22px;padding-right:48px}.door-idea+h2{padding-right:0}
+.door-idea img{width:92px;height:62px;object-fit:cover;border-radius:13px;flex:none;background:var(--muted)}
+.door-idea p{display:flex;flex-direction:column;gap:3px}.door-idea b{font:700 17px/1.2 var(--font-sans);letter-spacing:-.02em;text-wrap:balance}.door-idea span{font:500 15px/1.35 var(--font-sans);color:var(--muted-foreground)}
+.door-in .duo{margin-top:22px}.door-in form{margin:0}
+.door-in form .duo{margin-top:8px}
+.agents [role=menuitem]:not(:hover,:focus){background:none}
+/* fields: label, then the box, then the one line that answers */
+.door-label{display:block;margin:16px 0 8px;font:650 15px/1.2 var(--font-sans)}
+.door-in [data-slot=input-group]{height:56px;border-radius:18px;padding-right:6px}.door-in [data-slot=input-group-addon]{padding:0}.door-in [data-slot=input-group-addon] button{--_h:44px;--_r:12px}
+.door-in [data-slot=input-group] input{height:100%;padding-left:18px;font:550 17px/1 var(--font-sans);outline:0}
+.door-in [data-slot=input-group]:has([aria-invalid=true]){border-color:var(--destructive)}
+.door-note{min-height:1.4em;margin-top:8px;font:600 15px/1.4 var(--font-sans);color:var(--foreground)}.duo .door-note:empty{display:none}
+/* the line has its own room, so the sheet does not jump when it speaks. Beside the word Email that room was there already */
+.door-in [data-form=email]{position:relative}.door-in [data-form=email] .door-note{position:absolute;right:0;top:0;margin:0;min-height:0;max-width:calc(100% - 52px);font-size:14px;line-height:18px;text-align:right}
+.door-in form:has([aria-invalid=true]) .door-note{color:var(--destructive)}
+.door-in .otp{margin-top:22px}.door-in .otp>div{flex:1;width:auto}.door-in .otp:has(input:disabled){opacity:.42}
+.door-two{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.door-two small{font:600 14px/1 var(--font-sans);font-variant-numeric:tabular-nums;min-width:1.2em}.door-two small:empty{display:none}
+@media(prefers-reduced-motion:no-preference){.is-door[open] .door-in>*{animation:s-fade var(--move) var(--ease)}}
+/* on a phone it stands on the bottom edge, under the thumb */
+@media(max-width:860px){
+  .door-idea{padding-right:44px}.door-idea img{width:76px;height:56px}
+  .sheet:is(.is-door,.is-short){margin:auto auto 0;width:min(480px,100vw);padding:28px 20px calc(28px + env(safe-area-inset-bottom));border-radius:var(--radius-tile) var(--radius-tile) 0 0}
+}
+@media(max-width:860px) and (prefers-reduced-motion:no-preference){.sheet:is(.is-door,.is-short)[open]:not([data-swap]){animation:s-d .3s var(--ease)}}
+/* #connect says the same things on a whole page */
+.door-con{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,96px);align-items:center;padding:clamp(24px,5vw,72px) var(--pad)}
+.door-con h1{max-width:9ch;margin-bottom:clamp(24px,4vw,56px)}
+.door-how{display:flex;flex-direction:column;gap:14px;padding:clamp(22px,3vw,40px);border-radius:var(--radius-tile);background:var(--card);box-shadow:0 0 0 1px var(--border)}
+.door-how h2{font-size:clamp(34px,3.4vw,52px);letter-spacing:-.045em;text-wrap:balance}.door-how .t-body{color:var(--muted-foreground)}.door-how .duo{margin-top:8px}.door-how .duo [data-size=default]{justify-content:center}
+.door-how .msg pre{background:var(--muted);color:var(--foreground);font-size:15px}
+.door-ware{border-top:1px solid var(--border)}
+@media(max-width:860px){.door-con{grid-template-columns:1fr;gap:20px;padding-top:24px}.door-con h1{max-width:none}}

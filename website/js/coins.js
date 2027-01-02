@@ -4,7 +4,7 @@ export const title = () => 'Creator coins';
 const WHO = ['Jules', 'Nina', 'Leo', 'Sam'];
 export function render(el) {
   let gone = false, coin = null; const got = [];
-  el.innerHTML = `<div class="co" data-theme="yellow"><section class="co-a"><h1 class="t-shout" tabindex="-1" data-say aria-live="polite">You made this.</h1><div class="co-w"><img src="${media('popup')}.webp" alt="Your Space, a pop-up book"></div></section><section class="co-b"><div class="co-c" data-coin><img src="coin/img/coin-hero.webp" alt=""></div><p class="t-head"><span data-n>0</span> earned</p><p class="t-title">Who remixes it next?</p><div class="co-p">${WHO.map(w => button('again', w + ' remixes it', { attrs: `data-w="${w}"`, variant: 'outline' })).join('')}</div></section></div>
+  el.innerHTML = `<div class="co"><section class="co-a"><h1 class="t-shout" tabindex="-1" data-say aria-live="polite">You made this.</h1><div class="co-w"><img src="${media('popup')}.webp" alt="Your Space, a pop-up book"></div></section><section class="co-b"><div class="co-c" data-coin><img src="coin/img/coin-hero.webp" alt=""></div><p class="t-head"><span data-n>0</span> earned</p><p class="t-title">Who remixes it next?</p><div class="co-p">${WHO.map(w => button('again', w + ' remixes it', { attrs: `data-w="${w}"`, variant: 'outline' })).join('')}</div></section></div>
     <section class="co-r" data-theme="dark"><p class="t-head">New person, one coin.</p><p class="t-head">Same person, no coin.</p><p class="t-head">Credits make things. Coins count people.</p></section>`;
   need('../coin/coin.min.js').then(ok => { if (ok && !gone) { const c = $('[data-coin]', el); c.innerHTML = ''; coin = window.Coin(c); } });
   const press = e => {

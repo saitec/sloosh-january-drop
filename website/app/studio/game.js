@@ -9,7 +9,7 @@ export function game(box, { onend } = {}) {
   const say = t => { w.textContent = t; };
   const reset = () => { on = true; over = false; y = v = t = far = got = 0; sp = Math.max(230, W * .36); things = []; next = 1.1; say(''); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(step); };
   const jump = () => { if (!on) return reset(); if (y === 0) v = Math.sqrt(2 * 2300 * H * .4); };
-  const coin = (a, b, r) => { x.fillStyle = '#C97300'; x.beginPath(); x.arc(a + r * .16, b, r, 0, 7); x.fill(); x.fillStyle = '#0A0A0A'; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(a, b, r * .45, r * .66, 0, 0, 7); x.fill(); x.fillStyle = '#0A0A0A'; x.beginPath(); x.arc(a + r * .1, b, r * .26, 0, 7); x.fill(); };
+  const coin = (a, b, r) => { x.fillStyle = '#C97300'; x.beginPath(); x.arc(a + r * .16, b, r, 0, 7); x.fill(); x.fillStyle = '#FECC15'; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(a, b, r * .45, r * .66, 0, 0, 7); x.fill(); x.fillStyle = '#0A0A0A'; x.beginPath(); x.arc(a + r * .1, b, r * .26, 0, 7); x.fill(); };
   function step(n) {
     if (gone || !on) return; const dt = Math.min(.034, (n - last) / 1000); last = n; if (!seen) { raf = requestAnimationFrame(step); return; } t += dt; far += sp * dt; sp += dt * 7; v -= 2300 * dt; y = Math.max(0, y + v * dt); if (y === 0) v = 0; next -= dt; const d = D(), X = W * .13;
     if (next <= 0) { const h = d * (.36 + Math.random() * .3); things.push({ x: W + 40, w: d * .3, h }); if (Math.random() < .75) things.push({ x: W + 40 + d * .15, coin: 1, b: h + d * .75 }); else things.push({ x: W + 40 + sp * .55, coin: 1, b: d * .35 }); next = 1.05 + Math.random() * .75; }
@@ -18,8 +18,8 @@ export function game(box, { onend } = {}) {
   }
   function end() { on = false; over = true; best = Math.max(best, got); store.set('dog', best); say(`${got ? `${got} ${got > 1 ? 'coins' : 'coin'}.` : 'Ouch.'} Best ${best}. Press to go again.`); paint(); onend?.(); }
   function paint() {
-    x.clearRect(0, 0, W, H); const f = floor(), d = D(), X = W * .13; x.fillStyle = '#0A0A0A'; x.fillRect(0, f, W, 4); for (let i = 0; i < 7; i++) { const a = W - ((far * 1 + i * W / 6) % (W + 60)); x.fillRect(a, f + 11, 26, 3); }
-    for (const o of things) if (o.coin) coin(o.x, f - o.b, d * .15); else { x.beginPath(); x.roundRect(o.x, f - o.h, o.w, o.h + 2, [d * .06, d * .06, 0, 0]); x.fillStyle = '#0A0A0A'; x.fill(); x.fillStyle = '#FECC15'; x.fillRect(o.x, f - o.h * .66, o.w, o.h * .3); }
+    x.clearRect(0, 0, W, H); const f = floor(), d = D(), X = W * .13, ink = getComputedStyle(c).color; x.fillStyle = ink; x.fillRect(0, f, W, 4); for (let i = 0; i < 7; i++) { const a = W - ((far * 1 + i * W / 6) % (W + 60)); x.fillRect(a, f + 11, 26, 3); }
+    for (const o of things) if (o.coin) coin(o.x, f - o.b, d * .15); else { x.beginPath(); x.roundRect(o.x, f - o.h, o.w, o.h + 2, [d * .06, d * .06, 0, 0]); x.fillStyle = ink; x.fill(); x.fillStyle = getComputedStyle(c).getPropertyValue('--muted-foreground'); x.fillRect(o.x, f - o.h * .66, o.w, o.h * .3); }
     const p = pic(over ? 'dog-wow' : on ? 'dog-go' : 'dog'); if (p.complete && p.naturalWidth) { const h = over || !on ? d : d * .86, ww = h * p.naturalWidth / p.naturalHeight, bob = on && !y && !calm.matches ? Math.abs(Math.sin(t * 15)) * d * .06 : 0; x.save(); x.translate(X + ww / 2, f - y - bob - h / 2 + 3); if (on) x.rotate(y ? -v / 6500 : Math.sin(t * 15) * .03); x.drawImage(p, -ww / 2, -h / 2, ww, h); x.restore(); } else p.onload = paint;
     if (on || got) { x.font = `800 ${Math.min(96, H * .3)}px Outfit`; x.letterSpacing = '-4px'; x.textAlign = 'right'; x.fillText(got, W - 20, Math.min(96, H * .3) * .9 + 8); }
   }

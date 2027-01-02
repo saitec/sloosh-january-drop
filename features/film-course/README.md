@@ -77,7 +77,6 @@ tools/
   serve.mjs        a small server for looking at the site
   check.mjs        uses the site like a visitor and says what broke
   shots.mjs        takes every picture on this page again
-  front.html       sends the bare address on to the course
 pictures/          the pictures, GIFs and film on this page
 ```
 
@@ -104,9 +103,9 @@ pictures/          the pictures, GIFs and film on this page
 3. If something broke, it says so in one sentence and the change waits.
 4. You merge. The site updates itself, and the robot opens the live address to make sure it answers.
 
-It only watches this folder. Work on the rest of the January drop never touches the course, and the course never publishes the rest of the drop.
+The check only watches this folder. The live address holds two things: the new Sloosh site at the top, and the course in `film-course/`. `tools/live.sh` at the top of the repo puts both there together.
 
-The first time, someone who owns the repository has to switch it on: **Settings**, **Pages**, then under **Source** pick **GitHub Actions**.
+If the address says 404, someone who owns the repository has to switch it on once: **Settings**, **Pages**, **Deploy from a branch**, then `gh-pages` and `/ (root)`.
 
 ### Undo
 

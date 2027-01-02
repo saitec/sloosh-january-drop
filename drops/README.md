@@ -4,7 +4,7 @@ Every two weeks, Sloosh gets something new that a brand or a marketer would noti
 
 | Drop | What is in it | Where it stands |
 |---|---|---|
-| [January 2027](2027-01-january/) | A simpler way in, Spaces Remix, Sloosh in any chat, 105 skills, the new Warehouse, creator coins, Shell, the film course | Being finished |
+| [January 2027](2027-01-january/) | A new home page, a simpler way in, Spaces Remix, Sloosh in any chat, 105 skills, the new Warehouse, creator coins, Shell, the film course. [What each team does](2027-01-january/teams.md) | Being finished. Proposed for 19 January |
 
 A **feature** is a thing we build. It lives in [`features/`](../features/) and stays there for good. A **drop** is a date and a list of features that go out together. So a drop folder holds the story, the order and the pictures, and never any code.
 

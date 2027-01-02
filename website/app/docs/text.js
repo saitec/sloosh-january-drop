@@ -12,7 +12,7 @@ const DRAW = {
   s: (l, tick) => `<ol class="dc-s"${tick ? ' data-tick' : ''}>${l.map((x, i) => tick ? `<li><button type="button" role="checkbox" aria-checked="false" aria-labelledby="step-${i}" data-step="${i}"><i aria-hidden="true">${i + 1}</i></button><span id="step-${i}">${fmt(x)}</span></li>` : `<li><i aria-hidden="true">${i + 1}</i><span>${fmt(x)}</span></li>`).join('')}</ol>`,
   l: l => `<dl class="dc-l">${l.map(([a, b]) => `<div><dt>${fmt(a)}</dt><dd>${fmt(b)}</dd></div>`).join('')}</dl>`,
   c: code, t: table,
-  d: k => `<div class="dc-d" data-theme="yellow" data-demo="${k}"></div>`,
+  d: k => `<div class="dc-d" data-demo="${k}"></div>`,
   tabs: (label, l) => `<div class="dc-tabs" data-tabs><div data-slot="tabs-list" role="tablist" aria-label="${esc(label)}">${l.map(([n], i) => `<button type="button" role="tab" data-slot="tabs-trigger" id="tab-${slug(label + n)}" aria-controls="pan-${slug(label + n)}" aria-selected="${!i}" data-state="${i ? 'inactive' : 'active'}" tabindex="${i ? -1 : 0}">${esc(n)}</button>`).join('')}</div>${l.map(([n, b], i) => `<div role="tabpanel" id="pan-${slug(label + n)}" aria-labelledby="tab-${slug(label + n)}"${i ? ' hidden' : ''}>${draw(b)}</div>`).join('')}</div>`,
   go: (ic, t, h) => `<p class="dc-go">${button(ic, t, { href: h })}</p>`
 };
