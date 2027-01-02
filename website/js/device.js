@@ -3,7 +3,7 @@
 import { $, esc, button, store, still } from './lib.js';
 import { DECK, find, title } from './spaces.js';
 import * as S from '../app/state.js';
-import { mount, mounted } from './idea.js';
+import { mount, mounted, small } from './idea.js';
 import { held } from './go.js';
 
 const LAST = DECK.length, EYES = '<svg class="device-eyes" viewBox="0 0 80 44" aria-hidden="true"><ellipse cx="21" cy="22" rx="19" ry="21" fill="#fff"/><ellipse cx="59" cy="22" rx="19" ry="21" fill="#fff"/><g fill="#0A0A0A"><ellipse cx="21" cy="22" rx="8" ry="9.5"/><ellipse cx="59" cy="22" rx="8" ry="9.5"/></g></svg>';
@@ -22,7 +22,7 @@ function draw(i) {
 }
 function upNext() {
   const box = $('#next'), l = DECK.slice(at + 1, at + 6).map(find); if (!box) return;
-  box.innerHTML = l.length ? `<h2>Up next</h2>${l.map(s => `<button type="button" data-k="${s.k}"><img src="media/${s.done?.brand ? s.done.m : s.m}.webp" width="84" height="56" alt=""><span><b>${esc(title(s))}</b>${S.isFree(s) ? '<small>Free</small>' : ''}</span></button>`).join('')}` : '';
+  box.innerHTML = l.length ? `<h2>Up next</h2>${l.map(s => `<button type="button" data-k="${s.k}"><img src="media/${s.done?.brand ? s.done.m : s.m}.webp" width="84" height="56" alt=""><span><b>${esc(title(s))}</b><small>${S.isFree(s) ? 'Free' : s.src ? '@' + esc(s.src.at) : esc(small(s))}</small></span></button>`).join('')}` : '';
 }
 
 /* ---------- moving ---------- */

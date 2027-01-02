@@ -19,7 +19,8 @@ const START = root.dataset.start || 'home'; /* the page you get with no # */
 let now = '', cleanup = null, clicked = null, turn = 0, drawnIn = null, visited = 1, entering = false, shownAt = null;
 
 /* #name/arg?state */
-const parse = () => { const [path, query = ''] = (location.hash.slice(1) || START).split('?'), [name, ...rest] = decodeURIComponent(path || START).split('/'); return { name: name === 'home' || name === 'door' || PAGES[name] ? name : 'lost', arg: rest.join('/'), query, was: name }; };
+const plain = t => { try { return decodeURIComponent(t); } catch { return t; } }; /* a stray % is only a stray % */
+const parse = () => { const [path, query = ''] = (location.hash.slice(1) || START).split('?'), [name, ...rest] = plain(path || START).split('/'); return { name: name === 'home' || name === 'door' || PAGES[name] ? name : 'lost', arg: rest.join('/'), query, was: name }; };
 const mark = name => { const at = /^(pricing|plans)$/.test(name) ? S.signedIn() ? 'you' : 'plans' : HOMES[name] || name; $$('[data-nav]').forEach(a => a.dataset.nav === at ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); };
 const openDoor = o => import('./door.js').then(m => m.openDoor(o)), device = () => import('./device.js');
 
@@ -49,7 +50,11 @@ async function route({ keep = false } = {}) {
   const first = !now, before = now.split('/')[0], lastPiece = before === 'space' ? now.slice(6).split('?')[0] : '', isHome = show === 'home';
   const from = clicked, back = !first && !!history.state?.in, place = history.state, stood = scrollY; clicked = null;
   const mod = isHome ? null : await PAGES[show]().catch(e => { console.error(e); return null; }); if (me !== turn) return;
-  if (!isHome && !mod) { location.hash = 'broken'; return; }
+  if (!isHome && !mod) {
+    /* no way to fetch it: stay on the page that is showing. Broken is for a page that came and fell over */
+    const off = !navigator.onLine || root.hasAttribute('data-offline'); if (!off && show !== 'broken' && await PAGES.broken().catch(() => null)) { location.hash = 'broken'; return; }
+    if (me !== turn) return; toast(off ? 'You’re offline. Try again when you’re back.' : 'That page didn’t load. Try again.'); if (now) return history.replaceState(history.state, '', shownAt); location.replace('#home'); return;
+  }
   root.toggleAttribute('data-moving', true); if (!first) delete root.dataset.fresh;
   if (!keep) $$('dialog[open]').forEach(d => d.close('left'));
   const swap = () => {
@@ -78,13 +83,17 @@ async function route({ keep = false } = {}) {
   if (first) { if (store.get('door', null) && await import('./door.js').then(m => m.resumeDoor()).catch(() => false)) return; if (history.state?.sheet) { const { sheet, ...rest } = history.state; history.replaceState(rest, ''); } }
   if (gate && !(keep && $('dialog[open]'))) {
     const at = q.get('at') || undefined, idea = /^(site|send)$/.test(at) || q.get('k') ? find(q.get('k') || DECK[0]) : undefined;
-    openDoor({ out: gate, at, idea, agent: q.get('agent') || undefined, then: idea ? undefined : name === 'door' ? () => settled(() => location.replace('#home')) : () => { if (drawnIn !== S.signedIn()) redraw(); } });
+    openDoor({ out: gate, at, idea, email: q.get('email') || undefined, agent: q.get('agent') || undefined, then: idea ? undefined : name === 'door' ? () => settled(() => location.replace('#home')) : () => { if (drawnIn !== S.signedIn()) redraw(); } });
   }
 }
 function redraw() { now = now && ' '; route({ keep: true }); }
 /* Pages that are somebody's own draw again when that somebody comes or goes, here or in another tab. */
 const flipped = () => { if (!entering && !root.hasAttribute('data-moving') && drawnIn !== null && drawnIn !== S.signedIn()) { const { name } = parse(); mark(name === 'door' ? 'home' : name); if (name !== 'door' && (GATED[name] || HOMES[name] === 'library' || name === 'library')) redraw(); else drawnIn = S.signedIn(); } };
 S.on('user', flipped); S.on('plan', flipped);
+/* Open it is the next press, so the Library is here before it is asked for, even if the connection goes */
+/* what was just made is fetched once, so it opens offline too */
+const kept = new Set(); S.on('jobs', j => { if (j?.state !== 'done') return; for (const i of S.items().slice(0, 3)) for (const f of [i.src, i.film]) if (f && !/^(data|blob):/.test(f) && !kept.has(f)) { kept.add(f); fetch(f).catch(() => kept.delete(f)); } });
+let shelf = null; S.on('jobs', () => { if (!shelf && S.jobs().some(S.isLive)) shelf = Promise.all([PAGES.library(), import('../app/library/viewer.js'), import('../app/library/up.js')]).catch(() => { shelf = null; }); });
 addEventListener('hashchange', () => { visited++; route(); });
 
 /* ---------- pressing things ---------- */
@@ -136,7 +145,7 @@ loaded.then(() => idle(async () => {
   addEventListener('sloosh:theme', () => mini.tone?.(tone()));
   /* no layout reads while the page moves: the film's place is measured once, when it starts */
   films.looking(t => { if (!t || !mini.look) return; const r = t.getBoundingClientRect(); mini.look(r.left + r.width / 2, r.top + r.height / 2); });
-  const net = navigator.connection; if (!still() && !net?.saveData && !/2g|3g/.test(net?.effectiveType || '')) setTimeout(() => import('./alive.js'), 500);
+  const net = navigator.connection; if (!still() && !net?.saveData && !/2g|3g/.test(net?.effectiveType || '')) setTimeout(() => import('./alive.js').catch(() => {}), 500);
 }));
 
 const seenAs = () => $$('[data-act=preview]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === S.plan())); S.on('user', seenAs);
@@ -153,4 +162,9 @@ history.scrollRestoration = 'manual';
 if (parse().name === 'space' && !history.state) { const h = location.hash; history.replaceState({ in: 1 }, '', '#home'); history.pushState({ in: 1 }, '', h); }
 /* The address #home is also the id of the page, and the browser would start Tab there. Start it at the very top, where the way past the header is. */
 loaded.then(() => setTimeout(() => { if (homeEl.hidden || ![document.body, homeEl].includes(document.activeElement)) return; const top = document.createElement('i'); top.tabIndex = -1; document.body.prepend(top); top.focus({ preventScroll: true }); top.remove(); }));
-looks(); home.start(); frame.start(); seenAs(); route(); root.classList.add('up');
+/* A press from before this file was here, kept by the small script in index.html, happens now. Once, and only if they are still on that page. */
+function catchUp() {
+  const h = window.HELD; window.HELD = null; $$('[data-held]').forEach(b => b.removeAttribute('data-held')); if (!h || h.at !== location.hash || $('dialog[open]')) return;
+  if (h.what === '[data-do="make"]' && h.k) import('./go.js').then(g => g.go({ k: h.k, late: true })); else $$((h.in ? '#device ' : '') + h.what).find(b => b.checkVisibility())?.click();
+}
+looks(); home.start(); frame.start(); seenAs(); route().then(catchUp); root.classList.add('up');

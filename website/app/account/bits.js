@@ -1,16 +1,23 @@
 /* Pieces only the account pages use. */
-import { $, $$, esc, icon, button, critter } from '../../js/lib.js';
+import { $, $$, esc, icon, button, critter, leave } from '../../js/lib.js';
 import { find, title } from '../../js/spaces.js';
-import { go, held } from '../../js/go.js';
+import { go, held, act } from '../../js/go.js';
+import * as S from '../state.js';
 export { $, $$, esc, icon, button, critter };
 export const by = (ic, text, what, { variant = 'secondary', size = 'lg', attrs = '' } = {}) => button(ic, text, { variant, size, attrs: `data-do="${what}" ${attrs}` });
 /* one animal, one line, one or two ways on */
 export const stop = (who, line, act = '', more = '') => `<section class="ac-stop"><div><h1 class="t-shout" tabindex="-1">${line}</h1>${more ? `<p class="t-title">${more}</p>` : ''}<div class="duo">${act}</div></div>${critter(who)}</section>`;
 export const signIn = line => stop('cat-up', line, button('', 'Sign in', { act: 'door' }));
-/* after paying: straight back to the idea they wanted, if they wanted one */
-const wanted = () => { const w = held(); return w && find(w.k); };
-export const onward = () => { const s = wanted(); return s ? by('wand', `Make ${title(s)}`, 'onward', { variant: 'default' }) : button('eye', 'Find an idea', { href: '#home' }); };
-export const goOn = () => { const w = held(); if (w) go({ k: w.k, how: w.how, agent: w.agent }); };
+/* After paying: straight back to the idea they wanted, if they wanted one. An idea waiting in a chat may start by itself the moment the credits arrive,
+   so what the button does comes from its job: one that runs, or that finished since they asked, is never made again from here. */
+let after = null; /* kept from just before paying, because starting the idea takes the want away */
+export const remember = () => after = held();
+const wanted = w => { const s = w && find(w.k), j = s && S.jobOf(w.k); return { s, j, state: !s ? '' : S.isLive(j) ? 'live' : j?.state === 'done' && j.ended >= w.at ? 'done' : 'make' }; };
+const newest = () => { const h = held(); return h && !(after?.at >= h.at) ? h : after; };
+export const onward = (w = newest()) => { const { s, state } = wanted(w); return { '': () => button('eye', 'Find an idea', { href: '#home' }), make: () => by('wand', `Make ${title(s)}`, 'onward', { variant: 'default' }), live: () => by('eye', 'See how it is going', 'onward', { variant: 'default' }), done: () => by('eye', 'Open it', 'onward', { variant: 'default' }) }[state](); };
+export const goOn = (w = newest()) => { const { j, state } = wanted(w); if (!state) return; if (state === 'done') return act('open', j); if (state === 'live') return leave('space/' + w.k); go({ k: w.k, how: w.how, agent: w.agent }); };
+/* new words in the same place, only when they changed, and focus stays where it was */
+export const swap = (box, html) => { if (!box || box._html === html) return; const f = box.contains(document.activeElement); box._html = html; box.innerHTML = html; if (f) $('button,a', box)?.focus({ preventScroll: true }); };
 /* one ear for everything: data-do on buttons, ids on inputs and forms */
 export function listen(el, { press = {}, type = {}, send = {} }) {
   el.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && el.contains(b) && b.getAttribute('aria-busy') !== 'true') press[b.dataset.do]?.(b, e); });

@@ -12,13 +12,13 @@ const turn = p => p.getByRole('button', { name: /See it done/ }).first().click()
 const SHOTS = [
   ['home-light', D, 'light', '?v=a', []], ['home-dark', D, 'dark', '?v=a', []], ['home-done', D, 'light', '?v=a', [turn]], ['home-feed', D, 'light', '?v=a', [feed]], ['home-explore', D, 'light', '?v=b', []], ['explore-dark', D, 'dark', '?v=b', []],
   ['idea', D, 'light', '?v=a#space/x-702153', []], ['door', D, 'light', '?v=a', [door]], ['where', D, 'light', '?v=a', [door, google]], ['making', D, 'light', '?v=a', [door, google, going]], ['done', D, 'light', '?v=a', [door, google, going, done]], ['result', D, 'light', '?v=a', [door, google, going, done, open]],
-  ['library', D, 'light', '?v=a#library?as=creator', []], ['plans', D, 'light', '?v=a#plans', []],
+  ['library', D, 'light', '?v=a#library?as=creator', []], ['plans', D, 'light', '?v=a#plans', []], ['january', D, 'light', '?v=a#drop', []],
   ['phone-home', P, 'light', '?v=a', []], ['phone-home-dark', P, 'dark', '?v=a', []], ['phone-door', P, 'light', '?v=a', [door]], ['phone-explore', P, 'light', '?v=b', []], ['phone-feed', P, 'light', '?v=a', [feed]],
 ];
 const only = process.argv.slice(2);
 for (const [name, viewport, colorScheme, address, steps] of SHOTS) { if (only.length && !only.includes(name)) continue;
   const c = await b.newContext({ viewport, colorScheme, deviceScaleFactor: 2, isMobile: viewport === P, hasTouch: viewport === P }), p = await c.newPage(); p.setDefaultTimeout(20000);
-  try { await p.goto(at + address); await rest(p, 2500); for (const f of steps) await f(p); const f = path.join(tmp, name + '.png'); await p.screenshot({ path: f }); run('ffmpeg', ['-v', 'error', '-y', '-i', f, '-vf', `scale=${viewport === P ? 780 : 1800}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', path.join(out, name + '.webp')]); console.log(name); } catch (e) { console.error(name, e.message.split('\n')[0]); process.exitCode = 1; }
+  try { await p.goto(at + address); await rest(p, 3600); /* after the coin's turn */ for (const f of steps) await f(p); const f = path.join(tmp, name + '.png'); await p.screenshot({ path: f }); run('ffmpeg', ['-v', 'error', '-y', '-i', f, '-vf', `scale=${viewport === P ? 780 : 1800}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', path.join(out, name + '.webp')]); console.log(name); } catch (e) { console.error(name, e.message.split('\n')[0]); process.exitCode = 1; }
   await c.close();
 }
 /* the moving one: look, turn it over, press, sign in, wait, open */

@@ -2,20 +2,23 @@
 import { $, $$, esc, icon, button, by, face, say, isEmail, critter, sw } from './bits.js';
 import { dialog, toast, google, store, leave } from '../../js/lib.js';
 import { chooseFiles, menu, flip, input, field, readFiles } from '../ui.js';
+import { AGENTS, mark } from '../../data/agents.js';
 import * as look from './look.js';
 const said = (el, t, bad) => { const s = $('[data-said]', el); if (!s) return; s.textContent = t; s.toggleAttribute('data-bad', !!bad); };
 /* change now, and take it back when saving fails */
 const tryit = async (D, el, b, change, back, line = 'Saved.') => { change(); said(el, 'Saving'); if (await D.saving(b, 450)) said(el, line); else { back(); said(el, 'That didn’t save. Try it again.', 1); } };
 
 function profile({ el, draw, S, D }) {
-  const ways = () => D.get('ways', { google: true, code: true });
+  /* The way they came in is on for good. Google and email are there to add beside it, and to take off again. */
+  const used = () => S.flag('as') ? 'email' : S.last()?.way || 'email', more = () => D.get('added', {});
+  const way = (k, name, ic) => { const on = k === used(), plus = more()[k]; return `<div><span class="ac-lab"><span class="ac-ic">${ic}</span><span><b>${name}</b>${on || plus ? `<small>${on ? 'Signed in' : 'Added'}</small>` : ''}</span></span>${on ? '' : `<span class="end">${by(plus ? 'x' : 'plus', plus ? 'Remove' : 'Add', 'way', { size: 'default', variant: plus ? 'ghost' : 'secondary', attrs: `data-k="${k}" aria-label="${plus ? 'Remove' : 'Add'} ${name}"` })}</span>`}</div>`; };
   const name = async i => { const v = i.value.trim(), was = S.user().name; if (v === was) return said(el, ''); if (!v) { i.value = was; return said(el, 'You need a name.', 1); } said(el, 'Saving'); if (await D.saving(null, 450)) { S.setUser({ name: v }); said(el, 'Saved.'); } else said(el, 'That didn’t save. Press Enter to try again.', 1); };
   const pic = async l => { if (!l[0]) return; const was = S.user().photo || '', p = await D.shrink(l[0].src, 256); said(el, 'Saving'); if (!await D.saving($('[data-do=photo]', el))) return said(el, 'That didn’t save. Try it again.', 1); S.setUser({ photo: p.src }); draw('[data-do=photo]'); toast('Looking good.', ['Undo', () => { S.setUser({ photo: was }); draw(); }]); };
-  function email() {
+  function email(then) {
     let to = ''; const d = dialog('<div data-in></div>', { kind: 'a-small', label: 'Change email' }), box = $('[data-in]', d);
     const one = () => { box.innerHTML = `<form class="a-ask" novalidate><h2 class="t-title">Your new email</h2>${field('new', '<span class="vh">New email</span>', input('new', { type: 'email', value: to, hint: 'you@brand.com', attrs: 'autocomplete="email"' }))}<div class="duo"><button data-slot="button" data-size="lg" data-variant="default">${icon('next')}<span>Send a code</span></button></div></form>`; const i = $('#new', d); i.focus(); $('form', d).onsubmit = e => { e.preventDefault(); to = i.value.trim(); const t = !isEmail(to) ? 'Check that email.' : to === S.user().email ? 'That’s the one you have.' : /^(nina|leo|sam)@northwind\.co$/.test(to) ? 'Someone else uses that one.' : ''; if (t) { say(d, 'new', t); return i.focus(); } two(); }; };
     const two = () => { box.innerHTML = `<form class="a-ask" novalidate><h2 class="t-title">Six digits, sent to ${esc(to)}</h2><div class="otp" data-slot="input-otp-group"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Six digit code" aria-describedby="code-e">${'<div data-slot="input-otp-slot" aria-hidden="true"></div>'.repeat(6)}</div><p class="ac-said" id="code-e" role="status"></p><div class="duo">${button('back', 'Change it', { variant: 'ghost', attrs: 'data-back' })}</div></form>`; const i = $('#code', d); i.focus(); $('[data-back]', d).onclick = one; $('form', d).onsubmit = e => e.preventDefault();
-      i.oninput = () => { i.value = i.value.replace(/\D/g, ''); $$('[data-slot=input-otp-slot]', d).forEach((s, n) => { s.textContent = i.value[n] || ''; s.toggleAttribute('data-active', n === Math.min(5, i.value.length)); }); if (i.value.length < 6) return; if (i.value === '000000') { i.value = ''; i.oninput(); $('#code-e', d).textContent = 'That code did not match.'; return; } const was = S.user().email; S.setUser({ email: to }); d.close(); toast('Your email is changed.', ['Undo', () => S.setUser({ email: was })]); draw('[data-do=email]'); }; i.oninput(); };
+      i.oninput = () => { i.value = i.value.replace(/\D/g, ''); $$('[data-slot=input-otp-slot]', d).forEach((s, n) => { s.textContent = i.value[n] || ''; s.toggleAttribute('data-active', n === Math.min(5, i.value.length)); }); if (i.value.length < 6) return; if (i.value === '000000') { i.value = ''; i.oninput(); $('#code-e', d).textContent = 'That code did not match.'; return; } const was = S.user().email; S.setUser({ email: to }); d.close(); if (then) return then(); toast('Your email is changed.', ['Undo', () => S.setUser({ email: was })]); draw('[data-do=email]'); }; i.oninput(); };
     one();
   }
   function goodbye() {
@@ -25,15 +28,15 @@ function profile({ el, draw, S, D }) {
     $('form', d).onsubmit = async e => { e.preventDefault(); if (go.disabled) return; if (!await D.saving(go, 900)) { $('#sure-e', d).textContent = 'That didn’t work. Nothing is deleted.'; return; } d.close(); D.wipe(); store.set('stickers', []); leave('home'); S.signOut({ forget: true }); store.set('last', null); /* so the door greets them as someone new */ toast('All gone. Take care.'); };
   }
   return {
-    draw: () => { const u = S.user(), w = ways(); return `<section class="ac-me"><h1 class="vh" tabindex="-1">You</h1><button type="button" class="ac-big-face" data-do="photo" aria-label="Your photo. Change it">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : `<span>${esc(u.name[0])}</span>`}<i>${icon('pen')}</i></button><div><label class="vh" for="name">Your name</label><input id="name" class="t-shout" value="${esc(u.name)}" maxlength="24" autocomplete="given-name" spellcheck="false" aria-describedby="said"><p class="t-title" id="said" data-said role="status"></p></div></section>
+    draw: () => { const u = S.user(), a = AGENTS.find(x => x.k === used()); return `<section class="ac-me"><h1 class="vh" tabindex="-1">You</h1><button type="button" class="ac-big-face" data-do="photo" aria-label="Your photo. Change it">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : `<span>${esc(u.name[0])}</span>`}<i>${icon('pen')}</i></button><div><label class="vh" for="name">Your name</label><input id="name" class="t-shout" value="${esc(u.name)}" maxlength="24" autocomplete="given-name" spellcheck="false" aria-describedby="said"><p class="t-title" id="said" data-said role="status"></p></div></section>
       <div class="a-rows"><div><span><b>Email</b><small>${esc(u.email) || 'None yet'}</small></span><span class="end">${by('pen', u.email ? 'Change' : 'Add', 'email', { size: 'default' })}</span></div>
-      <div>${sw('w-google', 'Sign in with Google', w.google, 'way', { ic: google, attrs: 'data-k="google"' })}</div><div>${sw('w-code', 'Sign in with a code by email', w.code, 'way', { ic: icon('mail'), attrs: 'data-k="code"' })}</div>
+      ${a ? way(a.k, a.name, mark(a.k)) : ''}${way('google', 'Google', google)}${way('email', 'A code by email', icon('mail'))}
       <div><span><b>Sign out</b><small>On this computer</small></span><span class="end">${by('back', 'Sign out', 'out', { size: 'default' })}</span></div><div><span><b>Delete my account</b><small>For good</small></span><span class="end">${by('bin', 'Delete', 'bye', { size: 'default', variant: 'ghost', attrs: 'data-red' })}</span></div></div>`; },
     after: b => { const i = $('#name', b), fit = () => { i.style.setProperty('--n', Math.max(5, i.value.length)); }; fit(); i.addEventListener('input', fit); i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); name(i); } if (e.key === 'Escape') { i.value = S.user().name; i.blur(); } }); i.addEventListener('blur', () => i.isConnected && i.value.trim() !== S.user().name && name(i)); },
     press: {
       photo: b => S.user().photo ? menu(b, [['pic', 'Pick another', async () => pic(await chooseFiles({ max: 1 }))], ['x', 'Take it off', () => { const was = S.user().photo; S.setUser({ photo: '' }); draw('[data-do=photo]'); toast('Photo taken off.', ['Undo', () => { S.setUser({ photo: was }); draw(); }]); }]], { label: 'Your photo' }) : chooseFiles({ max: 1 }).then(pic),
-      email, bye: goodbye, out: () => { leave('home'); S.signOut(); toast('Signed out.'); },
-      way: b => { const w = ways(), k = b.dataset.k, on = b.getAttribute('aria-checked') === 'true'; if (on && !w[k === 'google' ? 'code' : 'google']) return toast('Keep one way in.'); flip(b); D.set('ways', { ...w, [k]: !on }); toast(on ? 'Turned off.' : 'Turned on.'); }
+      email: () => email(), bye: goodbye, out: () => { leave('home'); S.signOut(); toast('Signed out.'); },
+      way: b => { const k = b.dataset.k, on = !more()[k], put = () => { D.set('added', { ...more(), [k]: on }); draw(`[data-k=${k}]`); toast(on ? 'Added.' : 'Removed.'); }; if (on && k === 'email' && !S.user().email) return email(put); put(); }
     }
   };
 }

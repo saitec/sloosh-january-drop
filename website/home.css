@@ -34,7 +34,11 @@
 .device-dock{flex:none;display:flex;align-items:center;gap:8px;min-height:56px}
 .device-dock>[data-size=lg]{flex:1;min-width:0;padding-inline:14px}.device-dock>*{flex:none}
 .device-dock[data-state=end]>*{flex:1;padding-inline:12px}
-.device-cost{margin-left:4px;font-weight:750}
+.device-cost{display:flex;align-items:center;gap:6px;margin-left:4px;font-weight:750;font-variant-numeric:tabular-nums}
+.device-free{display:flex;align-items:center;height:26px;margin-left:2px;padding:0 10px;border-radius:13px;background:color-mix(in srgb,currentColor 12%,transparent);font:700 14px/1 var(--font-sans);letter-spacing:0}
+/* the coin turns where it is, level with the words */
+:is(.device-dock,.ex-do) [data-slot=coin]{--s:24px;margin:0}:is(.device-dock,.ex-do) [data-slot=coin]::before{display:none}
+:is(.device-dock,.ex-do) [data-slot=coin][data-spin]>i{animation:coin-turn 5s 2s infinite}/* one quick turn, then it faces front: edge on it is only a line */@keyframes coin-turn{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.15,1)}18%,100%{transform:rotateY(360deg)}}
 .device-state{flex:1 1 0!important;min-width:0;padding:0 4px 0 6px;text-wrap:balance}
 .device-state b{display:block;font:700 16px/1.2 var(--font-sans);letter-spacing:-.01em}.device-state small{display:block;margin-top:2px;font:500 14px/1.25 var(--font-sans);color:var(--muted-foreground)}
 .device-state [data-slot=progress]{--h:8px;display:block;margin-top:8px}.device-state [data-slot=progress-indicator]{display:block}.device-state [data-slot=progress-indicator]::after{content:none}
@@ -47,8 +51,8 @@
 .device .device-pic{container-type:size;justify-content:space-between}
 .device .device-shot{width:min(100cqw,calc((100cqh - var(--cap))*var(--r)))}
 .device .device-pic[data-fill] .device-shot{width:100%;height:calc(100cqh - var(--cap));aspect-ratio:auto}
-.device-pic figcaption{flex:none;height:var(--cap);display:grid;place-items:end center;font:500 14px/1.2 var(--font-sans);color:var(--muted-foreground);text-align:center}
-.device-tag{position:absolute;left:12px;top:12px;height:30px;display:flex;align-items:center;padding:0 12px;border-radius:15px;background:rgb(10 10 10/.78);color:#FAFAFA;font:650 14px/1 var(--font-sans)}
+.device-pic figcaption{flex:none;height:var(--cap);padding-top:calc(var(--cap) - 18px);font:500 14px/18px var(--font-sans);color:var(--muted-foreground);text-align:center;white-space:nowrap}
+.device-tag{font-weight:650;color:var(--foreground)}
 
 /* ---------- a post, in X's own type and colours ---------- */
 [data-slot=x-post]{--x-bg:#000;--x-text:#E7E9EA;--x-sub:#8B9298;--x-line:#3A3F44;--x-line-2:#2F3336;--x-link:#4DB1F7;--x-hover:#181818;--x-ok:#1D9BF0;--ring:var(--x-text);
@@ -82,7 +86,7 @@
 
 /* ---------- the same idea on its own page. space.css places the three parts; these are their sizes ---------- */
 [data-at=page] .device-card{flex:none;width:min(480px,100%);border:1px solid var(--border)}[data-at=page] .device-card:has(.device-pic){border:0;overflow:visible}
-[data-at=page] .device-pic{align-items:flex-start;height:auto}[data-at=page] .device-shot{width:min(100%,calc(74svh*var(--r)))}[data-at=page] figcaption{place-items:center start;text-align:left}
+[data-at=page] .device-pic{align-items:flex-start;height:auto}[data-at=page] .device-shot{width:min(100%,calc(74svh*var(--r)))}[data-at=page] figcaption{height:auto;min-height:var(--cap);padding-top:12px;text-align:left;white-space:normal;text-wrap:pretty}
 [data-at=page] .device-say{height:auto;padding:0}[data-at=page] .device-say h1{font:800 clamp(34px,4.05vw,64px)/.96 var(--font-sans);letter-spacing:-.045em}[data-at=page] .device-say small{margin-top:10px;font-size:17px}[data-at=page] .device-turn{grid-area:auto/1;justify-self:start;margin-top:16px}
 [data-at=page] .device-dock{flex-direction:column;align-items:stretch;max-width:480px}[data-at=page] .device-dock>*{flex:none}[data-at=page] .device-state{flex:none!important;padding:0}
 
@@ -94,6 +98,8 @@
 @media(min-width:861px){.words{position:sticky;top:var(--top)}:root[data-words-stuck] .words{box-shadow:0 1px 0 var(--border)}}
 
 /* ---------- the feed ---------- */
+/* the closing line passes over the words as it comes up, so they never stand on top of it */
+#feed-end{position:relative;z-index:19;background:var(--background)}
 #feed{padding-bottom:0}#home .row{max-width:calc(var(--sum)*92svh)}
 /* a neighbour with one more line under it must not stretch this picture */
 #feed .t>.pic{flex:none}
@@ -110,26 +116,28 @@
 @media(max-width:1199px){.home-top{grid-template-columns:minmax(0,1fr) 480px}#next{display:none}}
 @media(max-width:1000px){.home-top{grid-template-columns:minmax(0,1fr) minmax(0,480px)}.device{width:100%}.home-say h1{font-size:clamp(38px,5vw,48px)}}
 @media(max-width:860px){
-  /* a tall phone has room to spare once the device is at its tallest: the headline gets it, after the row of words below has shown itself */
-  .home-top{--say:clamp(100px,calc(100svh - var(--top) - var(--tabs) - 692px),124px);display:block;padding:0 12px 12px}
-  /* someone who is in knows the offer: one line, and more room for the idea. Not until the next page for someone who came in just now */
-  :root:not([data-fresh]) #home[data-plain] .home-top{--say:48px}:root:not([data-fresh]) #home[data-plain] .home-say p{display:none}:root:not([data-fresh]) #home[data-plain] .home-say h1{font-size:min(7.7vw,34px);white-space:nowrap}
-  .home-say .what{display:none} /* a phone has room for one line */
+  /* the headline on one line, then the same two lines as on a computer. The tabs' room is kept whether or not they are there, so the first words of the feed show under the device and nothing moves when the tabs slide in. The room is the same whether or not the offer is there, and the device ends 16px above the fold */
+  .home-top{--say:calc(min(7.7vw,52px) + 58px);display:block;padding:0 12px 16px}
   .home-say{height:var(--say);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:9px;text-align:center}
-  .home-say h1{font-size:clamp(32px,8.7vw,52px);line-height:.94}.home-say p{margin-top:5px;font-size:16px;line-height:1.2}
-  .device{width:100%;max-width:480px;margin-inline:auto;height:clamp(410px,calc(100svh - var(--top) - var(--tabs) - var(--say) - 20px),640px)}
-  .words{height:56px}.home-join{margin-bottom:0}.home-join h3{font-size:15cqw}.home-join [data-slot=button]{padding-inline:8px;font-size:16px}.home-join .critter{height:40%}
+  .home-say h1{font-size:min(7.7vw,52px);line-height:.94;white-space:nowrap}.home-say p{margin-top:5px;font-size:16px;line-height:1.2}
+  .device{width:100%;max-width:480px;margin-inline:auto;height:clamp(410px,calc(100svh - var(--top) - 62px - env(safe-area-inset-bottom) - var(--say) - 16px),772px)}
+  .words{height:56px}/* as tall as the picture beside it, with the same room under it for a name */
+  .home-join{align-self:flex-start;aspect-ratio:var(--r);margin-bottom:0}.home-join h3{font-size:15cqw}.home-join [data-slot=button]{padding-inline:8px;font-size:16px}.home-join .critter{height:40%}
   /* rows here are dealt in twos already, so nothing wraps, and two small ones never fall onto two rows */
   #feed :is(.t,.home-join){flex-basis:calc(var(--r)*10px)}#feed .row{flex-wrap:nowrap}
   .device-say :is(h1,h2){font-size:17px}.device-say small{font-size:14px}
   /* the sentence about the job needs the whole width */
-  .device:has([data-state=waiting],[data-state=making]) .device-turn{display:none}.device-state b{font-size:15px}.device-state small{font-size:13px;line-height:1.2}
-  .device-dock>[data-size=default]{padding-inline:12px;font-size:15px}.device-dock[data-state=sent]>[data-do=next]{display:none}
+  .device:has([data-state=waiting],[data-state=making],[data-state=sent]) .device-turn{display:none}.device-state b{font-size:15px}.device-state small{font-size:13px;line-height:1.2}
+  .device-dock>[data-size=default]{padding-inline:12px;font-size:15px}
+  /* a sentence and two buttons don't fit on one line: the sentence stands above, and the row below keeps its arrow */
+  .device .device-dock:is([data-state=sent],[data-state=failed]){flex-wrap:wrap}.device .device-dock:is([data-state=sent],[data-state=failed])>.device-state{order:-1;flex:0 0 100%!important;padding:2px 10px 4px}.device .device-dock:is([data-state=sent],[data-state=failed])>[data-size=default]{flex:1}
   .device .device-dock{gap:7px}
 }
 @media(max-height:720px){
   .device-say{height:44px}.device-say :is(h1,h2){font-size:18px}.device-say small{display:none}.device-turn{grid-row:1}.device-pic{--cap:26px}.device-pic figcaption{font-size:13px}
   .device-turn{height:44px;background:none;padding:0 4px}.device-turn span{padding:9px 12px;border-radius:12px;background:var(--secondary)}.device-turn img{display:none}.device-turn:hover{background:none}
 }
-@media(max-width:860px) and (max-height:720px){.home-top{--say:84px}.home-say h1{font-size:min(7.7vw,34px);white-space:nowrap}.device-say{padding-inline:8px 0}.device-say :is(h1,h2){font-size:16px}.device-dock>[data-size=default]{padding-inline:10px;font-size:14px}.device-tag{left:8px;top:8px;height:26px;padding:0 10px;font-size:13px}}
+@media(max-width:860px) and (max-height:720px){.device-say{padding-inline:8px 0}.device-say :is(h1,h2){font-size:16px}.device-dock>[data-size=default]{padding-inline:10px;font-size:14px}}
+/* too narrow for the line under a picture, so it takes two */
+@media(max-width:379px){.device .device-dock>[data-size=lg]{--_g:7px;padding-inline:8px;font-size:16px}.device .device-pic{--cap:44px}.device .device-pic figcaption{padding-top:8px;white-space:normal;text-wrap:balance}}
 @media(prefers-reduced-motion:reduce){.device-eyes g{transition:none}}

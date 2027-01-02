@@ -10,7 +10,6 @@
 .door-idea p{display:flex;flex-direction:column;gap:3px}.door-idea b{font:700 17px/1.2 var(--font-sans);letter-spacing:-.02em;text-wrap:balance}.door-idea span{font:500 15px/1.35 var(--font-sans);color:var(--muted-foreground)}
 .door-in .duo{margin-top:22px}.door-in form{margin:0}
 .door-in form .duo{margin-top:8px}
-.door-in .duo [data-size=default]{justify-content:center}
 .agents [role=menuitem]:not(:hover,:focus){background:none}
 /* fields: label, then the box, then the one line that answers */
 .door-label{display:block;margin:16px 0 8px;font:650 15px/1.2 var(--font-sans)}
@@ -18,8 +17,8 @@
 .door-in [data-slot=input-group] input{height:100%;padding-left:18px;font:550 17px/1 var(--font-sans);outline:0}
 .door-in [data-slot=input-group]:has([aria-invalid=true]){border-color:var(--destructive)}
 .door-note{min-height:1.4em;margin-top:8px;font:600 15px/1.4 var(--font-sans);color:var(--foreground)}.duo .door-note:empty{display:none}
-/* the line has its own room, so the sheet does not jump when it speaks */
-.door-in [data-form=email] .door-note{margin-bottom:-12px}
+/* the line has its own room, so the sheet does not jump when it speaks. Beside the word Email that room was there already */
+.door-in [data-form=email]{position:relative}.door-in [data-form=email] .door-note{position:absolute;right:0;top:0;margin:0;min-height:0;max-width:calc(100% - 52px);font-size:14px;line-height:18px;text-align:right}
 .door-in form:has([aria-invalid=true]) .door-note{color:var(--destructive)}
 .door-in .otp{margin-top:22px}.door-in .otp>div{flex:1;width:auto}.door-in .otp:has(input:disabled){opacity:.42}
 .door-two{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.door-two small{font:600 14px/1 var(--font-sans);font-variant-numeric:tabular-nums;min-width:1.2em}.door-two small:empty{display:none}
@@ -27,9 +26,9 @@
 /* on a phone it stands on the bottom edge, under the thumb */
 @media(max-width:860px){
   .door-idea{padding-right:44px}.door-idea img{width:76px;height:56px}
-  .sheet.is-door{margin:auto auto 0;width:min(480px,100vw);padding:26px 20px calc(20px + env(safe-area-inset-bottom));border-radius:var(--radius-tile) var(--radius-tile) 0 0}
+  .sheet:is(.is-door,.is-short){margin:auto auto 0;width:min(480px,100vw);padding:28px 20px calc(28px + env(safe-area-inset-bottom));border-radius:var(--radius-tile) var(--radius-tile) 0 0}
 }
-@media(max-width:860px) and (prefers-reduced-motion:no-preference){.sheet.is-door[open]:not([data-swap]){animation:s-d .3s var(--ease)}}
+@media(max-width:860px) and (prefers-reduced-motion:no-preference){.sheet:is(.is-door,.is-short)[open]:not([data-swap]){animation:s-d .3s var(--ease)}}
 /* #connect says the same things on a whole page */
 .door-con{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,96px);align-items:center;padding:clamp(24px,5vw,72px) var(--pad)}
 .door-con h1{max-width:9ch;margin-bottom:clamp(24px,4vw,56px)}

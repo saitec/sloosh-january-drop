@@ -1,7 +1,7 @@
 /* What each page for a person or a search is made of. play is [kind, options]; run is the Space it presses. */
 export const FOR = {
   brands: { play: ['swap', { ask: 'Swap the product. The light stays.', set: [['The bottle', 'w-bottle'], ['The pack', 'w-pack'], ['The trainer', 'w-turntable'], ['The jacket', 'w-jacket']] }], run: 'moodboard-shoot',
-    steps: [['Teach it once', 'Paste your website. The [Warehouse](#warehouse) learns your colours, words and rules.'], ['Everyone uses it', 'Your team, your agency, your agent. Same rules.'], ['Say yes or no', 'Mark work Approved or Rejected, so nobody posts the wrong one.']],
+    steps: [['Teach it once', 'Paste your website. [Your brand](#warehouse) keeps your colours, words and rules.'], ['Everyone uses it', 'Your team, your agency, your agent. Same rules.'], ['Say yes or no', 'Mark work Approved or Rejected, so nobody posts the wrong one.']],
     see: ['ribbon', 'balm', 'moodboard-shoot', 'dish'], ask: [['Will it get our logo right?', 'Give it the real file as a picture and say what must not change. Then check. Small letters are where it slips.'], ['Can we keep people out of the budget?', 'Yes. Members can make things. Only owners and admins can pay.']] },
   shops: { play: ['hat', { ask: 'One photo. Pick what’s behind it.' }], run: 'jewel-studio',
     steps: [['Take one photo', 'Phone is fine. Daylight, whole product, sharp.'], ['Run a Space', 'White wall, on a table, on someone, in a hand.'], ['Do the whole shelf', '**Batch** takes a folder and does every product. It’s on Pro and Max.']],
@@ -13,7 +13,7 @@ export const FOR = {
     steps: [['Start from a good one', 'Open a Space that already looks right.'], ['Change one thing', 'The line, the colour or the opening. Now you’ll know what worked.'], ['Make every size', '1:1, 4:5 and 9:16 from the same run. [Try the sums](#docs/learn/tutorials/ad-matrix).']],
     see: ['ugc-ad', 'street', 'balm', 't-loud'], ask: [['Is it cheaper than a shoot?', 'The price is on the button before you press. Compare it with your last invoice.'], ['Can my agent do it?', 'Yes. [Connect it](#connect), give it a daily limit, and it asks before it spends.']] },
   agencies: { play: ['brands', { ask: 'Who’s calling?' }], run: 'moodboard-shoot',
-    steps: [['One Warehouse each', 'Every client’s rules, colours and past work, kept apart.'], ['One project a job', 'Brief, files and results together. Share it when it’s ready.'], ['Get approval once', 'They look, they say yes, and it stays written down.']],
+    steps: [['One brand page each', 'Every client’s rules, colours and past work, kept apart.'], ['One project a job', 'Brief, files and results together. Share it when it’s ready.'], ['Get approval once', 'They look, they say yes, and it stays written down.']],
     see: ['moodboard-shoot', 'doc-film', 't-circle', 'flash-food'], ask: [['Can we bring in more hands?', 'Yes. [Hire a creative](#hire) who already works this way.'], ['Can a client see everything?', 'Only what you share.']] },
   creators: { play: ['films', { ask: 'Pick your trouble.', set: [['Stopped traffic', 'freeze'], ['A hundred cameras', 'paparazzi'], ['Sky to pool', 'pool'], ['Into the pavement', 'chalk']] }], run: 'paparazzi',
     steps: [['Add a photo of you', 'Sharp, facing forward, alone.'], ['Pick a film', 'Open its Space and press Run.'], ['Get paid for yours', 'Publish it. When someone new remixes it, you earn [a coin](#coins).']],

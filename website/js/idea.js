@@ -1,6 +1,6 @@
 /* One idea, wherever it is shown large: the card with its two sides, the title row, and the buttons for what is happening to it.
    Everything here is a string, except mount(), which keeps one of them alive on the page. The device and the idea's own page both use it. */
-import { $, esc, icon, button, credits, still, COIN3D, spinCoin } from './lib.js';
+import { $, esc, icon, button, still, guard, COIN3D, spinCoin } from './lib.js';
 import { title, example, canMake } from './spaces.js';
 import { runOf } from '../data/plans.js';
 import { agentBy, mark } from './agent.js';
@@ -14,11 +14,17 @@ const own = s => !!s.done && s.done.m === s.m, isPost = s => s.type === 'post' &
 export function small(s) { const r = runOf(s); return !r ? s.line || '' : s.type === 'poster' ? 'One poster.' : r.secs ? `A ${r.secs} second film.` : 'One picture.'; }
 
 /* ---------- the two sides ---------- */
+/* the line under a picture: whose it is, then what yours will be. Nothing of ours is ever put on the picture itself */
+function under(s, x) {
+  const runs = x.film && !s.done && runOf(s)?.secs, len = Math.round(s.len || 0), tag = t => `<b class="device-tag">${t}</b> `;
+  if (S.jobOf(s.k)?.state === 'done') return tag('This is a preview.') + 'Yours will use your own products.';
+  return tag(x.brand ? 'Made for Northwind.' : 'An example.') + (s.type === 'tech' ? '' : len > runs ? `This one is ${len} seconds. Yours is ${runs}.` : 'Yours uses your own products.');
+}
 const play = '<div class="x-ctl"><button type="button" data-do="play" aria-label="Play">' + icon('play') + '</button></div>';
 function shot(s) {
-  const x = example(s) || { m: s.m, r: s.r, film: s.film, alt: s.alt || title(s) }, made = S.jobOf(s.k)?.state === 'done';
+  const x = example(s) || { m: s.m, r: s.r, film: s.film, alt: s.alt || title(s) };
   const pic = x.film ? `<video src="media/${x.m}${x.one || s.one ? '' : '-loop'}.mp4" poster="media/${x.m}.webp" muted loop playsinline preload="metadata" aria-label="${esc(x.alt)}"></video>${play}` : `<img src="media/${x.m}.webp" alt="${esc(x.alt)}">`;
-  return `<figure class="device-pic" style="--r:${x.r}"><div class="device-shot">${pic}<span class="device-tag">${x.brand ? 'Made for Northwind' : 'An example'}</span></div><figcaption>${made ? 'This is a preview. Yours will use your own products.' : s.type === 'tech' ? '' : 'Yours uses your own products.'}</figcaption></figure>`;
+  return `<figure class="device-pic" style="--r:${x.r}"><div class="device-shot">${pic}</div><figcaption>${under(s, x)}</figcaption></figure>`;
 }
 /* side: 'post' is the front, whatever the idea is. 'done' is the finished example. */
 export const face = (s, { side = 'post', size = 'device' } = {}) => side === 'post' && isPost(s) ? xPost(s.src, { fit: size === 'device', m: s.m, r: s.r, film: s.film, alt: s.alt }) : shot(s);
@@ -27,21 +33,27 @@ export const turn = (s, side = 'post') => !isPost(s) || !s.done || own(s) ? '' :
 
 /* ---------- the buttons ---------- */
 const FILE = { 'doc-film': 'Add your document', 'retro-video': 'Add your clip' };
-const price = s => S.isFree(s) ? '<span class="device-cost">Free</span>' : S.signedIn() ? `<span class="device-cost">${credits(S.costOf(s))}</span>` : '';
+/* One coin to a button, and it is the one that turns: beside the price once there is one, before that at the front. Also used by js/home-explore.js and js/space.js */
+export const costTag = n => `<span class="device-cost">${COIN3D}${n}<span class="vh"> credit${n === 1 ? '' : 's'}</span></span>`;
+export const price = s => S.isFree(s) ? '<span class="device-free">Free</span>' : S.signedIn() ? costTag(S.costOf(s)) : '';
+export const coinFor = s => S.signedIn() && !S.isFree(s) ? '' : COIN3D;
+/* nobody is really in the chat yet, so the yes is ours. Said wherever a sent idea is shown */
+export const YES = 'This is a preview, so we say yes for you.';
+export const asks = j => j?.state === 'sent' && j.note !== 'short';
 const press = (ic, text, name, { variant = 'secondary', size = 'default', end = '' } = {}) => button(ic, text, { variant, size, end, attrs: `data-do="${name}"` });
 /* the way round that isn't theirs: made here, or in their chat */
 function other(s) { const here = S.place() === 'here', a = agentBy(S.agent()); return press(here ? mark(a.k) : 'wand', here ? `Make it in ${a.name}` : 'Make it here', here ? 'chat' : 'here', { variant: 'ghost', size: 'lg' }); }
 export function dock(s, { at = 'device', next = '' } = {}) {
   const page = at === 'page', j = S.jobOf(s.k), wrap = (state, html) => `<div class="device-dock" data-state="${state}">${next}${html}</div>`;
   if (!j && !canMake(s)) return wrap('idle', s.form ? button('next', FILE[s.k] || 'Add your photo', { href: '#spaces/open/' + s.k }) : button('eye', 'See everything', { href: '#home' }));
-  if (!j) return wrap('idle', press(COIN3D, 'Make it for me', 'make', { variant: 'default', size: 'lg', end: price(s) }) + (page ? other(s) : ''));
+  if (!j) return wrap('idle', press(coinFor(s), 'Make it for me', 'make', { variant: 'default', size: 'lg', end: price(s) }) + (page ? other(s) : ''));
   const w = S.say(j), acts = w.acts.filter(a => page || a.act !== 'another');
   if (j.state === 'done') return wrap('done', acts.map(a => press(a.main ? 'eye' : 'again', a.text, a.act, { variant: a.main ? 'default' : 'secondary', size: 'lg', end: a.act === 'another' ? price(s) : '' })).join(''));
   /* the sentence, and on its right what can be done about it. In the device the rest of it is under the title, see line() */
   const bar = w.bar == null ? '' : `<span data-slot="progress" role="progressbar" aria-label="${esc(w.line)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(w.bar * 100)}"><span data-slot="progress-indicator" style="transform:translateX(${w.bar * 100 - 100}%)"></span></span>`;
-  return wrap(j.state, `<p class="device-state"><b>${esc(w.line)}</b>${w.sub && (page || j.state === 'sent') ? `<small>${esc(w.sub)}</small>` : ''}${bar}</p>${acts.map(a => press('', a.text, a.act, { variant: a.main ? 'default' : 'secondary' })).join('')}`);
+  return wrap(j.state, `<p class="device-state"><b>${esc(w.line)}</b>${w.sub && (page || j.state === 'sent') ? `<small>${esc(w.sub)}${page && asks(j) ? ' ' + YES : ''}</small>` : ''}${bar}</p>${acts.map(a => press('', a.text, a.act, { variant: a.main ? 'default' : 'secondary' })).join('')}`);
 }
-const line = (s, at) => { const j = S.jobOf(s.k); return at === 'device' && j && /waiting|making|done/.test(j.state) && S.say(j).sub || small(s); };
+const line = (s, at) => { const j = S.jobOf(s.k); if (at === 'device' && asks(j)) return YES; return at === 'device' && j && /waiting|making|done/.test(j.state) && S.say(j).sub || small(s); };
 const say = (s, side, at) => `<div class="device-say">${at === 'page' ? `<h1 tabindex="-1">${esc(title(s))}</h1>` : `<h2>${esc(title(s))}</h2>`}<small>${esc(line(s, at))}</small>${turn(s, side)}</div>`;
 
 /* ---------- one of them, alive ---------- */
@@ -52,7 +64,7 @@ export const mounted = k => [...here].some(([el, s]) => s.k === k && el.isConnec
 const swap = (el, html) => { const t = document.createElement('template'); t.innerHTML = html; el.replaceWith(t.content); };
 
 export function mount(el, s, { at = 'device', next = '', side } = {}) {
-  let job = S.jobOf(s.k), seen = job && job.id + job.state + job.note, busy = false, held = '', napping = false, touched = 0, offCoin = () => {}, shown = '';
+  let job = S.jobOf(s.k), seen = job && job.id + job.state + job.note, busy = false, held = '', napping = false, touched = 0, pressed = 0, offCoin = () => {}, shown = '', had0 = '';
   side ||= job?.state === 'done' && s.done && !own(s) ? 'done' : 'post'; const size = at, off = [];
   const q = x => $(x, el), card = () => q('.device-card'), video = () => $('video', card());
   el.dataset.at = at; here.set(el, s);
@@ -64,7 +76,10 @@ export function mount(el, s, { at = 'device', next = '', side } = {}) {
     /* the bar moves without a redraw, so nothing under a finger is replaced */
     const html = dock(s, { at, next }), still_ = html.replace(/aria-valuenow="\d+"|translateX\([^)]*\)/g, ''); if (still_ === shown) return bar(); shown = still_;
     const had = q('.device-dock').contains(document.activeElement) && document.activeElement.dataset.do;
-    offCoin(); swap(q('.device-dock'), html); const c = q('[data-slot=coin]'); offCoin = c ? spinCoin(c) : () => {};
+    offCoin(); swap(q('.device-dock'), html);
+    /* Other buttons stand here now. A press on its way to the old ones must not land on one of these: Stop is where Make another will be. */
+    const set = [...q('.device-dock').querySelectorAll('[data-do]')].map(b => b.dataset.do).join(); if (had0 && set !== had0) guard(el, 500, '.device-dock'); had0 = set;
+    const c = q('[data-slot=coin]'); offCoin = c ? spinCoin(c) : () => {};
     if (had) ($(`.device-dock [data-do=${had}]`, el) || q('.device-dock>:last-child'))?.focus({ preventScroll: true });
     const sm = q('.device-say small'), t = line(s, at); if (sm.textContent !== t) sm.textContent = t;
   }
@@ -101,13 +116,13 @@ export function mount(el, s, { at = 'device', next = '', side } = {}) {
     const was = job; job = S.jobOf(s.k); const now = job && job.id + job.state + job.note; if (now === seen) return bar(); seen = now; buttons();
     if (job) $('#said').textContent = job.state === 'done' ? `${title(s)} is ready.` : S.say(job).line;
     if (job?.state !== 'done') return; if (was?.state === 'making' && Date.now() - touched > 2000 && !still() && mounted(s.k) && !document.querySelector('dialog[open]')) flip('done', true);
-    const cap = q('figcaption'); if (cap && !busy) cap.textContent = 'This is a preview. Yours will use your own products.';
+    const cap = q('figcaption'); if (cap && !busy) cap.innerHTML = under(s, {});
   }
   off.push(S.on('jobs', jobs), ...['credits', 'user', 'place'].map(k => S.on(k, () => { jobs(); buttons(); })), films.each(roll));
 
   const DO = { make: () => go({ k: s.k }), chat: () => go({ k: s.k, how: 'chat', agent: S.agent() }), turn: () => flip(), play: () => { held = video().paused ? 'on' : 'off'; roll(); }, sound };
   const click = e => {
-    const b = e.target.closest('[data-do]'); if (!b && e.target.matches('video') && !e.target.closest('a')) return DO.play(); if (!b || !el.contains(b) || b.dataset.do === 'next') return;
+    pressed = Date.now(); const b = e.target.closest('[data-do]'); if (!b && e.target.matches('video') && !e.target.closest('a')) return DO.play(); if (!b || !el.contains(b) || b.dataset.do === 'next') return;
     const f = DO[b.dataset.do]; if (f) return f(b); const j = S.jobOf(s.k); j ? act(b.dataset.do, j) : b.dataset.do === 'here' && go({ k: s.k, how: 'here' });
   };
   const touch = () => { touched = Date.now(); };

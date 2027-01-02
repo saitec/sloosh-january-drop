@@ -7,7 +7,10 @@ import { mount, tall } from './wall.js';
 import SPACES from '../../data/spaces.js';
 await T.css;
 const TABS = [['everything', 'Everything', '#library'], ['projects', 'Projects', '#projects'], ['pictures', 'Pictures', '#library/pictures'], ['films', 'Films', '#library/films'], ['audio', 'Sounds', '#library/audio'], ['uploads', 'Uploads', '#library/uploads'], ['elements', 'Elements', '#library/elements'], ['saved', 'Saved Spaces', '#library/saved'], ['bin', 'Bin', '#library/bin']];
-export const nav = now => tabs([...TABS, ['runs', 'Started', '#runs']], now, 'Library');
+/* a small library has a small row of tabs: the rest are behind More */
+const ALL = [...TABS, ['runs', 'Started', '#runs']], FEW = 12, small = () => S.items().length < FEW, tucked = now => small() ? ALL.filter(t => !['everything', 'projects', 'pictures', 'films', 'uploads', now].includes(t[0])) : [];
+export const nav = now => tabs(ALL.filter(t => !tucked(now).includes(t)), now, 'Library').replace('</nav>', tucked(now).length ? `<button type="button" data-tabs-more="${now}" aria-haspopup="menu">More</button></nav>` : '</nav>');
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-tabs-more]'); if (b) menu(b, tucked(b.dataset.tabsMore).map(([, n, h]) => ['', n, () => { location.hash = h; }]), { label: 'More of the library' }); });
 /* on a phone the row of tabs starts at the one you are on */
 export const reach = el => { const n = $('.a-tabs', el), a = $('[aria-current]', n); if (a) n.scrollLeft = a.offsetLeft - n.offsetLeft - 16; };
 const NAME = Object.fromEntries(TABS.map(([k, n]) => [k, n]));
@@ -28,7 +31,7 @@ function later(el, f) { let stop, gone = false; f().then(s => { stop = s; if (go
 
 function library(el, tab) {
   const sim = S.sim(), offs = []; if (sim || (last && last !== tab)) { Object.assign(F, FRESH, { sort: F.sort }); import('./up.js').then(m => m.close()); } last = tab; if (S.flag('q') != null) Object.assign(F, FRESH, { q: S.flag('q') }); if (S.flag('fav')) Object.assign(F, FRESH, { fav: true, open: true }); pretend(sim);
-  const act = tab === 'elements' ? button('plus', 'New element', { act: 'new-el' }) : tab === 'saved' ? button('eye', 'Find more', { href: '#spaces', variant: 'secondary' }) : tab === 'bin' ? button('bin', 'Empty the bin', { act: 'empty', variant: 'secondary' }) : button('add', 'Upload', { act: 'up' });
+  const act = tab === 'elements' ? button('plus', 'New element', { act: 'new-el' }) : tab === 'saved' ? button('eye', 'Find more', { href: '#spaces', variant: 'secondary' }) : tab === 'bin' ? button('bin', 'Empty the bin', { act: 'empty', variant: 'secondary' }) : button('add', 'Upload', { act: 'up', variant: 'secondary' });
   el.innerHTML = `<div class="a-page l-page">${head(tab === 'everything' ? 'Library' : NAME[tab], { act })}${nav(tab)}${sim === 'full' ? `<div class="l-full" role="status"><div data-slot="progress" role="progressbar" aria-valuenow="97" aria-label="Room used" style="--h:14px"><div data-slot="progress-indicator" style="width:97%;transform:none"></div></div><b>Nearly full.</b>${button('bin', 'Empty the bin', { href: '#library/bin', size: 'default', variant: 'secondary' })}${button('film', 'Show films', { href: '#library/films', size: 'default', variant: 'ghost' })}</div>` : ''}<div class="l-body"></div></div>`;
   reach(el); const body = $('.l-body', el); let view = null;
   if (sim === 'loading') body.innerHTML = skeleton(14); else if (tab === 'elements') view = elements(body); else if (tab === 'saved') view = saved(body); else view = things(body, tab, el);
@@ -51,7 +54,7 @@ function things(box, tab, page) {
   })[tab];
   const typ = { pictures: 'image', films: 'video', audio: 'audio' }[tab];
   const v = mount($('.l-in', box), { mode: bin ? 'bin' : '', list: () => base().filter(match).sort(SORT[F.sort][1]), jobs: bin || tab === 'uploads' ? null : () => F.q || on() ? [] : S.jobs().filter(j => !typ || [].concat(j.make)[0]?.kind === typ), days: () => ['new', 'old'].includes(F.sort), none: () => { queueMicrotask(tidy); return nothing(); }, onpick: p => { const b = $('[data-act=pick] span', box); if (b) b.textContent = p ? 'Done' : 'Pick'; tidy(); } });
-  function tidy() { const has = base().length > 0; $('.l-tools', box).hidden = !has; const e = $('[data-act=empty]', page); if (e) e.hidden = !has; const n = on(), f = $('[data-act=filter] span', box); f.textContent = n ? `Filter (${n})` : 'Filter'; }
+  function tidy() { const has = base().length > 0; const few = base().length < FEW; $('.l-tools', box).hidden = few && !F.q && !on(); $('.l-in', box).classList.toggle('is-few', few); const e = $('[data-act=empty]', page); if (e) e.hidden = !has;  const n = on(), f = $('[data-act=filter] span', box); f.textContent = n ? `Filter (${n})` : 'Filter'; }
   const filters = () => { const f = $('.l-filter', box), b = $('[data-act=filter]', box); f.hidden = !F.open; b.setAttribute('aria-expanded', F.open); if (!F.open) return; const row = (k, l, list) => list.length ? `<label><span>${l}</span>${select('f-' + k, [['', 'Any'], ...list], F[k], `data-f="${k}"`)}</label>` : '';
     f.innerHTML = `${row('model', 'Model', uniq(i => i.model))}${row('project', 'Project', [...S.projects().filter(p => !p.gone).map(p => [p.id, p.name]), ['-', 'In none']])}${row('space', 'From', uniq(i => SPACES.some(s => s.k === i.from) && i.from).map(k => [k, SPACES.find(s => s.k === k).name]))}${row('status', 'Status', T.STATUS)}${row('tag', 'Tag', [...new Set(base().flatMap(i => i.tags || []))].sort())}<button type="button" data-slot="toggle" data-act="only-fav" aria-pressed="${F.fav}" data-state="${F.fav ? 'on' : 'off'}">${icon('heart')}Favourites</button>${on() ? button('x', 'Clear', { act: 'reset', size: 'default', variant: 'ghost' }) : ''}`; };
   filters(); tidy(); const rng = $('.l-size input', box); T.slid(rng); rng.oninput = () => { store.set('lib-tall', +rng.value); T.slid(rng); v.size(); };

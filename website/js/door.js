@@ -1,7 +1,7 @@
 /* The door: one small sheet over the page you are on. Sign in with your chat, Google or email, say once where you sell, and the idea starts.
    Everything here is a staged preview: Google isn't asked, no email is sent, no website is read. The code screen says so.
    Nothing waits for an answer, so the press that ends it can still open a tab. */
-import { $, $$, esc, icon, google, button, dialog, store, toast, copy, leave, log, media } from './lib.js';
+import { $, $$, esc, icon, google, button, dialog, guard, store, toast, copy, leave, log, media } from './lib.js';
 import { agentBy, agentButton, DOOR_AGENTS } from './agent.js';
 import { find, title as nameOf } from './spaces.js';
 import { PLANS } from '../data/plans.js';
@@ -16,7 +16,7 @@ let d = null, me = null, busy = false, offs = [];
 /* ---------- what is on each screen ---------- */
 const coins = n => `${n} credit${n === 1 ? '' : 's'}`;
 /* the price is said before anyone signs in. Someone new also hears what they start with */
-const cost = s => S.isFree(s) ? 'Free.' : `${coins(S.costOf(s))}.${S.signedIn() || S.last() ? '' : ` You get ${PLANS.free} to start.`}`;
+const cost = s => S.isFree(s) ? 'Free.' : `${coins(S.costOf(s))}.${S.signedIn() || S.last() ? '' : ` You get ${PLANS.free} to start${S.costOf(s) <= PLANS.free ? ', enough for this one' : ''}.`}`;
 const idea = () => me.idea ? `<div class="door-idea"><img src="${media(me.idea.m + '.webp')}" alt=""><p><b>${esc(nameOf(me.idea))}</b><span>${cost(me.idea)}</span></p></div>` : '';
 const chat = () => agentBy(me.agent);
 /* does finishing go to a chat, and to which one? The same question go() asks */
@@ -28,16 +28,16 @@ const field = (id, label, hint, value, attrs, end = '') => `<label class="door-l
 
 const SCREENS = {
   door: () => `${idea()}<h2 tabindex="-1">${me.title || (S.last() ? 'Good to see you again.' : me.idea ? 'Sign in to make it.' : 'Sign in to Sloosh.')}</h2>${me.idea || S.last() ? '' : '<p class="door-line">Three posters are free.</p>'}
-    <div class="duo"><div data-agent></div>${button(google, 'Continue with Google', { variant: 'outline', attrs: does('google') })}</div>
+    <div class="duo"><div data-agent></div>${button(google, 'Continue with Google', { variant: 'secondary', attrs: does('google') })}</div>
     <form novalidate data-form="email">${field('door-email', 'Email', 'you@work.com', me.email, 'type="email" autocomplete="email"', `<div data-slot="input-group-addon" data-align="inline-end"><button type="submit" data-slot="button" data-variant="secondary" data-size="icon" aria-label="Continue">${icon('next')}</button></div>`)}${note()}</form>`,
   code: () => `<h2 tabindex="-1">Check your email.</h2><p class="door-line">We sent six digits to <b>${esc(me.email)}</b>.</p><p class="door-line">This is a preview, so no email was sent. Any six digits work.</p>
     <div class="otp" data-slot="input-otp-group"><input id="door-code" inputmode="numeric" autocomplete="one-time-code" aria-label="Six digit code" aria-describedby="door-note">${'<div data-slot="input-otp-slot" aria-hidden="true"></div>'.repeat(6)}</div>${note()}
     <div class="door-two">${button('', 'Send it again', { variant: 'secondary', size: 'default', attrs: does('resend'), end: '<small aria-hidden="true"></small>' })}${button('', 'Change email', { variant: 'ghost', size: 'default', attrs: does('email') })}</div>`,
   caught: () => `<h2 tabindex="-1">Ah ah ah!</h2><p class="door-line">Use an email you keep. Your free credits go there.</p><div class="duo">${button('mail', 'Use another email', { attrs: does('other') })}</div>`,
   /* the yellow button is always the next thing to do: first open the chat, then say it is added */
-  add: () => { const a = chat(), first = !me.opened, v = first ? 'default' : 'secondary', w = first ? 'secondary' : 'default'; return `${idea()}<h2 tabindex="-1">${me.title || `Add Sloosh to ${a.name}.`}</h2><p class="door-line">${me.title ? `Add Sloosh to ${a.name} first. ` : ''}${esc(a.how)}</p>
+  add: () => { const a = chat(), first = !me.opened, v = first ? 'default' : 'secondary', w = first ? 'ghost' : 'default'; return `${idea()}<h2 tabindex="-1">${me.title || `Add Sloosh to ${a.name}.`}</h2><p class="door-line">${me.title ? `Add Sloosh to ${a.name} first.` : `${a.name} makes it with you.`} ${esc(a.how.replace(/\.$/, ''))}, then come back here.</p>
     <div class="duo">${a.add ? button('out', `Open ${a.name}`, { href: a.add, variant: v, attrs: does('opened') }) : button('copy', `Copy for ${a.name}`, { variant: v, attrs: does('copy') })}${button('check', 'I’ve added it', { variant: w, attrs: does('added') })}${note()}${button('', S.signedIn() ? 'Never mind' : 'Use another way', { variant: 'ghost', size: 'default', attrs: does(S.signedIn() ? 'shut' : 'another') })}</div>`; },
-  site: () => `${idea()}<h2 tabindex="-1">Where do you sell?</h2><p class="door-line">We’ll use your products and your look.</p>
+  site: () => `${idea()}<h2 tabindex="-1">Where do you sell?</h2><p class="door-line">${me.extra ? `A work email gets you ${me.extra} more, so you have ${Math.floor(S.credits())}.` : 'We’ll use your products and your look.'}</p>
     <form novalidate data-form="site">${field('door-site', 'Your website', 'yourbrand.com', me.typed ?? (S.site() || (isWork(me.email) ? me.email.split('@')[1].toLowerCase() : '')), 'inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"')}${note()}
     <div class="duo"><button type="submit" data-slot="button" data-variant="default" data-size="lg">${icon(goesTo() ? goesTo().open ? 'out' : 'copy' : 'wand')}<span>${send(goesTo(), 'Make it')}</span></button>${button('', 'Do it later', { variant: 'ghost', size: 'default', attrs: does('later') })}</div></form>`,
   send: () => { const a = chat(); return `${idea()}<h2 tabindex="-1">Send it to ${a.name}.</h2><p class="door-line" role="status">${me.blocked ? 'Your browser stopped the new tab.' : 'Your idea is saved. One press sends it.'}</p>
@@ -50,15 +50,17 @@ const shut = () => d?.close();
 
 /* openDoor({ idea, at, how, agent, land, out, then, title, blocked }). Opens the sheet, or changes the one that is open. See SPEC 10.7.
    idea: what to make afterwards. land 'free': go to the free posters. out: where closing goes when the address itself asked. then: done once after signing in. */
-export function openDoor({ idea = null, at = 'door', how = '', agent = '', land = '', out = '', then = null, title = '', blocked = 0 } = {}) {
+export function openDoor({ idea = null, at = 'door', how = '', agent = '', land = '', out = '', then = null, title = '', blocked = 0, email = '' } = {}) {
   if (at === 'door' && S.signedIn() && !/^#door/.test(location.hash)) return then?.(); /* nothing left to ask */
-  open({ ...FRESH, idea, how, land, out, then, title, blocked, agent: agent || S.agent(), email: me?.email || S.user()?.email || S.last()?.email || '' }, at);
+  open({ ...FRESH, idea, how, land, out, then, title, blocked, agent: agent || S.agent(), email: email || me?.email || S.user()?.email || S.last()?.email || '' }, at);
 }
 const FRESH = { sent: 0, tries: 0, lock: 0, opened: 0 };
 function open(next, at) {
   /* go() may send someone who is half way in on to the next question: they keep the way back they had */
   me = { ...next, out: next.out || me?.out || '', land: next.land || me?.land || '' };
-  if (!SCREENS[at]) at = 'door';
+  /* a screen that needs something we don't have starts at the beginning */
+  if (!SCREENS[at] || at === 'code' && !isEmail(me.email) || /^(site|send)$/.test(at) && !S.signedIn()) at = 'door';
+  if (at === 'code') me.sent ||= Date.now();
   if (!d) {
     d = dialog(`<div class="door-in"></div><button type="button" data-slot="dialog-close" data-act="close" aria-label="Close">${icon('x')}</button>`, { kind: 'is-door', label: 'Sign in', back: true, onclose: closed });
     d.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.matches('[aria-disabled=true]')) DO[b.dataset.do]?.(b, e); });
@@ -68,7 +70,7 @@ function open(next, at) {
   show(at);
 }
 function show(screen, focus = '') {
-  me.screen = screen; const box = $('.door-in', d); box.innerHTML = SCREENS[screen](); d.dataset.screen = screen; d.setAttribute('aria-label', $('h2', box).textContent); d.scrollTop = 0; save();
+  guard(d); me.screen = screen; const box = $('.door-in', d); box.innerHTML = SCREENS[screen](); d.dataset.screen = screen; d.setAttribute('aria-label', $('h2', box).textContent); d.scrollTop = 0; save();
   if (screen === 'door') agentButton($('[data-agent]', box), { list: DOOR_AGENTS, variant: 'default', go: pick });
   if (screen === 'code') { setCode(''); clock(); }
   /* on a phone a field with focus brings up the keyboard over the sheet, so there only the code has it */
@@ -76,7 +78,7 @@ function show(screen, focus = '') {
 }
 /* how it closed: 'left' and 'swap' mean something else is taking over */
 function closed(how) {
-  const { out } = me; offs.forEach(f => f()); offs = []; d = me = null; store.set('door', null);
+  const { out } = me; if (S.signedIn() && root.dataset.fresh === '') setTimeout(() => { if (root.dataset.fresh === '') root.dataset.fresh = 'in'; }, 500); offs.forEach(f => f()); offs = []; d = me = null; store.set('door', null);
   if (/^(left|swap)$/.test(how)) return;
   if (out && !S.signedIn()) location.replace('#' + out); else if (/^#door(\b|$)/.test(location.hash)) location.replace('#home');
 }
@@ -84,8 +86,9 @@ const wrong = (text, at) => { $('.door-note', d).textContent = text; const i = a
 
 /* ---------- signing in, and what comes after ---------- */
 function comeIn(way) {
+  if (way === 'email' && !isEmail(me.email)) return show('door', '#door-email');
   me.free = !!me.idea && S.isFree(me.idea); if (root.dataset.page === 'home') root.dataset.fresh = ''; /* nothing in the page moves until they leave it */
-  busy = true; S.comeIn({ way, email: way === 'email' ? me.email : '' }); if (!/^(google|email)$/.test(way)) S.plug(way); busy = false; log('signed_in', { way });
+  busy = true; if (!S.comeIn({ way, email: way === 'email' ? me.email : '' })) { busy = false; return show('door'); } if (!/^(google|email)$/.test(way)) S.plug(way); busy = false; me.extra = way === 'email' && S.plan() === 'free' ? Math.max(0, Math.floor(S.credits()) - PLANS.free) : 0; log('signed_in', { way });
   if (way !== 'email') me.email = ''; after();
 }
 const after = () => { if (!me.idea || S.siteAsked()) return finish(); me.free = false; show('site'); }; /* that screen shows the price again */

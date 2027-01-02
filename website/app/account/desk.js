@@ -30,8 +30,8 @@ export const invoices = () => get('bills') || (paying() ? [9, 39, 70].map((d, i)
 export const addInvoice = o => { const l = invoices(); set('bills', [{ id: `SL-${1044 + l.length}`, at: Date.now(), tax: 0, ...o }, ...l]); };
 export const CARDS = [['4242', '12 / 30'], ['4444', '08 / 31']];
 export const card = () => CARDS[get('card', 0)];
-/* what is left the day the plan changes: top ups stay, the month starts again. The same sum as S.setPlan. */
-export const after = k => Math.max(0, S.credits() - (S.plan() === 'free' ? PLANS.free : planOf(S.plan())?.credits ?? 0)) + planOf(k).credits;
+/* what is there the day the plan changes: bought credits all stay, the month starts again. The same sum as S.setPlan. */
+export const after = k => S.bought() + planOf(k).credits;
 
 /* ---- people ---- */
 export const ROLES = { owner: 'Owner', admin: 'Admin', member: 'Member' };
@@ -53,14 +53,14 @@ export const low = () => get('low', { on: true, n: 25 });
 
 /* ---- your workspaces. Each keeps its own plan, credits and things. ---- */
 export const rooms = () => get('rooms', [{ id: 'r1', name: S.user()?.space, on: 1 }]).map(r => r.on ? { ...r, name: S.user().space, pic: S.user().spacePic } : r);
-const KEEP = ['plan', 'credits', 'items', 'projects', 'ledger', 'notes'];
+const KEEP = ['plan', 'credits', 'bought', 'items', 'projects', 'ledger', 'notes', 'jobs', 'runs'];
 export function moveTo(id) {
-  over = null; const l = rooms(), was = l.find(r => r.on), to = l.find(r => r.id === id); if (!to || to === was) return;
+  over = null; const l = rooms(), was = l.find(r => r.on), to = l.find(r => r.id === id); if (!to || to === was) return; S.halt(); /* what this page was making here ends, and its credits stay here */
   was.kept = { ...Object.fromEntries(KEEP.map(k => [k, store.get(k, null)])), credits: S.credits(), desk: { bill: get('bill'), crew: get('crew'), bills: get('bills') } }; delete was.on; to.on = 1; const k = to.kept || {}; delete to.kept;
-  const d = all(); store.set('desk', { ...d, bill: k.desk?.bill, crew: k.desk?.crew, bills: k.desk?.bills, rooms: l }); for (const x of ['items', 'projects', 'ledger', 'notes']) store.set(x, k[x] ?? null);
-  S.signIn(k.plan || 'free', { space: to.name, spacePic: to.pic || '' }); S.setCredits(k.credits ?? 0);
+  const d = all(); store.set('desk', { ...d, bill: k.desk?.bill, crew: k.desk?.crew, bills: k.desk?.bills, rooms: l }); for (const x of ['items', 'projects', 'ledger', 'notes', 'jobs', 'runs']) store.set(x, k[x] === undefined ? [] : k[x]);
+  S.signIn(k.plan || 'free', { space: to.name, spacePic: to.pic || '' }); store.set('bought', k.bought ?? null); S.setCredits(k.credits ?? 0); S.arrived();
 }
-export const addRoom = name => { const r = { id: S.uid('r-'), name, kept: { plan: 'free', credits: 0, items: [], projects: [], ledger: [], notes: [], desk: { bills: [] } } }; set('rooms', [...rooms(), r]); return r; };
+export const addRoom = name => { const r = { id: S.uid('r-'), name, kept: { plan: 'free', credits: 0, items: [], projects: [], ledger: [], notes: [], jobs: [], runs: [], desk: { bills: [] } } }; set('rooms', [...rooms(), r]); return r; };
 
 /* ---- being a state on purpose. Called when a page opens. ---- */
 const SIMS = {

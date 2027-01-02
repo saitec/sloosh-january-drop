@@ -14,19 +14,21 @@
 .steps{padding:56px 0 0}.steps>header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:0 var(--pad) 26px}.steps-c{display:flex;gap:6px}
 .tl{position:relative;height:84px;cursor:ew-resize;touch-action:pan-y;user-select:none}.tl:focus-visible{outline-offset:2px}
 .tl-f{position:absolute;inset:0;display:flex;overflow:hidden;background:var(--muted)}.tl-f i{flex:1 1 0;background-image:var(--img);background-size:var(--rows);background-repeat:no-repeat}.tl-f u{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--background)}
-.tl-h{position:absolute;left:-3px;top:-10px;bottom:-4px;width:6px;border-radius:3px;background:var(--yellow);pointer-events:none}.tl-h::before{content:"";position:absolute;left:-13px;top:-20px;width:32px;height:32px;background:var(--eye) center/contain no-repeat}
+.tl-h{position:absolute;left:-3px;top:-10px;bottom:-4px;width:6px;border-radius:3px;background:var(--foreground);pointer-events:none}.tl-h::before{content:"";position:absolute;left:-13px;top:-20px;width:32px;height:32px;background:var(--eye) center/contain no-repeat}
 .tl-s{display:flex;margin-top:6px}.tl-s button{flex:var(--w) 1 0;min-width:0;min-height:44px;display:flex;flex-direction:column;gap:5px;padding:9px 10px 12px;border:0;border-radius:10px;background:none;color:var(--muted-foreground);font:600 15px/1.2 var(--font-sans);text-align:left;cursor:pointer}
 .tl-s button[data-on],.tl-s button:hover{color:var(--foreground)}.tl-s time{font:600 13px/1 var(--font-mono)}
 .list{counter-reset:n;list-style:none;margin:0;padding:18px var(--pad);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 28px}
 .steps .list{padding-top:0}.steps .tl-s+.list{padding-top:18px}
-.list li{counter-increment:n;border-top:3px solid var(--foreground);padding-top:10px}.list b{font:700 18px/1.2 var(--font-sans);letter-spacing:-.02em}.list b::before{content:counter(n) ". "}
-.list .got{border-color:var(--yellow)}.list .got b::before{content:"You get: "}
+.list li{counter-increment:n;border-top:1px solid var(--border);padding-top:12px}.list b{font:700 18px/1.2 var(--font-sans);letter-spacing:-.02em}.list b::before{content:counter(n) ". "}
+.list .got b::before{content:"You get: "}
 .more{padding-top:48px}.more>h2{padding:0 var(--pad) 22px}
+.more .rows{padding-inline:var(--pad)}.more .row{gap:12px}.more .pic{border-radius:var(--radius-pic)}.more .t>:is(b,small){padding-inline:2px}
 
 @media(max-width:1000px){.open[data-post] .idea{--w:minmax(0,480px)}.open .idea{column-gap:28px;grid-template-columns:var(--w) minmax(260px,1fr)}}
 @media(max-width:860px){
   .open .idea,.open[data-post] .idea{display:flex;flex-direction:column;align-items:stretch}.open[data-post] .idea>*{width:100%;max-width:480px;align-self:center}
-  .open .idea>.device-say{margin-top:18px}.open .idea>.device-dock{margin-top:16px;max-width:none}.open[data-post] .idea>.device-dock{max-width:480px}
+  /* the name and the buttons come first, so what to press is there without scrolling */
+  .open .idea>.device-say{order:-2;margin-top:4px}.open .idea>.device-dock{order:-1;margin:16px 0 22px;max-width:none}.open[data-post] .idea>.device-dock{max-width:480px}
   .steps{padding-top:40px}.tl-s{overflow-x:auto;scrollbar-width:none}.tl-s button{flex:0 0 132px}.list{grid-template-columns:1fr}
 }
 

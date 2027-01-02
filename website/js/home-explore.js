@@ -1,9 +1,9 @@
 /* Version b of the front page: Explore. One big card that you move along, then shelves. What is on it is in data/shelves.js.
    mount(el) fills el and returns stop. An idea made from here says the same words in the same states as everywhere else: they come from S.say. */
-import { $, $$, esc, icon, button, critter, credits, media, calm, still, sheet, idle, log, COIN3D, spinCoin } from './lib.js';
+import { $, $$, esc, icon, button, critter, media, calm, still, sheet, idle, log, guard, spinCoin } from './lib.js';
 import { find, title, canMake } from './spaces.js';
-import { runOf } from '../data/plans.js';
-import { FEATURED, MODELS, SHELVES, ORDER } from '../data/shelves.js';
+import { small, price, coinFor, YES, asks } from './idea.js';
+import { FEATURED, SHELVES, ORDER } from '../data/shelves.js';
 import * as S from '../app/state.js';
 await sheet('../home-explore.css').catch(() => {});
 
@@ -12,7 +12,6 @@ const root = document.documentElement, mod = (a, n) => ((a % n) + n) % n;
 let maker; const go = f => maker ? f(maker) : import('./go.js').then(m => f(maker = m));
 
 /* ---------- the words and pictures ---------- */
-const small = s => { const r = runOf(s); return s.type === 'poster' ? 'One poster.' : r?.secs ? `A ${r.secs} second film.` : 'One picture.'; };
 const loop = s => s.film ? ` data-loop="${s.m}${s.one ? '' : '-loop'}"` : '';
 const pic = (s, at, { first, alt = '' } = {}) => `<span class="pic"${loop(s)} style="--at:${at || '50% 50%'}"><img src="${media(s.m)}.webp" width="960" height="${Math.round(960 / s.r)}" alt="${esc(alt)}" draggable="false"${first ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}></span>`;
 /* the quiet line under a tile: how it is going if you are having it made, else who made the post, else that it is free, else what you get,
@@ -25,7 +24,6 @@ const under = s => {
 const tile = ({ k, at }, id) => { const s = find(k); return `<a class="ex-t" href="#space/${k}" data-k="${k}" data-from="${id}">${pic(s, at)}<strong>${esc(title(s))}</strong><small data-under="${k}">${under(s)}</small></a>`; };
 const head = (t, line, all, w) => `<header class="ex-h"><div><h2 class="t-title">${esc(t)}</h2><p>${esc(line)}</p></div>${all ? `<a href="${all}"${w ? ` data-w="${w}"` : ''} data-all>Show all<span class="vh">: ${esc(t)}</span></a>` : ''}</header>`;
 const shelf = ({ id, title: t, line, shape, all, pieces }) => `<section class="ex-shelf" id="ex-${id}" aria-label="${esc(t)}">${head(t, line, all, all?.startsWith('#home/') && all.slice(6))}<div class="ex-row" data-shape="${shape}">${pieces.filter(p => canMake(find(p.k))).map(p => tile(p, id)).join('')}</div></section>`;
-const models = () => `<section class="ex-shelf" aria-label="${esc(MODELS.title)}">${head(MODELS.title, MODELS.line, MODELS.all)}<div class="ex-row" data-shape="models">${MODELS.cards.map(m => `<a class="ex-m" href="${m.to}" data-model="${m.k}"><span class="ex-m-p">${m.pieces.map(p => pic(find(p.k), p.at)).join('')}</span><span class="ex-m-t"><i>${icon(m.makes === 'film' ? 'film' : 'pic')}</i><span><strong>${esc(m.name)}<small>by ${esc(m.maker)}</small></strong><small>${esc(m.text)}</small></span>${icon('next')}</span></a>`).join('')}</div></section>`;
 const by = s => s.type === 'post' ? `<img src="${media(s.k)}-av.webp" width="32" height="32" alt=""><span><b>${esc(s.src.who)}</b> on X</span>` : `<i></i><span>${small(s)}</span>`;
 const card = ({ k, panel, at, text }, i, l) => { const s = find(k); return `<article class="ex-card" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${l.length}" data-i="${i}" style="--panel:${panel}">
   <div class="ex-panel"><h2><a href="#space/${k}" data-from="featured">${esc(title(s))}</a></h2><p class="ex-text">${esc(text)}</p><div class="ex-now" data-now="${k}"></div></div>
@@ -34,16 +32,15 @@ const card = ({ k, panel, at, text }, i, l) => { const s = find(k); return `<art
 function now(s) {
   const j = S.jobOf(s.k), x = j && S.say(j), post = s.type === 'post', see = post ? button('', 'View on X', { href: `https://x.com/${s.src.at}/status/${s.src.id}`, size: 'default', variant: 'secondary' }) : button('', 'Look closer', { href: '#space/' + s.k, size: 'default', variant: 'secondary' });
   if (!x) {
-    const cost = S.costOf(s), tag = S.isFree(s) ? '<b>Free</b>' : S.signedIn() ? `<b>${credits(cost)}</b>` : '';
-    return `<div class="ex-by">${by(s)}</div><div class="ex-do">${button(COIN3D, 'Make it for me', { size: 'default', attrs: 'data-make', end: tag })}${see}</div>`;
+    return `<div class="ex-by">${by(s)}</div><div class="ex-do">${button(coinFor(s), 'Make it for me', { size: 'default', attrs: 'data-make', end: price(s) })}${see}</div>`;
   }
   const acts = x.acts.filter(a => a.act !== 'another');
-  return `<div class="ex-job"><strong>${esc(x.line || 'It’s ready.')}</strong>${x.bar === null ? '' : `<div data-slot="progress" role="progressbar" aria-label="${esc(x.line)}" aria-valuemin="0" aria-valuemax="100"><div data-slot="progress-indicator"></div></div>`}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</div><div class="ex-do">${acts.map(a => button('', a.text, { size: 'default', variant: a.main ? 'default' : 'secondary', attrs: `data-job="${a.act}"` })).join('')}${acts.length < 2 && (post || j.state !== 'done') ? see : ''}</div>`; /* once it is made there is one thing to do: open it */
+  return `<div class="ex-job"><strong>${esc(x.line || 'It’s ready.')}</strong>${x.bar === null ? '' : `<div data-slot="progress" role="progressbar" aria-label="${esc(x.line)}" aria-valuemin="0" aria-valuemax="100"><div data-slot="progress-indicator"></div></div>`}${x.sub ? `<small>${esc(x.sub)}${asks(j) ? ' ' + YES : ''}</small>` : ''}</div><div class="ex-do">${acts.map(a => button('', a.text, { size: 'default', variant: a.main ? 'default' : 'secondary', attrs: `data-job="${a.act}"` })).join('')}${acts.length < 2 && (post || j.state !== 'done') ? see : ''}</div>`; /* once it is made there is one thing to do: open it */
 }
 const page = () => `<div class="ex" data-explore>
   <header class="ex-top"><h1 class="t-head">Great ideas done for you.</h1><p>Pictures and films for your shop.<span data-offer> Three posters are free.</span></p></header>
   <section class="ex-car" aria-roledescription="carousel" aria-label="Ideas"><div class="ex-ctl"><button type="button" data-slot="button" data-variant="ghost" data-size="icon" data-hold></button><span data-at></span>${[['back', 'Back'], ['next', 'Next']].map(([i, n]) => `<button type="button" data-slot="button" data-variant="secondary" data-size="icon" data-step="${i === 'next' ? 1 : -1}" aria-label="${n} idea">${icon(i)}</button>`).join('')}</div><div class="ex-stage">${SHOWN.map(card).join('')}</div></section>
-  ${ORDER.map(id => id === 'models' ? models() : shelf(SHELVES.find(s => s.id === id))).join('')}
+  ${ORDER.map(id => shelf(SHELVES.find(s => s.id === id))).join('')}
   <section class="ex-end"></section></div>`;
 const SHOWN = FEATURED.filter(f => canMake(find(f.k)));
 
@@ -140,15 +137,16 @@ export function mount(el) {
       const a = $('[data-now]', c), s = find(a.dataset.now), html = now(s), j = S.jobOf(s.k);
       if (drawn.get(a) !== html) {
         const had = a.contains(document.activeElement), first = !drawn.has(a), was = a.dataset.state; drawn.set(a, html); a.innerHTML = html; a.dataset.state = j?.state || 'idle'; if (had) $('button,a', $('.ex-do', a))?.focus({ preventScroll: true });
-        if (+c.dataset.i === at()) { coin(); coin = spinCoin(c); } if (!first && was !== a.dataset.state && j) say(j.state === 'done' ? `${title(s)} is ready.` : S.say(j).line);
+        if (+c.dataset.i === at()) { coin(); coin = spinCoin(c); } if (!first && was !== a.dataset.state) guard(a); /* other buttons stand here now, and a press on its way was not meant for them */ if (!first && was !== a.dataset.state && j) say(j.state === 'done' ? `${title(s)} is ready.` : S.say(j).line);
       }
       const bar = $('[data-slot=progress]', a); if (bar) { const p = S.progress(j); bar.setAttribute('aria-valuenow', Math.round(p * 100)); bar.firstElementChild.style.transform = `translateX(${(p - 1) * 100}%)`; }
     }
     $$('[data-under]', box).forEach(x => { const h = under(find(x.dataset.under)); if (drawn.get(x) !== h) { drawn.set(x, h); x.innerHTML = h; } });
   }
-  /* Nothing in the page moves for someone who came in just now: [data-fresh] keeps the offer and the last line as they were until the next page. */
+  /* Nothing in the page moves for someone who came in just now: [data-fresh] keeps the offer's room and the last line as they were until the next page. */
   function guest() {
-    if (root.hasAttribute('data-fresh') && box.dataset.for) return; const out = !S.signedIn(); $('[data-offer]', box).hidden = !out && S.freeLeft() < 3; if (box.dataset.for === String(out)) return; box.dataset.for = out;
+    const o = $('[data-offer]', box), on = S.freeLeft() === 3, just = root.hasAttribute('data-fresh') && box.dataset.for; o.hidden = !on && !just; o.style.visibility = !on && just ? 'hidden' : '';
+    if (just) return; const out = !S.signedIn(); if (box.dataset.for === String(out)) return; box.dataset.for = out;
     $('.ex-end', box).innerHTML = out ? `${critter('squirrel-coin')}<h2 class="t-title">Want three made for you?</h2>${button('', 'Get my three', { variant: 'ink', size: 'default', attrs: 'data-three' })}` : `${critter('squirrel-coin')}<h2 class="t-title">That’s all for now.</h2>${button('up', 'Back to the top', { variant: 'secondary', size: 'default', attrs: 'data-top' })}`;
   }
   const all = () => { draw(); guest(); }; for (const w of ['jobs', 'credits', 'user', 'plan', 'items']) off.push(S.on(w, all));
@@ -159,7 +157,7 @@ export function mount(el) {
     if (e.target.closest('[data-three]')) { log('signup_click', { from: 'end' }); return import('./door.js').then(m => m.openDoor({ then: free })); }
     if (e.target.closest('[data-top]')) return scrollTo({ top: 0, behavior: smooth() });
     const a = e.target.closest('a'); if (!a) return; const from = a.dataset.from, k = a.hash.startsWith('#space/') && a.hash.slice(7);
-    if (k) log('tile', { k, from: from || 'featured' }); else if (a.dataset.model) log('model', { k: a.dataset.model }); else if (a.dataset.all != null) log('show_all', { to: a.hash }); else if (a.host === 'x.com') log('view_on_x');
+    if (k) log('tile', { k, from: from || 'featured' }); else if (a.dataset.all != null) log('show_all', { to: a.hash }); else if (a.host === 'x.com') log('view_on_x');
   });
 
   all(); show(0); place(); const rows = $$('.ex-row', box); rows.forEach((x, i) => { if (kept.rows[i]) x.scrollLeft = kept.rows[i]; });

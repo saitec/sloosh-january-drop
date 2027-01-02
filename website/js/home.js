@@ -15,7 +15,7 @@ export function start() {
   device.start($('#device')); account();
   /* Signing in on this page moves nothing (data-fresh, set by the door): the page is drawn again on the next visit. Every other change shows at once. */
   S.on('user', () => { if (!root.hasAttribute('data-fresh') && !el.hidden && drawn !== S.signedIn()) account(); });
-  S.on('credits', () => root.hasAttribute('data-fresh') || offer());
+  S.on('credits', offer); S.on('user', offer);
   S.on('jobs', j => { if (!j || j.state !== last.get(j.id)) { j && last.set(j.id, j.state); feed.badges($('#feed')); } });
   addEventListener('resize', () => { if (laid !== feed.phone()) { rows(); filter(); } });
   addEventListener('scroll', stick, { passive: true }); end.addEventListener('click', e => { if (e.target.closest('[data-up]')) scrollTo({ top: 0, behavior: still() ? 'instant' : 'smooth' }); });
@@ -25,8 +25,8 @@ export function start() {
 const last = new Map();
 
 /* ---------- what depends on who is here ---------- */
-/* the offer stays until the first free poster is used */
-const offer = () => { const on = S.freeLeft() === 3; $('[data-offer]', line).hidden = !on; el.toggleAttribute('data-plain', S.signedIn()); };
+/* The offer goes the moment the first free poster is used. For someone who came in just now it leaves its room behind, so nothing moves. */
+const offer = () => { const o = $('[data-offer]', line), on = S.freeLeft() === 3, fresh = root.hasAttribute('data-fresh'); o.hidden = !on && !fresh; o.style.visibility = !on && fresh ? 'hidden' : ''; };
 function account() {
   drawn = S.signedIn(); offer(); rows();
   end.innerHTML = drawn ? `<h2>That’s all for now.</h2>${button('up', 'Back to my ideas', { variant: 'outline', attrs: 'data-up' })}` : `<h2>Want three made for you?</h2>${button('', 'Get my three', { act: 'free-three', variant: 'ink', attrs: 'data-from="end"' })}`;

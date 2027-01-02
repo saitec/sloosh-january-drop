@@ -23,7 +23,7 @@ export function render(el, cat) {
     films.forget(res); if (sim === 'loading') { res.innerHTML = skeleton(12); return; }
     const l = sim === 'empty' ? [] : find();
     if (!l.length) { const any = Object.values(f).some(Boolean); res.innerHTML = `<div class="a-stage">${f.kept && !f.q ? empty('cat-shy', 'Nothing kept yet.', button('eye', 'See all Spaces', { act: 'l-clear' }), 'Press the heart on one.') : empty('squirrel', f.q ? `Nobody made “${esc(f.q.slice(0, 24))}” yet.` : 'Nothing here.', `<div class="duo">${button('plus', 'Make it yourself', { href: '#new-space' })}${any || cat ? button('x', 'Clear everything', { act: 'l-clear', variant: 'outline' }) : ''}</div>`)}</div>`; return; }
-    const own = `<a class="sp-c sp-own" data-theme="yellow" style="--r:1.15" href="#new-space"><b>Make<br>your own.</b>${critter('dog-up')}</a>`, h = l.map(card); if (!f.q && !f.kept && l.length > 7) h.splice(6, 0, own); res.innerHTML = `<div class="sp-wall">${h.join('')}</div>`; films.watch(res);
+    const own = `<a class="sp-c sp-own" style="--r:1.15" href="#new-space"><b>Make<br>your own.</b>${critter('dog-up')}</a>`, h = l.map(card); if (!f.q && !f.kept && l.length > 7) h.splice(6, 0, own); res.innerHTML = `<div class="sp-wall">${h.join('')}</div>`; films.watch(res);
   };
   const set = more => { Object.assign(f, more); history.replaceState(null, '', addr(cat)); filt(); draw(); };
   const again = $('.sp-fil', el);
