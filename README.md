@@ -13,7 +13,7 @@ Then open http://localhost:4710.
 | `#drop` | The January drop: all eight pieces, each one working |
 | `#chat` | Sloosh in any chat: it looks, shows, asks, then makes |
 | `#skills` | All 105 skills, with search |
-| `#warehouse` | Three made-up brands, their files and their rules |
+| `#warehouse` | Your brand, its files and its rules, with three made-up examples |
 | `#coins` | One coin for each new person |
 | `#shell` | One screen for a brand and its company |
 | `#home` | The front page. Half of visitors get one idea in the device, then the feed. The other half get Explore. `#home/food` shows one kind |
@@ -30,6 +30,8 @@ Then open http://localhost:4710.
 | `#pricing`, `#settings`, `#models`, `#contests`, `#docs` | Paying, your account, and everything to read |
 
 Add `?as=new`, `free`, `lite`, `creator`, `pro` or `max` to an address to see it as that person. `#map` has the rest.
+
+`free` is somebody's first day, so nothing is in the Library yet. Add `&items=1` for samples, or `&items=0` for none.
 
 Looking at a made-up person this way never changes your own account in that browser.
 
@@ -93,7 +95,7 @@ Every `Make it for me` calls `go({ k, how, agent })`. It asks these in order and
 | Account | in | Sign out | back | The account is saved. The want and the door are cleared |
 | Account | any | Another tab signs in or out | the same as there | An open door closes |
 | Want | none | `go` can't start yet | held | A new one takes the place of the old one |
-| Want | held | Started, sent, or a day old | none | |
+| Want | held | Started, sent, or a day old | none | Also when its own job starts by another way, such as a top up |
 | Want | held | Sign out | none | |
 | Door | shut | Sign in, or Get my three | `door` | A held want does not start from here |
 | Door | `door` | Google, or a chat added before | `site` or shut | Signs in |
@@ -109,7 +111,8 @@ Every `Make it for me` calls `go({ k, how, agent })`. It asks these in order and
 | Door | `site`, `add` | The chat's tab is stopped | `send` | |
 | Door | `send` | Open the chat, or Make it here | shut | `go` runs in the same press |
 | Door | any | Close, Escape or Back | shut | The want is kept |
-| Door | `code`, `add`, `site`, `send` | Reload within ten minutes | the same screen | With the same email and idea |
+| Door | `code`, `add`, `site`, `send` | Reload within ten minutes | the same screen | With the same email and idea. Only in the tab it was open in |
+| Door | `code`, `site`, `send` | Opened from an address, without what it needs | `door` | `code` needs an email. `site` and `send` need someone signed in |
 | Job | none | Made here | `waiting` | Charged now, or one free poster used |
 | Job | none | Sent to a chat | `sent` | Nothing charged |
 | Job | `sent` | Yes in the chat, or Make it here | `waiting` | Charged now, same job |
@@ -201,6 +204,17 @@ stateDiagram-v2
     Done --> None: result binned
   }
 ```
+
+### Pressing twice, reloading, two tabs
+
+- **Two quick presses count as one.** `guard()` in `js/lib.js` makes a new sheet, or buttons that have just changed, ignore a pointer for half a second. Each press it holds back starts the half second again, so three quick presses count as one too. The keyboard is never held back. Call it wherever new buttons appear under the finger.
+- **A charge stays open until its result is saved.** If the page closes while the Studio or a Space on the canvas is making something, the credits come back once, with one line of news.
+- **Credits you buy are kept apart from the plan's.** Changing plan never takes them away. The plan's credits are used first.
+- **On a phone the tabs slide in once the sign-in sheet has gone.** `html[data-fresh]` is empty while the sheet closes and `in` after it. The front page keeps their room from the start, so nothing moves.
+- **One plan is paid for once.** A pay page that is open in a second tab says so when the plan changes. With no connection nothing is taken.
+- **Runs of a Space go by the clock.** With two tabs open, each step is done by one of them, so a run is charged, saved and told once.
+- **Without the internet, a page that was never opened can't open.** A short message says so and you stay where you are.
+- **A paid page is replaced.** Back, Forward and reload never show a form that could be paid again.
 
 Back never leaves the site from an idea, and closes an open sheet before anything else. Next and See it done add no history.
 

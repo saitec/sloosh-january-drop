@@ -17,7 +17,7 @@ export function render(el) {
   const src = s => tall ? s.t : s.w, busy = $$('.top,.tabs,.foot'); busy.forEach(x => { x.inert = true; });
   const reel = () => {
     el.innerHTML = `<div class="ac-reel"><h1 class="vh" tabindex="-1">What you can do with Sloosh</h1><div class="ac-films" data-do="play" role="button" tabindex="0" aria-label="Play or pause">${SHOTS.map(s => `<video src="media/${src(s)[0]}.mp4#t=${src(s)[1]}" poster="media/${src(s)[0]}.webp" muted playsinline preload="auto"></video>`).join('')}</div>
-      <div class="ac-band" data-theme="yellow"><p class="t-shout" aria-live="polite"></p><div class="ac-ctl">${button('next', 'Skip', { variant: 'ghost', attrs: 'data-do="skip"' })}</div>
+      <div class="ac-band" data-theme="dark"><p class="t-shout" aria-live="polite"></p><div class="ac-ctl">${button('next', 'Skip', { variant: 'ghost', attrs: 'data-do="skip"' })}</div>
       <div class="ac-scrub" role="slider" tabindex="0" aria-label="Move through the film" aria-valuemin="0" aria-valuemax="${Math.round(ALL)}">${SHOTS.map((s, i) => `<i style="background-image:url(media/${src(s)[0]}.webp)" data-i="${i}"></i>`).join('')}<b></b></div></div></div>`;
     const bar = $('.ac-scrub', el), at = e => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(ALL - .01, (e.clientX - r.left) / r.width * ALL)); };
     bar.addEventListener('pointerdown', e => { drag = true; bar.setPointerCapture(e.pointerId); to(at(e)); }); bar.addEventListener('pointermove', e => drag && to(at(e)));

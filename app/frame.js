@@ -1,8 +1,8 @@
 /* What stays while pages change: the header, the tabs, the bell, your list, the strips above it all, and the sheets that stop something you can't pay for. */
-import { $, esc, icon, button, credits, dialog, toast, critter, leave, media } from '../js/lib.js';
+import { $, esc, icon, button, credits, dialog, store, toast, critter, leave, media } from '../js/lib.js';
 import * as S from './state.js';
 import { menu, area } from './ui.js';
-import { planOf } from '../data/plans.js';
+import { PLANS, planOf } from '../data/plans.js';
 import { AGENTS, mark } from '../data/agents.js';
 const root = document.documentElement, phone = matchMedia('(max-width:860px)');
 const CHATS = ['claude', 'chatgpt', 'cursor', 'codex'].map(k => AGENTS.find(a => a.k === k)).filter(Boolean), nameOf = k => AGENTS.find(a => a.k === k)?.name || '';
@@ -13,7 +13,12 @@ export function start() {
   for (const w of ['user', 'plan', 'credits', 'jobs', 'notes', 'place']) S.on(w, header);
   addEventListener('storage', header);
   S.on('sim', notices); addEventListener('offline', notices); addEventListener('online', () => { notices(); toast('Back online.'); });
-  header(); notices();
+  addEventListener('hashchange', () => seen()); S.on('notes', () => seen()); header(); notices(); seen();
+}
+/* A result that has been opened isn't news any more. Without an id it is the one in the address. */
+export function seen(id) {
+  const go = id ? '#library?open=' + id : location.hash, l = S.notes(); if (!/[?&]open=/.test(go) || !l.some(x => !x.read && x.go === go)) return;
+  store.set('notes', l.map(x => x.go === go ? { ...x, read: 1 } : x)); header();
 }
 /* One header for every page and every person. Both states stand in index.html and body[data-in] picks one, so this only writes words
    and attributes and never rebuilds what someone is holding on to. */
@@ -74,9 +79,9 @@ export function tellUs() { const d = dialog(`<form class="a-ask"><h2 class="t-he
 /* Not enough credits. idea: the one they wanted, kept for after paying. why: how another maker's sentence starts, like "These pictures". */
 export async function shortOf(cost, more = {}) {
   const { idea, why = 'This' } = typeof more === 'string' ? { why: more || undefined } : more, { title, example } = await import('../js/spaces.js');
-  const have = S.credits(), need = Math.ceil(cost - have), pic = idea && example(idea), many = /^(These|Those)\b/.test(why);
+  const have = S.credits(), need = Math.ceil(cost - have), top = Math.max(50, Math.ceil(need / 50) * 50), pic = idea && example(idea), many = /^(These|Those)\b/.test(why);
   const d = dialog(`${idea ? `<div class="short-i">${pic ? `<img src="${media(pic.m + '.webp')}" alt="">` : ''}<b>${esc(title(idea))}</b></div>` : ''}<h2 class="t-head" tabindex="-1">${need} credit${need === 1 ? '' : 's'} short.</h2><p class="t-body">${esc(why)} need${many ? '' : 's'} ${credits(Math.ceil(cost))}. You have ${credits(Math.floor(have))}.</p>
-    <div class="duo">${button('wand', 'Get credits', { href: `#pay/topup/${Math.max(50, Math.ceil(need / 50) * 50)}` })}${button('card', 'See plans', { href: '#pricing' + (idea ? '?for=' + idea.k : ''), variant: 'secondary' })}${idea && S.freeLeft() > 0 ? button('pic', 'Make a free poster instead', { act: 'free-instead', variant: 'ghost' }) : ''}</div>
+    <div class="duo">${button('wand', `Get ${top} credits, $${top / PLANS.topUp}`, { href: `#pay/topup/${top}` })}${button('card', 'See plans', { href: '#pricing' + (idea ? '?for=' + idea.k : ''), variant: 'secondary' })}${idea && S.freeLeft() > 0 ? button('pic', 'Make a free poster instead', { act: 'free-instead', variant: 'ghost' }) : ''}</div>
     <button type="button" data-slot="dialog-close" data-act="close" aria-label="Close">${icon('x')}</button>`, { kind: 'a-small is-short', label: 'Not enough credits', back: true });
   $('h2', d).focus();
   $('[data-act=free-instead]', d)?.addEventListener('click', async () => {

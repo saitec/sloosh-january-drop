@@ -21,8 +21,12 @@ const show = k => { if (!idea?.mounted(k)) leave('space/' + k); };
 /* true: the tab is open, or the words are copied. false: the browser stopped it */
 export const openChat = (agent, text) => handOff(agentBy(agent), text);
 
-/* go({ k, how, agent }) -> 'started' | 'sent' | 'live' | 'page' | 'door' | 'short' | 'no'.  how: 'here', 'chat', or '' for wherever they make things */
-export function go({ k, how = '', agent = '' }) {
+/* A sent idea starts by itself once the chat says yes. From then on it is not waiting for anyone, so it must not be offered again. */
+S.on('jobs', () => { const w = store.get('want', null), j = w && S.jobOf(w.k); if (j && (/^(waiting|making)$/.test(j.state) || j.state === 'done' && j.ended > w.at)) drop(); });
+
+/* go({ k, how, agent }) -> 'started' | 'sent' | 'live' | 'page' | 'door' | 'short' | 'no'.  how: 'here', 'chat', or '' for wherever they make things.
+   late: the press came before the site was ready, so no tab is opened for it. The send screen asks instead */
+export function go({ k, how = '', agent = '', late = false }) {
   const s = find(k); if (!s) { toast('That one isn’t here.'); return 'no'; }
   if (s.form) { leave('spaces/open/' + k); return 'page'; }
   if (!canMake(s)) { leave('space/' + k); return 'page'; }
@@ -38,7 +42,7 @@ export function go({ k, how = '', agent = '' }) {
   if (cost > S.credits()) return short();
   if (sent) { S.heard(j.id, 'here'); drop(); show(k); return 'started'; }
   if (chat && !S.plugged(agent)) { door.openDoor({ idea: s, at: 'add', how: 'chat', agent }); return 'door'; }
-  if (chat && !openChat(agent, request(s))) { door.openDoor({ idea: s, at: 'send', how: 'chat', agent, blocked: 1 }); return 'door'; }
+  if (chat && (late || !openChat(agent, request(s)))) { door.openDoor({ idea: s, at: 'send', how: 'chat', agent, blocked: late ? 0 : 1 }); return 'door'; }
   const made = S.start({ key: k, route: chat ? 'chat' : 'here', agent: chat ? agent : '', state: chat ? 'sent' : 'waiting', where: 'space/' + k, title: title(s), cost, free: S.isFree(s), secs: runOf(s).secs ? 12 : 7, make: example(s) });
   if (!made) return short(); /* another tab spent them a moment ago */
   drop(); show(k); return chat ? 'sent' : 'started';

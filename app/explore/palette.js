@@ -2,7 +2,7 @@
 import { $, $$, esc, icon, dialog, sheet, toast, copy, store } from '../../js/lib.js';
 import { open } from '../ui.js';
 import * as S from '../state.js';
-import { find, PLACES, recent, remember } from './find.js';
+import { find, TYPE, PLACES, recent, remember } from './find.js';
 import { search, title, DECK, find as idea } from '../../js/spaces.js';
 let d = null;
 const go = h => () => { location.hash = h.slice(1); };
@@ -22,8 +22,7 @@ export async function openPalette(start = '') {
     if (!q) { recent().slice(0, 3).forEach(r => out.push({ g: 'Again', t: r, ic: 'history', f: go('#search/' + encodeURIComponent(r)) })); out.push(...DECK.slice(0, 4).map(k => row(idea(k))), ...spots.slice(0, 7), ...acts); }
     else {
       const ideas = search(q).slice(0, 6); out.push(...ideas.map(s => ({ ...row(s), q })), ...spots.slice(0, 5), ...acts.slice(0, 3));
-      const NAME = { look: 'Look', space: 'Space', model: 'Model', person: 'Person', contest: 'Contest', doc: 'Help', mine: 'Yours' }, seen = {};
-      for (const x of find(q)) { if (ideas.some(s => x.href === '#space/' + s.k)) continue; seen[x.type] = (seen[x.type] || 0) + 1; if (seen[x.type] > 3) continue; out.push({ g: 'Found', t: x.title, img: x.img || (x.m && `media/${x.m}.webp`), ic: 'search', n: NAME[x.type], f: x.id ? () => open(x.id).catch(go('#library')) : go(x.href), q }); }
+      for (const x of find(q)) out.push({ g: 'Found', t: x.title, img: x.img || (x.m && `media/${x.m}.webp`), ic: 'search', n: TYPE[x.type], f: x.id ? () => open(x.id).catch(go('#library')) : go(x.href), q });
       out.push({ g: 'Or', t: `Search for “${q}”`, ic: 'search', f: go('#search/' + encodeURIComponent(q)), q });
     }
     list = out; at = -1; let g = ''; box.innerHTML = out.map((x, n) => `${x.g !== g ? `<b class="g" role="presentation">${g = x.g}</b>` : ''}<div role="option" id="po${n}" data-n="${n}" aria-selected="false">${x.img ? `<img src="${esc(x.img)}" alt="">` : `<i>${icon(x.ic)}</i>`}<span>${esc(x.t)}</span>${x.n ? `<small>${x.n}</small>` : ''}</div>`).join(''); mark();
@@ -32,5 +31,6 @@ export async function openPalette(start = '') {
   const press = n => { const x = list[n]; if (!x) return; if (x.q) remember(x.q); d.close(); x.f(); };
   i.oninput = draw; i.onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = e.key === 'ArrowDown' ? (at + 1) % list.length : at < 1 ? list.length - 1 : at - 1; mark(1); } if (e.key === 'Enter') { e.preventDefault(); const q = i.value.trim(); if (at >= 0) press(at); else if (q) { remember(q); d.close(); go('#search/' + encodeURIComponent(q))(); } } if (e.key === 'Tab') e.preventDefault(); };
   box.onpointermove = e => { const n = e.target.closest('[data-n]')?.dataset.n; if (n != null && +n !== at) { at = +n; mark(); } }; box.onclick = e => { const n = e.target.closest('[data-n]')?.dataset.n; if (n != null) press(+n); };
-  i.value = start; draw(); i.focus();
+  /* on the search page it opens with what was looked for, ready to be typed over */
+  i.value = start || decodeURIComponent(location.hash.match(/^#search\/([^?]*)/)?.[1] || ''); draw(); i.focus(); i.select();
 }

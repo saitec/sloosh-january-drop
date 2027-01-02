@@ -13,11 +13,20 @@ a:not([data-slot]){color:inherit}a[data-theme]:not([data-slot]){color:var(--fore
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:fixed;left:12px;top:-80px;z-index:99;padding:14px 18px;background:var(--foreground);color:var(--background);border-radius:14px}.skip:focus{top:12px}
 .critter{user-select:none;-webkit-user-drag:none}
+/* black animals on a dark ground: a little lighter, with a thin light edge, so their shape can be seen. On a light ground, nothing */
+:is(.critter,.critter-live){filter:var(--rim)}:root:not([data-theme=light]) :not([data-theme=light],[data-theme=yellow])>:is(.critter[src*="/cat"],.critter-live:has([src*="/cat"])){--rim:brightness(2.1) drop-shadow(0 0 1px #b9b2a6) drop-shadow(0 0 1px #b9b2a6)}:root{--rim:brightness(1.35) drop-shadow(0 0 1px var(--muted-foreground)) drop-shadow(0 0 1px var(--muted-foreground))}[data-theme=light],[data-theme=yellow]{--rim:none}
+/* for the people who make this, never for customers. The pages still answer to their addresses */
+:root:not([data-preview]) .is-preview{display:none}
+/* pressed before the site was ready: it stays down until the press happens */
+[data-held]{scale:.97;opacity:.75;cursor:progress}
+/* one edge for everything that opens from a button. Only the row under the pointer is shaded, or else the one you picked */
+:is([data-slot=popover-content],[data-slot$=menu-content]){border:1px solid var(--border)}
+.a-menu [role=menuitem]:not(:hover):focus:not([aria-current]),.a-menu:has([role=menuitem]:hover) [role=menuitem]:not(:hover){background:none}
 .coins{white-space:nowrap;font-variant-numeric:tabular-nums}.coins i{display:inline-block;width:1.12em;height:1.12em;margin-right:.28em;vertical-align:-.2em}.coins svg{display:block;width:100%;height:100%}
 [data-slot=button]>.n{margin-left:auto;font-weight:750}
 .duo{display:flex;flex-direction:column;gap:8px}.duo>*,.duo [data-slot=button]:not([data-size^=icon]),.duo .wide{width:100%}
 .wide [data-go]{flex:1;min-width:0}.wide{gap:2px}
-.duo [data-slot=button]:not([data-size^=icon]){justify-content:flex-start;padding-inline:20px}
+.duo [data-slot=button]:not([data-size^=icon]){justify-content:center;padding-inline:20px}
 .agents{position:fixed;margin:0;inset:auto}.agents:not(:popover-open){display:none}.agents svg{width:20px;height:20px}
 .agents [data-slot]{width:100%}
 
@@ -36,11 +45,14 @@ body:not([data-in]) [data-who=in],body[data-in] [data-who=out]{display:none!impo
 .top nav a{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 14px;border-radius:17px;font:500 17px/1 var(--font-sans);letter-spacing:-.012em;text-decoration:none;white-space:nowrap;color:var(--muted-foreground);transition:color .15s,background-color .15s}
 .top nav a[aria-current]{color:var(--foreground);background:var(--secondary)}
 @media(hover:hover){.top nav a:hover{color:var(--foreground)}a:hover>.dr .ray{transform:translateY(-1.5px) scale(1.12)}a:hover>.dr .pup{transform:translateX(-3.4px)}a:hover>.dr .lean{transform:rotate(-5deg)}.creds:hover{background:var(--accent)}}
-/* search: a wide soft field in the middle, a round button when there is no room */
-.seek{flex:0 1 420px;min-width:0;margin:0 auto;display:flex;align-items:center;gap:12px;height:48px;padding:0 12px 0 16px;border:0;border-radius:17px;background:var(--muted);color:var(--muted-foreground);font:500 17px/1 var(--font-sans);letter-spacing:-.012em;text-align:left;cursor:text;transition:background-color .15s}
-.seek svg{width:23px;height:23px;flex:none;stroke-width:1.9;color:var(--foreground)}.seek span{flex:1}
-@media(hover:hover){.seek:hover{background:var(--secondary)}}
-@supports(corner-shape:superellipse(1.6)){.top nav a,.seek{corner-shape:superellipse(1.6);border-radius:20px}}
+/* search: a soft field that keeps its place. It is measured from the right, and what stands there always has the same room, so nothing in the header can push it. A round button when there is no room */
+.seek{position:relative;flex:none;width:360px;margin:0 calc((100vw - 1180px)*.4) 0 auto;display:flex;align-items:center;gap:10px;height:40px;padding:0 10px 0 14px;border:0;border-radius:14px;background:var(--muted);color:var(--muted-foreground);font:500 16px/1 var(--font-sans);letter-spacing:-.012em;text-align:left;cursor:text;transition:background-color .15s}
+.seek svg{width:20px;height:20px;flex:none;stroke-width:1.9}.seek span{flex:1}.seek kbd{opacity:0;transition:opacity .15s}.seek:focus-visible kbd{opacity:1}
+/* 40 to look at, 44 to press */
+.seek::after{content:"";position:absolute;inset:-2px 0}
+@media(hover:hover){.seek:hover{background:var(--secondary)}.seek:hover kbd{opacity:1}}
+@media(min-width:1181px){.top-r{width:204px;justify-content:flex-end}}
+@supports(corner-shape:superellipse(1.6)){.top nav a,.seek{corner-shape:superellipse(1.6);border-radius:20px}.seek{border-radius:17px}}
 @media(max-width:1180px){.seek{flex:none;margin-right:0;width:44px;height:44px;padding:0;justify-content:center;margin-left:auto;background:none;cursor:pointer}.seek :is(span,kbd){display:none}}
 :root:is([data-page=pay],[data-page=welcome],[data-page=hello]) body[data-in] .seek{display:none}
 .top-r svg[stroke-width]{stroke-width:1.9}.top-r{display:flex;align-items:center;gap:4px}.top-r>[data-act=door]{margin-left:4px}
@@ -83,19 +95,21 @@ a.t>b:has(+small){padding-bottom:2px}.t>small{padding:0 14px 15px;font:500 15px/
 
 /* ---------- things that open over the page ---------- */
 .sheet{position:fixed;width:min(880px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;overflow:auto;overscroll-behavior:contain}
+:where(.sheet:not(.a-full)){border-width:1px;background:var(--popover)}
 .sheet::backdrop{background:rgb(10 10 10/.62)}
 .sheet[open]:not([data-swap]){animation:pop .2s var(--ease)}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
 .sheet>[data-slot=dialog-close]{z-index:3}
 .otp{position:relative}.otp input{position:absolute;inset:0;width:100%;opacity:0;border:0;padding:0;font-size:16px;cursor:text}.otp:focus-within [data-active]{border-color:var(--ring)}
 .msg pre{margin:0;padding:20px;border-radius:18px;background:#FAFAFA;color:var(--ink);font:500 16px/1.45 var(--font-sans);white-space:pre-wrap;overflow-wrap:anywhere;max-height:46svh;overflow:auto}
-#toast{position:fixed;left:0;right:0;bottom:24px;z-index:60;display:grid;place-items:center;pointer-events:none}#toast>div{pointer-events:auto;display:flex;align-items:center;gap:16px;min-height:52px;padding:8px 10px 8px 20px;border-radius:18px;background:#FAFAFA;color:#0A0A0A;font-weight:700}#toast span{padding-right:10px}
+/* in the corner on a computer, clear of the headline and of the words row */
+#toast{position:fixed;left:0;right:0;bottom:24px;z-index:60;display:grid;justify-items:end;padding:0 var(--pad);pointer-events:none}#toast button{pointer-events:auto}#toast>div{display:flex;align-items:center;gap:16px;min-height:52px;padding:8px 10px 8px 20px;border-radius:18px;background:var(--foreground);color:var(--background);box-shadow:0 0 0 1px var(--border);font-weight:700}#toast span{padding-right:10px}
 
 /* ---------- create ---------- */
 .hd{position:relative;display:flex;align-items:flex-end;min-height:min(46svh,420px);padding:var(--pad);overflow:clip}.hd h1{max-width:9ch}.hd .critter{position:absolute;right:max(5vw,var(--pad));bottom:0;width:clamp(150px,25vw,380px)}
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--g);margin-top:var(--g)}
 .tool-t{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px var(--pad) 36px}.tool-t .t-head{font-size:clamp(30px,3vw,48px)}.tool-t [data-slot=button]{margin-top:6px}
 .cmp{position:relative;aspect-ratio:4/5;overflow:hidden;touch-action:pan-y}.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cmp .b4{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
-.cmp i{position:absolute;top:0;bottom:0;left:var(--x);width:6px;margin-left:-3px;background:var(--yellow);pointer-events:none}.cmp i::before{content:"";position:absolute;left:-25px;top:calc(50% - 28px);width:56px;height:56px;background:var(--eye) center/contain no-repeat}.cmp i svg{display:none}
+.cmp i{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--paper);pointer-events:none}.cmp i::before{content:"";position:absolute;left:-21px;top:calc(50% - 22px);width:44px;height:44px;background:var(--eye) center/contain no-repeat}.cmp i svg{display:none}
 .cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.cmp:has(:focus-visible){outline:4px solid var(--ring);outline-offset:-4px}
 .dots{display:flex;gap:8px}.dots button{width:44px;height:44px;border-radius:50%;border:3px solid var(--border);background:var(--c);cursor:pointer}.dots [aria-pressed=true]{border-color:var(--foreground);scale:1.08}
 .feats{padding-top:44px}.feats>h2,.quick>h2{padding:0 var(--pad) 24px}.feat>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px clamp(16px,2vw,32px) 34px}.feat [data-slot=button]{margin-top:6px}
@@ -131,12 +145,14 @@ a.t>b:has(+small){padding-bottom:2px}.t>small{padding:0 14px 15px;font:500 15px/
 @media(max-width:1000px){.tools{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){
   :root{--top:56px}
-  /* the tabs are for people who are in. They stay away until the next page for someone who came in just now (data-fresh), so nothing under their hands moves. */
-  :root:has(body[data-in]):not([data-fresh],[data-page=pay],[data-page=welcome],[data-page=hello]){--tabs:calc(62px + env(safe-area-inset-bottom))}
+  /* the tabs are for people who are in. For someone who came in just now (data-fresh) they slide in once the sheet has gone. */
+  :root:has(body[data-in]):not([data-fresh=""],[data-page=pay],[data-page=welcome],[data-page=hello]){--tabs:calc(62px + env(safe-area-inset-bottom))}
   .top{gap:4px}.top nav,.top .me{display:none}.top-r{gap:0}.creds{padding:0 8px}.top-r>[data-act=door]{margin-left:4px}
-  .tabs{position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);height:var(--tabs);padding:3px 6px calc(3px + env(safe-area-inset-bottom));background:var(--background);box-shadow:0 -1px 0 var(--border)}:root[data-fresh] .tabs{display:none}
+  .tabs{position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);height:var(--tabs);padding:3px 6px calc(3px + env(safe-area-inset-bottom));background:var(--background);box-shadow:0 -1px 0 var(--border)}:root[data-fresh=""] .tabs{display:none}:root[data-fresh=in] .tabs{animation:tabs-in .32s cubic-bezier(.2,.8,.2,1)}@keyframes tabs-in{from{transform:translateY(100%)}}
   .tabs :is(a,button){border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border-radius:12px;font:650 12px/1 var(--font-sans);color:var(--muted-foreground);text-decoration:none;cursor:pointer}.tabs svg{width:25px;height:25px}.tabs [aria-current]{color:var(--foreground);background:var(--secondary)}
-  #toast,:root[data-canvas] #toast{top:calc(var(--top) + 10px);bottom:auto}
+  /* just above the bottom edge, or the tabs. Over a sheet, whose buttons are down there, it comes in at the top */
+  /* under the header: at the bottom it would cover the button people press next */
+  #toast{top:calc(var(--top) + 10px);bottom:auto;justify-items:center;padding:0 16px}
   /* the same rows, but they may wrap: small shapes pair up, wide ones take the whole width */
   .t,.two{flex-basis:calc(var(--r)*60vw)}.two{display:contents}.two .t{flex:calc(var(--r)*10) 1 calc(var(--r)*60vw)}.two .t:first-child>b{display:block}
   .row{contain-intrinsic-size:auto 100vw auto 700px}.t>b{white-space:normal}

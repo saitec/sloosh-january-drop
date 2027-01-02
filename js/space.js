@@ -1,17 +1,17 @@
 /* One idea at page size: the same card, words and button as on home, then how it was made, then a row like it. */
-import { $, esc, button, round, credits, toast, log } from './lib.js';
+import { $, esc, button, round, toast, log } from './lib.js';
 import { SPACES, find, like, canMake, title as nameOf } from './spaces.js';
 import { agentButton, handOff, request } from './agent.js';
 import * as S from '../app/state.js';
 import * as films from './films.js';
-import { mount } from './idea.js';
+import { mount, small, costTag } from './idea.js';
 import { row } from './feed.js';
 import { film } from './timeline.js';
 
 export const title = k => find(k) ? nameOf(find(k)) : 'Not here';
-const tidy = t => { t = t.match(/^[^.]*?\.(?=\s|$)/)?.[0] || t; t = t.replace(/\b(?!VHS|CGI|CRT|RGB)[A-Z]{3,}\b/g, w => w[0] + w.slice(1).toLowerCase()); return t[0].toUpperCase() + t.slice(1); };
-/* what was done, in order. The last line of some says what comes out */
-const stepsOf = r => r.steps || r.give ? [...(r.steps || r.give), r.get].filter(Boolean) : (r.keys || []).map(tidy);
+/* What was done, in order. The last line says what comes out: what the button makes, never what the first maker made. */
+const gets = (s, r) => canMake(s) ? small(s).replace(/\.$/, '') : s.form && r.get || '';
+const stepsOf = r => r.steps || r.give || r.keys || [];
 /* ideas that need a file first have their own page to put it on */
 const ADD = { 'doc-film': 'Add your document', 'retro-video': 'Add your clip' };
 
@@ -19,7 +19,7 @@ const ADD = { 'doc-film': 'Add your document', 'retro-video': 'Add your clip' };
 function ownButton(dock, s, off) {
   if (!s.form) return agentButton(dock, { only: s.drop === '3d' ? 'chatgpt' : '', variant: 'default', word: 'Make it in', go: a => handOff(a, request(s, off.recipe), { k: s.k }) || toast('Your browser stopped the new tab.') });
   /* like everywhere else, the price is on the button once someone is in */
-  let cost = 0; const draw = l => { const live = l && ['waiting', 'making', 'asking'].includes(l.state), done = l && ['done', 'partial'].includes(l.state); dock.innerHTML = `${live || done ? button('', live ? 'See how it’s going' : 'Open it', { href: '#run/' + l.id }) : ''}${button('', live || done ? 'Make another' : ADD[s.k] || 'Add your photo', { href: '#spaces/open/' + s.k, variant: live || done ? 'outline' : 'default', end: cost && S.signedIn() ? `<b class="n">${credits(cost)}</b>` : '' })}`; };
+  let cost = 0; const draw = l => { const live = l && ['waiting', 'making', 'asking'].includes(l.state), done = l && ['done', 'partial'].includes(l.state); dock.innerHTML = `${live || done ? button('', live ? 'See how it’s going' : 'Open it', { href: '#run/' + l.id }) : ''}${button('', live || done ? 'Make another' : ADD[s.k] || 'Add your photo', { href: '#spaces/open/' + s.k, variant: live || done ? 'outline' : 'default', end: cost && S.signedIn() ? costTag(cost) : '' })}`; };
   draw(); Promise.all([import('../app/spaces/engine.js'), import('../app/spaces/data.js')]).then(([R, D]) => { if (off.gone) return; const x = D.find(s.k); cost = x ? D.price(x, D.defaults(x)) : 0; /* the number its own form starts on */ const now = () => draw(S.signedIn() && R.lastOf(s.k)); now(); off.push(R.on(now), S.on('user', now)); });
 }
 
@@ -35,7 +35,7 @@ export function render(el, k) {
   /* every page has one h1 to land on */
   if (!$('h1', idea)) idea.insertAdjacentHTML('afterbegin', `<h1 class="vh" tabindex="-1">${esc(nameOf(s))}</h1>`);
   import('../data/recipes.js').then(m => {
-    if (off.gone) return; const r = off.recipe = m.default[k] || {}, l = stepsOf(r), got = r.get ? l.length - 1 : -1, list = l.length ? `<ol class="list">${l.map((t, i) => `<li${i === got ? ' class="got"' : ''}><b>${esc(t)}</b></li>`).join('')}</ol>` : '', box = $('.steps-b', el), v = $('.device-card video', idea), strip = v && s.type !== 'post' && !s.done && r.strip;
+    if (off.gone) return; const r = off.recipe = m.default[k] || {}, how = stepsOf(r), get = how.length ? gets(s, r) : '', l = get ? [...how, get] : how, got = get ? how.length : -1, list = l.length ? `<ol class="list">${l.map((t, i) => `<li${i === got ? ' class="got"' : ''}><b>${esc(t)}</b></li>`).join('')}</ol>` : '', box = $('.steps-b', el), v = $('.device-card video', idea), strip = v && s.type !== 'post' && !s.done && r.strip;
     steps.hidden = !(r.shots || list || strip); if (steps.hidden) return;
     /* the strip is the whole film, so the card stops playing the short copy and plays that */
     if (strip) { const reel = film(v, box, s, $('.steps-c', el)); reel.steps(r, list); off.push(reel.stop); } else box.innerHTML = list || `<ol class="list">${r.shots.map(x => `<li><b>${esc(x[1])}</b></li>`).join('')}</ol>`;

@@ -7,7 +7,7 @@ const brief = s => s.length > 64 ? s.match(/^.*?[.?!](?=\s|$)/)[0] : s;
 const row = ([k, n, line]) => `<button type="button" class="sk" data-sk="${k}"><b>${esc(brief(line))}</b><span>${esc(n)}</span></button>`;
 export function render(el, arg) {
   let pack = PACKS[arg] ? arg : '';
-  el.innerHTML = `<section class="sk-h" data-theme="yellow"><h1 class="t-shout" tabindex="-1">105 things it knows.</h1><label class="vh" for="sk-q">Find a skill</label><div class="sk-q">${icon('search')}<input id="sk-q" type="search" placeholder="What are you making?" autocomplete="off" spellcheck="false"></div><div class="sk-p" role="group" aria-label="Kinds">${[['', 'All'], ...Object.entries(PACKS)].map(([k, n]) => `<button type="button" data-pack="${k}">${n}</button>`).join('')}</div></section><div class="sk-l" data-list></div><p class="vh" data-said role="status"></p>`;
+  el.innerHTML = `<section class="sk-h"><h1 class="t-shout" tabindex="-1">105 things it knows.</h1><label class="vh" for="sk-q">Find a skill</label><div class="sk-q">${icon('search')}<input id="sk-q" type="search" placeholder="What are you making?" autocomplete="off" spellcheck="false"></div><div class="sk-p" role="group" aria-label="Kinds">${[['', 'All'], ...Object.entries(PACKS)].map(([k, n]) => `<button type="button" data-pack="${k}">${n}</button>`).join('')}</div></section><div class="sk-l" data-list></div><p class="vh" data-said role="status"></p>`;
   const q = $('#sk-q', el), list = $('[data-list]', el);
   const draw = () => {
     const w = q.value.toLowerCase().split(/\s+/).filter(Boolean), hit = SKILLS.filter(s => (!pack || s[3] === pack) && w.every(x => (s.join(' ') + ' ' + PACKS[s[3]]).toLowerCase().includes(x)));

@@ -44,12 +44,14 @@ export const critter = (k, alt = '') => `<img class="critter" src="${url(`../kit
 export const media = k => `media/${k}`;
 
 const K = 'sloosh8-';
+/* the door belongs to one tab, everything else to the browser */
+const box = k => k === 'door' ? sessionStorage : localStorage;
 /* While held, everything is read and written in memory, so looking at a made-up state (?as=pro) never touches the person's own things. */
 let held = null; const mine = k => held && k !== 'look';
 export const store = {
-  get: (k, d) => { try { return JSON.parse(mine(k) && held.has(k) ? held.get(k) : localStorage.getItem(K + k)) ?? d; } catch { return d; } },
+  get: (k, d) => { try { return JSON.parse(mine(k) && held.has(k) ? held.get(k) : box(k).getItem(K + k)) ?? d; } catch { return d; } },
   /* null or undefined takes it away. Says whether it was really written down. */
-  set: (k, v) => { const t = v == null ? null : JSON.stringify(v); if (mine(k)) { held.set(k, t); return true; } try { t === null ? localStorage.removeItem(K + k) : localStorage.setItem(K + k, t); return true; } catch { return false; } },
+  set: (k, v) => { const t = v == null ? null : JSON.stringify(v); if (mine(k)) { held.set(k, t); return true; } try { t === null ? box(k).removeItem(K + k) : box(k).setItem(K + k, t); return true; } catch { return false; } },
   hold: on => { held = on ? held || new Map() : null; },
   get held() { return !!held; }
 };
@@ -76,6 +78,15 @@ export const need = src => got[src] ??= new Promise(ok => document.head.append(O
 export const sheet = href => got[href] ??= new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: url(href), onload: ok, onerror: no })));
 export const idle = f => (window.requestIdleCallback || (g => setTimeout(g, 300)))(f, { timeout: 2500 });
 
+/* A second press that lands on whatever took the first button's place. For ms, pointer presses inside el (or only on part of it) do nothing; it looks the same,
+   and the keyboard works. Every press that is held back starts the time again, so it ends when the pressing ends. */
+const quiet = new WeakMap();
+export function guard(el, ms = 500, part = '') {
+  if (!el) return; if (!quiet.has(el)) el.addEventListener('click', e => { const q = quiet.get(el); if (e.detail > 0 && e.timeStamp < q.until && (!part || e.target.closest(part))) { q.until = e.timeStamp + q.ms; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  quiet.set(el, { until: performance.now() + ms, ms });
+}
+let pressedAt = -1e4; globalThis.document?.addEventListener('click', e => { if (e.detail > 0) pressedAt = e.timeStamp; }, true);
+
 /* ---------- things that open over the page ---------- */
 /* A sheet opened with back: true adds one step of history, so browser Back closes it and nothing else. There is never more than one. */
 let sheetNow = null, going = null;
@@ -93,9 +104,9 @@ globalThis.addEventListener?.('popstate', () => {
 export function dialog(html, { theme = '', kind = '', label, back = false, onclose } = {}) {
   const old = back ? sheetNow : null; old?.close('swap');
   const d = document.createElement('dialog'); d.dataset.slot = 'dialog-content'; if (theme) d.dataset.theme = theme; d.className = 'sheet ' + kind; if (label) d.setAttribute('aria-label', label); if (old) d.dataset.swap = '';
-  d.innerHTML = html; document.body.append(d); d.showModal();
+  d.innerHTML = html; document.body.append(d); d.showModal(); guard(d);
   let over = false; const end = how => {
-    if (over) return; over = true; if (sheetNow === d) { sheetNow = null; if (!/^(left|back|swap)$/.test(how) && inSheet()) stepBack(); }
+    if (over) return; over = true; if (how !== 'swap' && performance.now() - pressedAt < 150) guard(document, 400); /* closed by a press: its second half is not for the page behind */ if (sheetNow === d) { sheetNow = null; if (!/^(left|back|swap)$/.test(how) && inSheet()) stepBack(); }
     how === 'swap' ? onclose?.(how) : settled(() => onclose?.(how));
   };
   if (back) { sheetNow = d; settled(() => sheetNow === d && pushSheet()); d.close = how => { if (!d.open) return; HTMLDialogElement.prototype.close.call(d, how); end(how); }; d.addEventListener('cancel', e => { if (e.target === d) { e.preventDefault(); d.close(); } }); }

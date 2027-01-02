@@ -5,15 +5,15 @@ import { wall, hoverFilms, jobTile, jobKeys, menu, askFor, sure } from '../ui.js
 import * as S from '../state.js';
 import * as T from './things.js';
 const PAGE = 40, DAY = 864e5;
-const day = at => { const d = new Date(at), n = new Date(), z = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), k = Math.round((z(n) - z(d)) / DAY); return { k: z(d), big: k <= 0 ? 'Today' : k === 1 ? 'Yester\u00adday' : d.getDate(), small: k < 2 ? '' : d.toLocaleDateString('en-GB', { month: 'short' }), say: k <= 0 ? 'Today' : k === 1 ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) }; };
+const day = at => { const d = new Date(at), n = new Date(), z = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), k = Math.round((z(n) - z(d)) / DAY); return { k: z(d), big: k <= 0 ? 'Today' : k === 1 ? 'Yesterday' : d.getDate(), small: k < 2 ? '' : d.toLocaleDateString('en-GB', { month: 'short' }), say: k <= 0 ? 'Today' : k === 1 ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) }; };
 export const tall = () => store.get('lib-tall', innerWidth < 861 ? 150 : 250);
 
 export function mount(box, o) {
   let list = [], parts = [], shown = 0, sel = [], last = null, on = false, ate = false, known = null, io = null, states = ''; const guest = o.mode === 'guest', binned = o.mode === 'bin';
   box.innerHTML = '<div class="l-wall"></div><div class="l-more" aria-hidden="true"></div>'; const w = box.firstElementChild, tail = box.lastElementChild;
   const bar = document.createElement('div'); bar.className = 'l-bar'; bar.dataset.theme = 'light'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'With the ones you picked'); bar.hidden = true; box.append(bar);
-  const running = () => (o.jobs?.() || []).filter(j => !['done', 'stopped'].includes(j.state)), sig = () => running().map(j => j.id + j.state + !!j.late).join();
-  /* a broken one can be put away */
+  const running = () => (o.jobs?.() || []).filter(j => !['done', 'stopped'].includes(j.state)), sig = () => running().map(j => j.id + j.state).join();
+  /* The same words and the same Stop as on the idea itself. A broken one can be put away. */
   const tileOf = j => j.state === 'failed' ? jobTile(j).replace('</div></figure>', `${button('', 'Dismiss', { size: 'sm', variant: 'ghost', act: 'job-forget', attrs: 'style="min-height:44px;flex:none"' })}</div></figure>`) : jobTile(j);
   function draw({ keep = false } = {}) {
     if (o.hold?.()) return; list = o.list(); sel = sel.filter(id => list.some(i => i.id === id)); const js = running(); states = sig();
@@ -59,7 +59,7 @@ export function mount(box, o) {
   /* drag things onto a project */
   const dock = e => {
     const t = e.target.closest?.('.a-tile[data-id]'); if (!t || guest || binned) return; if ((on || sel.length) && !has(t.dataset.id)) return e.preventDefault(); const ids = has(t.dataset.id) ? sel.slice() : [t.dataset.id]; e.dataTransfer.setData('text/sloosh', ids.join()); e.dataTransfer.effectAllowed = 'move'; const im = $('img', t); if (im) e.dataTransfer.setDragImage(im, 40, 40);
-    const d = document.createElement('div'); d.className = 'l-dock'; d.dataset.theme = 'yellow'; d.innerHTML = `${(o.folders?.() || []).map(f => `<div data-fold="${esc(f)}">${icon('folder')}<b>${esc(f)}</b></div>`).join('')}${T.live().filter(p => p.id !== o.project).slice(0, 5).map(p => `<div data-p="${p.id}">${icon('folder')}<b>${esc(p.name)}</b></div>`).join('')}<div data-p="new">${icon('plus')}<b>New project</b></div><div data-p="bin">${icon('bin')}<b>Bin</b></div>`;
+    const d = document.createElement('div'); d.className = 'l-dock'; d.dataset.theme = 'light'; d.innerHTML = `${(o.folders?.() || []).map(f => `<div data-fold="${esc(f)}">${icon('folder')}<b>${esc(f)}</b></div>`).join('')}${T.live().filter(p => p.id !== o.project).slice(0, 5).map(p => `<div data-p="${p.id}">${icon('folder')}<b>${esc(p.name)}</b></div>`).join('')}<div data-p="new">${icon('plus')}<b>New project</b></div><div data-p="bin">${icon('bin')}<b>Bin</b></div>`;
     setTimeout(() => document.body.append(d)); d.ondragover = x => { x.preventDefault(); $$('div', d).forEach(q => q.toggleAttribute('data-on', q === x.target.closest('[data-p],[data-fold]'))); };
     d.ondrop = async x => { x.preventDefault(); const q = x.target.closest('[data-p],[data-fold]'); d.remove(); if (!q) return; const p = q.dataset.p; if (q.dataset.fold) { S.change(ids, { folder: q.dataset.fold }); toast(`In ${q.dataset.fold}.`); } else if (p === 'bin') S.bin(ids); else if (p === 'new') { const n = await askFor('Name the project', { yes: 'Make it' }); if (n) T.put(ids, S.addProject(n).id); } else T.put(ids, p); clear(); };
     addEventListener('dragend', () => d.remove(), { once: true });

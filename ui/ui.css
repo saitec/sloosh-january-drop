@@ -317,7 +317,7 @@
 :where([data-slot=switch]){position:relative;display:inline-flex;align-items:center;flex:none;width:52px;height:30px;padding:0;border:2px solid var(--s-line);border-radius:99px;background:transparent;box-shadow:none;cursor:pointer;outline:0 solid transparent;outline-offset:2px;transition:background-color .1s,border-color .1s;
   &::after{content:"";position:absolute;inset:-9px -2px}
   &:focus-visible{outline:3px solid var(--ring);box-shadow:none}
-  &:is([data-state=checked],[aria-checked=true]){background:var(--primary);border-color:var(--primary)}
+  &:is([data-state=checked],[aria-checked=true]){background:var(--foreground);border-color:var(--foreground)}
   &:disabled{opacity:.42;cursor:not-allowed}
   &:active>*{scale:1.08 .94}}
 :where([data-slot=switch-thumb]){position:relative;display:block;width:22px;height:22px;margin-left:2px;border-radius:50%;background:var(--s-line);box-shadow:none;pointer-events:none;translate:0 0;transition:translate var(--s-t) var(--s-ease),scale var(--s-tap),background-color .1s;
@@ -339,7 +339,7 @@
 :where([data-slot=slider-track]){position:relative;flex:1;overflow:hidden;border-radius:99px;background:color-mix(in srgb,var(--foreground) 18%,var(--background))}
 :where([data-slot=slider-track]):where(:not([data-orientation=vertical])){height:10px}
 :where([data-slot=slider-track][data-orientation=vertical]){width:10px}
-:where([data-slot=slider-range]){position:absolute;height:100%;background:var(--primary)}
+:where([data-slot=slider-range]){position:absolute;height:100%;background:var(--foreground)}
 :where([data-slot=slider-range][data-orientation=vertical]){width:100%;height:auto}
 :where([data-slot=slider-thumb]){position:relative;display:block;width:30px;height:30px;border:2px solid #0A0A0A;border-radius:50%;background:#fff;box-shadow:none;outline:0 solid transparent;outline-offset:2px;cursor:grab;transition:scale var(--s-tap) var(--s-ease),--s-lag .22s linear;
   &::before{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 66% 32%,#fff 0 1.9px,transparent 2.4px) #0A0A0A}

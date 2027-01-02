@@ -39,7 +39,7 @@ const seek = () => { const d = dialog(`${box('dq2', 'Search the docs')}<div clas
 const JOBS = [['Make a picture', 'first-generation'], ['Make a film', 'video-prompts'], ['Keep my product the same', 'references'], ['Make someone who comes back', 'ai-influencer'], ['Run a Space', 'spaces'], ['Wire my own', 'new-space'], ['Connect my agent', 'mcp'], ['Bring my team', 'workspace'], ['See what it costs', 'plans-and-credits'], ['Fix something', 'support']];
 function front(el) {
   const d = done(), n = lessons.filter(l => d[l.k]?.done).length, next = lessons.find(l => !d[l.k]?.done) || lessons[0];
-  el.innerHTML = `<section class="dc-hero" data-theme="yellow"><h1 class="t-shout" tabindex="-1">What do you want to do?</h1>${critter('dog-down')}${box('dq', 'Keep my product the same', 'is-big')}</section>
+  el.innerHTML = `<section class="dc-hero"><h1 class="t-shout" tabindex="-1">What do you want to do?</h1>${critter('dog-down')}${box('dq', 'Keep my product the same', 'is-big')}</section>
   <div class="a-page"><div data-res></div><div data-rest>${offline() ? kept() : ''}
     <nav class="dc-jobs" aria-label="Things people come here for">${JOBS.map(([t, p]) => `<a href="${to(p)}">${t}</a>`).join('')}</nav>
     <section class="dc-learn"><a class="pic" href="${to(next.path)}" aria-label="${next.name}"><img src="media/${next.pic}.webp" alt=""></a><div><h2 class="t-head">${n ? n === lessons.length ? 'You did all of them.' : `${n} down. ${lessons.length - n} to go.` : 'Learn by making one.'}</h2><p class="t-title">${n === lessons.length ? 'Go teach someone.' : `${next.name}, ${next.min} minutes.`}</p>${bar(n)}<div class="duo">${button('next', n ? 'Carry on' : 'Start the first one', { href: to(next.path) })}${button('cap', 'See all of them', { href: to('learn'), variant: 'secondary' })}</div></div></section>
@@ -52,7 +52,7 @@ const bar = n => `<div class="dc-bar" role="progressbar" aria-label="Tutorials d
 const kept = () => `<p class="dc-kept" role="status"><b>You’re offline.</b> This is the copy we kept.</p>`;
 
 function lost(el, arg) {
-  const l = near(arg || 'x'); el.innerHTML = `<div class="a-page"><div class="dc-lost" data-theme="yellow">${critter('squirrel')}<div><h1 class="t-shout" tabindex="-1">Not here.</h1><p class="t-title">Did you mean one of these?</p></div></div><nav class="dc-found" aria-label="Close to it">${l.map(p => `<a href="${to(p.path)}"><b class="t-title">${p.name}</b><span>${p.line}</span></a>`).join('')}</nav><p class="dc-go">${button('search', 'Search the docs', { act: 'seek' })}</p></div>`;
+  const l = near(arg || 'x'); el.innerHTML = `<div class="a-page"><div class="dc-lost">${critter('squirrel')}<div><h1 class="t-shout" tabindex="-1">Not here.</h1><p class="t-title">Did you mean one of these?</p></div></div><nav class="dc-found" aria-label="Close to it">${l.map(p => `<a href="${to(p.path)}"><b class="t-title">${p.name}</b><span>${p.line}</span></a>`).join('')}</nav><p class="dc-go">${button('search', 'Search the docs', { act: 'seek' })}</p></div>`;
   el.onclick = e => { if (e.target.closest('[data-act=seek]')) seek(); };
 }
 
@@ -111,7 +111,7 @@ const pickTab = t => { const w = t.closest('[data-tabs]'); $$(':scope>[role=tabl
 /* ticking steps off. It is remembered, and the last one finishes the tutorial. */
 function lessonKeys(body, x, bin, next) {
   const all = $$('[data-step]', body), end = document.createElement('div'); end.className = 'dc-won'; end.setAttribute('aria-live', 'polite'); body.append(end);
-  const draw = () => { const s = done()[x.k] || { steps: [] }; all.forEach(b => { const on = s.steps.includes(+b.dataset.step); b.setAttribute('aria-checked', on); }); end.innerHTML = s.done ? `<div data-theme="yellow">${critter('cat-up')}<div><h2 class="t-head">You made that.</h2><div class="duo">${button('next', next?.lesson ? `Next: ${next.name}` : 'All the tutorials', { href: to(next?.lesson ? next.path : 'learn') })}${button('add', 'Open a new space', { href: '#new-space', variant: 'secondary' })}</div></div></div>` : `<p class="t-title">${s.steps.length ? `${s.steps.length} of ${all.length}. Keep going.` : 'Tick each step as you go.'}</p>`; };
+  const draw = () => { const s = done()[x.k] || { steps: [] }; all.forEach(b => { const on = s.steps.includes(+b.dataset.step); b.setAttribute('aria-checked', on); }); end.innerHTML = s.done ? `<div>${critter('cat-up')}<div><h2 class="t-head">You made that.</h2><div class="duo">${button('next', next?.lesson ? `Next: ${next.name}` : 'All the tutorials', { href: to(next?.lesson ? next.path : 'learn') })}${button('add', 'Open a new space', { href: '#new-space', variant: 'secondary' })}</div></div></div>` : `<p class="t-title">${s.steps.length ? `${s.steps.length} of ${all.length}. Keep going.` : 'Tick each step as you go.'}</p>`; };
   body.addEventListener('click', e => { const b = !e.target.closest('a') && e.target.closest('.dc-s[data-tick] li')?.querySelector('[data-step]'); if (!b) return; const d = done(), s = d[x.k] || { steps: [] }, n = +b.dataset.step; s.steps = s.steps.includes(n) ? s.steps.filter(y => y !== n) : [...s.steps, n]; s.done = s.steps.length === all.length; store.set('learned', { ...d, [x.k]: s }); draw(); });
   draw();
 }

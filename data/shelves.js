@@ -1,7 +1,7 @@
 /* The Explore version of home: which pieces, in what order, and what we say about them. Words and choices only, no layout.
    k is a key in data/spaces.js. Titles, films, makers, pictures' descriptions and lengths are read from there, never repeated here.
    at: the part of the picture to keep when it is cut, as a CSS object-position. Left out, it is the middle.
-   Chosen by eye for these frames, width over height: featured 16/9, three 16/9, big-and-two 3/2 then 16/9 twice, tall 4/5, model pictures 16/9 then 1/1. */
+   Chosen by eye for these frames, width over height: featured 16/9, three 16/9, big-and-two 3/2 then 16/9 twice, tall 4/5. */
 
 /* panel: a flat colour taken from the picture. White words on it pass 4.5:1 with room to spare, and so do white words at 80%. */
 export const FEATURED = [
@@ -12,15 +12,6 @@ export const FEATURED = [
   { k: 'flash-food', panel: '#6A3613', at: '50% 44%', text: 'One hard flash and two hands that can’t wait. Your dish, straight out of a late-night food magazine.' },
   { k: 'alpine', panel: '#44472B', at: '50% 25%', text: 'Sharp rocks, clean air and a good long walk. Nobody had to carry a camera up there.' }
 ];
-
-/* k: the address of the model's own page. Facts are the ones in app/studio/models.js and app/explore/data.js. Every picture was made with the model it sits under. What you get comes first; the numbers are on the model's own page. */
-export const MODELS = {
-  title: 'The models behind it', line: 'Each one is good at something different.', all: '#models',
-  cards: [
-    { k: 'seedance-2.6', name: 'Seedance 2.6', maker: 'ByteDance', makes: 'film', to: '#models/seedance-2.6', text: 'Makes films. It can also change a film you already have.', pieces: [{ k: 'coupe', at: '50% 50%' }, { k: 'moto', at: '25% 20%' }] },
-    { k: 'nano-banana-3', name: 'Nano Banana 3', maker: 'Google', makes: 'picture', to: '#models/nano-banana-3', text: 'Makes pictures, and spells the words in them right.', pieces: [{ k: 'library', at: '50% 50%' }, { k: 'sequin', at: '50% 15%' }] }
-  ]
-};
 
 /* all: where Show all goes, only when the feed has that word, every piece here is on that page, and no other shelf goes there.
    In big-and-two the first piece is the big one. */
@@ -45,5 +36,5 @@ export const SHELVES = [
     pieces: [{ k: 'orbit', at: '50% 100%' }, { k: 'stairs', at: '50% 20%' }, { k: 'freeze', at: '50% 30%' }] }
 ];
 
-/* From top to bottom. 'models' is the models row; everything else is a shelf's id. */
-export const ORDER = ['free', 'food', 'dressed', 'x', 'models', 'shine', 'hand', 'hold', 'story', 'jacket'];
+/* From top to bottom, by a shelf's id. */
+export const ORDER = ['free', 'food', 'dressed', 'x', 'shine', 'hand', 'hold', 'story', 'jacket'];

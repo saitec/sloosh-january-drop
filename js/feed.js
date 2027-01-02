@@ -4,7 +4,8 @@ import { esc, button, critter } from './lib.js';
 import { FEED, WORDS, find, ofKind, title } from './spaces.js';
 import * as S from '../app/state.js';
 
-const JOIN = '!join', JOIN_R = .8, ratio = k => k === JOIN ? JOIN_R : find(k).r;
+/* lit: ideas found by what their finished example shows. They are drawn with that picture */
+let lit = new Set(); const JOIN = '!join', JOIN_R = .8, ratio = k => k === JOIN ? JOIN_R : lit.has(k) ? find(k).done.r : find(k).r;
 export const phone = () => innerWidth <= 860;
 /* the first rows are chosen by hand. Row three holds the way in, for people who are not in yet */
 const FIRST = [['sax', 'rings', 'toy'], ['fisheye', 'paparazzi', 'dancer'], ['pool', JOIN, 'coupe'], ['horse', 'rainy', 'vlog'], ['street', 'moto', 'flash-food']];
@@ -12,8 +13,8 @@ const FIRST = [['sax', 'rings', 'toy'], ['fisheye', 'paparazzi', 'dancer'], ['po
 /* ---------- drawing ---------- */
 const badge = k => { const j = S.jobOf(k), t = j ? S.say(j).badge : ''; return t && `<span class="t-badge">${esc(t)}</span>`; };
 export function tile(s, first) {
-  const w = Math.round(620 * Math.max(1, s.r)), h = Math.round(w / s.r);
-  return `<a class="t" href="#space/${s.k}" data-k="${s.k}"${s.film ? ` data-film="${s.m}${s.one ? '' : '-loop'}"` : ''} style="--r:${s.r}"><span class="pic"><img src="media/${s.m}.webp" width="${w}" height="${h}" alt="${esc(s.alt || title(s))}"${first ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>${badge(s.k)}</span><b>${esc(title(s))}</b>${s.type === 'post' ? `<small>By ${esc(s.src?.who || s.who)}, on X</small>` : ''}</a>`;
+  const d = lit.has(s.k) ? s.done : s, w = Math.round(620 * Math.max(1, d.r)), h = Math.round(w / d.r);
+  return `<a class="t" href="#space/${s.k}" data-k="${s.k}"${d.film ? ` data-film="${d.m}${d.one ? '' : '-loop'}"` : ''} style="--r:${d.r}"><span class="pic"><img src="media/${d.m}.webp" width="${w}" height="${h}" alt="${esc(d.alt || title(s))}"${first ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>${badge(s.k)}</span><b>${esc(title(s))}</b>${s.type === 'post' ? `<small>By ${esc(s.src?.who || s.who)}, on X</small>` : ''}</a>`;
 }
 const join = () => `<div class="home-join" style="--r:${JOIN_R}"><h3>Three posters are free.</h3>${critter('squirrel-coin')}${button('', 'Get my three', { act: 'free-three', variant: 'ink', attrs: 'data-from="tile"' })}</div>`;
 export function row(l, first = false) { const sum = l.reduce((n, k) => n + ratio(k), 0); return `<div class="row${l.length === 1 ? ' solo' : ''}" style="--sum:${sum.toFixed(3)}">${l.map(k => k === JOIN ? join() : tile(find(k), first)).join('')}</div>`; }
@@ -48,7 +49,9 @@ const draw = (rows, first) => rows.map((r, i) => row(r, first && !i)).join('');
 /* ---------- what each page asks for ---------- */
 export const listFor = w => w ? ofKind(w) : FEED;
 export const isWord = w => WORDS.some(x => x[0] === w);
-export const rowsFor = list => draw(compose(list.map(s => s.k)), true);
+/* in order: the best match stays first, so a row takes the next ones until it is full */
+function lined(keys) { const rows = []; let r = [], sum = 0; for (const k of keys) { r.push(k); sum += ratio(k); if (r.length === 3 || sum > 3.4) { rows.push(r); r = []; sum = 0; } } if (r.length) rows.push(r); return rows; }
+export const rowsFor = (list, { inOrder = false, done = () => false } = {}) => { const l = list.map(s => s.k); lit = new Set(list.filter(s => s.done && done(s)).map(s => s.k)); const html = draw(inOrder && !phone() ? lined(l) : compose(l), true); lit = new Set(); return html; };
 /* The plain front page, in two parts: the first two rows are in index.html already, the rest waits until the page is quiet. */
 export function front(signedIn) {
   const keys = FEED.map(s => s.k), have = k => k === JOIN ? !signedIn : keys.includes(k);

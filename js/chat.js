@@ -8,8 +8,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const START = 195; /* a Creator month, so the wallet starts somewhere true */
 export function render(el, arg) {
   let turn = 0, left = has() || START;
-  el.innerHTML = `<div class="ch"><section class="ch-a" data-theme="yellow"><h1 class="t-shout" tabindex="-1">Look first. Then make.</h1><div class="picks" role="group" aria-label="Ask for something">${ASKS.map(a => `<button type="button" data-ask="${a.k}"><span>${esc(a.ask)}</span></button>`).join('')}</div></section>
-    <section class="ch-b" data-theme="light"><div class="ch-l" data-log role="log" aria-live="polite"><div class="ch-0"><p class="t-head">Ask for something.</p></div></div><p class="ch-w">${'<span data-left></span>'} left. Pretend ones.</p></section></div>`;
+  el.innerHTML = `<div class="ch"><section class="ch-a"><h1 class="t-shout" tabindex="-1">Look first. Then make.</h1><div class="picks" role="group" aria-label="Ask for something">${ASKS.map(a => `<button type="button" data-ask="${a.k}"><span>${esc(a.ask)}</span></button>`).join('')}</div></section>
+    <section class="ch-b"><div class="ch-l" data-log role="log" aria-live="polite"><div class="ch-0"><p class="t-head">Ask for something.</p></div></div><p class="ch-w">${'<span data-left></span>'} left. Pretend ones.</p></section></div>`;
   const box = $('[data-log]', el), purse = () => { $('[data-left]', el).innerHTML = credits(+left.toFixed(2)); }; purse();
   const say = (cls, inner) => { const d = document.createElement('div'); d.className = 'ch-m ' + cls; d.innerHTML = inner; box.append(d); if (box.children.length > 1) requestAnimationFrame(down); return d; };
   /* the chat scrolls on a laptop; on a phone the page does */
@@ -32,7 +32,7 @@ export function render(el, arg) {
     await wait(2600); if (!on()) return; $('div', sign)._sign?.destroy(); sign.remove(); left = left < a.cost ? START : left; left -= a.cost; purse();
     const order = a.film ? a.out : [a.out[i], ...a.out.filter((_, n) => n !== i)];
     say('out', a.film ? `<video src="${media(a.film)}.mp4" poster="${media(a.out[0])}.webp" muted loop playsinline controls autoplay style="aspect-ratio:${a.r}"></video>` : `<div class="ch-o">${order.map(k => pic(k, a.r)).join('')}</div>`);
-    say('it', 'Done. It’s in your Warehouse, next to why.'); say('it', button('box', 'Open the Warehouse', { href: '#warehouse', variant: 'secondary' })); await wait(120); down();
+    say('it', 'Done. It’s with your brand, next to why.'); say('it', button('box', 'See your brand', { href: '#warehouse', variant: 'secondary' })); await wait(120); down();
   }
   const press = e => { const b = e.target.closest('[data-ask]'); if (b) { clearTimeout(auto); ask(ASKS.find(a => a.k === b.dataset.ask)); } };
   el.addEventListener('click', press); const first = ASKS.find(a => a.k === arg); const auto = setTimeout(() => ask(first || ASKS[0]), first ? 0 : 900);
