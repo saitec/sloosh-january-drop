@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sloosh film course</title>
+<meta name="claude:search" content="A film course for people who have never made an AI film. You build your first shot by answering five questions and moving a real camera, then learn from 24 short AI films taken apart shot by shot. Also a word book, prompts with gaps to fill in, a search for what went wrong, and a shot list for your own film. Flat yellow and black, huge words, black clay animals.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Make your first AI film. Five questions, one camera, and 24 films taken apart.">
+<meta property="og:title" content="Make your first AI film"><meta property="og:description" content="Five questions, one camera, and 24 films taken apart."><meta property="og:type" content="website"><meta property="og:image" content="https://saitec.github.io/sloosh-january-drop/film-course/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script>if(!/^#?(lessons)?$/.test(location.hash))document.documentElement.classList.add('wait')</script>
+<link rel="preload" href="kit/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit/core.css"><link rel="stylesheet" href="ui/ui.css"><link rel="stylesheet" href="people/signs.css"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="course.css">
+<link rel="preload" href="data/lessons.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/tv.js"><link rel="modulepreload" href="js/lib.js"><link rel="modulepreload" href="js/data.js"><link rel="modulepreload" href="js/films.js"><link rel="modulepreload" href="js/home.js"><link rel="modulepreload" href="js/lesson.js"><link rel="modulepreload" href="js/start.js"><link rel="modulepreload" href="js/words.js"><link rel="modulepreload" href="js/frame.js"><link rel="modulepreload" href="js/tools.js"><link rel="modulepreload" href="js/player.js"><link rel="modulepreload" href="js/blanks.js"><link rel="modulepreload" href="js/agent.js"><link rel="modulepreload" href="js/tile.js"><link rel="modulepreload" href="js/sign.js"><link rel="modulepreload" href="data/agents.js"><link rel="modulepreload" href="data/start.js"><link rel="modulepreload" href="people/signs.js">
+<link rel="icon" href="kit/critters/cat.webp" type="image/webp">
+</head>
+<body data-theme="dark">
+<a class="skip" href="#page">Skip to the page</a>
+<header class="top">
+  <a class="mark" href="#lessons" aria-label="Sloosh film course, all lessons"><img src="kit/sloosh-wordmark.svg" width="90" height="40" alt=""></a>
+  <nav aria-label="Main"><a href="#start">Start</a><a href="#lessons">Lessons</a><a href="#words">Words</a><a href="#prompts">Prompts</a><a href="#fix">Fix it</a><a href="#film">Your film</a><a class="quiet" href="#shelf">Shelf</a></nav>
+  <label class="find"><span class="vh">Search everything</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20.500 20.500 16 16"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Search"><kbd data-slot="kbd">/</kbd></label>
+  <button type="button" class="find-b" data-slot="button" data-variant="ghost" data-size="icon" data-act="find" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20.500 20.500 16 16"/></svg></button>
+  <span data-go-on></span>
+</header>
+<main id="page" tabindex="-1"><section class="hero h-home" data-theme="yellow"><h1 class="h-sign">Direct it.</h1><div class="hero-t"><p class="t-head">Never made an AI film? Start here.</p><a data-slot="button" data-variant="default" data-size="xl" href="#start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>Make your first shot</a></div></section></main>
+<footer class="foot" data-theme="yellow">
+  <div class="foot-w"><p><a href="#film">Go and film.</a></p></div>
+  <div class="foot-l"><a href="#words">Film words</a><a href="#shelf">Shelf</a><a href="#credits">Who made what</a><button type="button" class="plain" data-act="light">Turn the lights on</button><span>Powered by ShopOS</span></div>
+</footer>
+<nav class="tabs" aria-label="Main, bottom"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">This page needs JavaScript to play the films.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
