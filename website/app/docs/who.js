@@ -8,7 +8,7 @@ import { WHO, VS, USES } from './data/index.js';
 import { FOR, USE, SIDE } from './data/who.js';
 import { fmt } from './text.js';
 import { far } from './find.js';
-import { yellow, loading } from './docs.js';
+import { loading } from './docs.js';
 const space = k => SPACES.find(s => s.k === k), SAME = { ecommerce: 'shops', 'e-commerce': 'shops', 'comfyui': 'comfyui-alternatives', magnific: 'magnific-vs-sloosh', higgsfield: 'higgsfield-vs-sloosh' };
 const LIST = { for: WHO, vs: VS, uses: USES };
 export function render(el, arg, name) {
@@ -44,7 +44,7 @@ function person(el, [k, name, big, line, who]) {
   <section class="wh-s"><h2 class="t-head">Start from one of these</h2>${tiles(d.see)}</section>
   <section class="wh-s wh-ask"><h2 class="t-head">You’ll want to know</h2><div class="dc-fix">${d.ask.map(([q, a]) => `<details><summary class="t-title">${q}</summary><p class="t-body">${fmt(a)}</p></details>`).join('')}</div></section></div>
   <a class="wh-next" href="#for/${n[0]}" data-theme="light"><span class="t-title">Not you?</span><b class="t-shout">${n[1]}</b>${icon('next')}</a>`;
-  const a = yellow(el, '.wh-hero'), b = late(play(el, d.play, d.run, 'for/' + k)); hoverFilms(el); return () => { a?.(); b(); };
+  const b = late(play(el, d.play, d.run, 'for/' + k)); hoverFilms(el); return b;
 }
 /* ---- for a search: the thing itself comes first ---- */
 function use(el, [k, name, line]) {
@@ -81,5 +81,5 @@ function tools(el) {
   const want = new Set();
   el.innerHTML = `<section class="wh-hero is-low" data-theme="yellow"><h1 class="t-shout" tabindex="-1">If not ComfyUI, then what?</h1>${critter('bird-turn')}</section><div class="a-page vs"><p class="t-head vs-line">Sometimes the answer is ComfyUI.</p><p class="t-title" data-sum role="status"></p><div class="wh-pick is-wide" role="group" aria-label="What you need">${NEED.map(([k, n]) => `<button type="button" data-need="${k}" aria-pressed="false">${n}</button>`).join('')}</div><div class="vs-tools"></div><p class="t-body vs-note">From our own guide, October 2026. <a href="https://sloosh.ai/alternatives/comfyui-alternatives" target="_blank" rel="noopener">See where it comes from</a>.</p><div class="vs-go">${button('add', 'Open a new space', { href: '#new-space' })}</div></div>`;
   const draw = () => { const l = TOOLS.map(t => [...t, t[2].filter(x => want.has(x)).length]).sort((a, b) => b[3] - a[3]), top = l[0][3]; $('[data-sum]', el).textContent = !want.size ? 'Press what you need.' : `Start with ${l.filter(t => t[3] === top).map(t => t[0]).join(' or ')}.`; $$('[data-need]', el).forEach(b => b.setAttribute('aria-pressed', want.has(b.dataset.need))); $('.vs-tools', el).innerHTML = l.map(([n, t, , c]) => `<article${want.size && c < top ? ' data-off' : ''}><h2 class="t-head">${n}</h2><p>${t}</p></article>`).join(''); };
-  el.addEventListener('click', e => { const b = e.target.closest('[data-need]'); if (b) { const k = b.dataset.need; want.has(k) ? want.delete(k) : want.add(k); draw(); } }); draw(); return yellow(el, '.wh-hero');
+  el.addEventListener('click', e => { const b = e.target.closest('[data-need]'); if (b) { const k = b.dataset.need; want.has(k) ? want.delete(k) : want.add(k); draw(); } }); draw();
 }

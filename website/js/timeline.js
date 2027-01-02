@@ -1,11 +1,13 @@
-/* A film and the strip that moves it. The strip is the film itself, with a gap at every cut and the steps written under their moments. */
+/* film(video, box, idea, bar): the strip that moves a film, drawn into box, with play and sound in bar. The strip is the film itself, with a gap at every cut and the steps written under their moments. */
 import { $, $$, esc, icon, calm, clock } from './lib.js';
-export function film(stage, el, s) {
-  const v = $('video', stage), H = 84; let len = s.len || 6, marks = [0], held = false, raf = 0, whole = null, dead = false, strip = null;
-  stage.insertAdjacentHTML('beforeend', `<div class="ctl"><button type="button" data-slot="button" data-variant="secondary" data-size="icon" data-p></button>${s.sound ? '<button type="button" data-slot="button" data-variant="secondary" data-size="icon" data-s></button>' : ''}</div>`);
+export function film(v, el, s, bar) {
+  const H = 84; let len = s.len || 6, marks = [0], held = false, raf = 0, whole = null, dead = false, strip = null;
+  /* the card brings its own play button, so only sound is ours */
+  bar.innerHTML = s.sound ? '<button type="button" data-slot="button" data-variant="secondary" data-size="icon" data-s></button>' : '';
+  const full = `media/${s.m}.mp4`; if (v.getAttribute('src') !== full) v.src = full;
   el.innerHTML = `<div class="tl" role="slider" tabindex="0" aria-label="Move through the film" aria-valuemin="0" aria-valuemax="${Math.round(len)}"><div class="tl-f" aria-hidden="true"></div><i class="tl-h" aria-hidden="true"></i></div><div class="tl-s"></div>`;
-  const tl = $('.tl', el), cells = $('.tl-f', el), head = $('.tl-h', el), names = $('.tl-s', el), P = $('[data-p]', stage), S = $('[data-s]', stage); let W = 0, cur = -1;
-  const btns = () => { P.innerHTML = icon(v.paused ? 'play' : 'pause'); P.setAttribute('aria-label', v.paused ? 'Play' : 'Pause'); if (S) { S.innerHTML = icon(v.muted ? 'mute' : 'sound'); S.setAttribute('aria-label', v.muted ? 'Sound on' : 'Sound off'); } };
+  const tl = $('.tl', el), cells = $('.tl-f', el), head = $('.tl-h', el), names = $('.tl-s', el), S = $('[data-s]', bar); let W = 0, cur = -1;
+  const btns = () => { if (S) { S.innerHTML = icon(v.muted ? 'mute' : 'sound'); S.setAttribute('aria-label', v.muted ? 'Sound on' : 'Sound off'); } };
   const paint = t => { head.style.transform = `translateX(${t / len * W}px)`; let i = marks.length - 1; while (i > 0 && t < marks[i] - .02) i--; if (i !== cur) { cur = i; $$('button', names).forEach((b, j) => b.toggleAttribute('data-on', j === i)); } };
   const tick = () => { raf = 0; if (dead) return; if (!held) paint(v.currentTime); if (!v.paused) raf = requestAnimationFrame(tick); };
   /* Some hosts can't send part of a file, so a film can't jump. Then we fetch it whole, once, and jump in that. */
@@ -29,10 +31,9 @@ export function film(stage, el, s) {
   const up = () => { if (!held) return; held = false; if (was) v.play().catch(() => {}); }; tl.addEventListener('pointerup', up); tl.addEventListener('pointercancel', up);
   tl.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (d == null && e.key !== 'Home' && e.key !== 'End') return; e.preventDefault(); seek(e.key === 'Home' ? 0 : e.key === 'End' ? len - .1 : v.currentTime + d); });
   names.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { seek(+b.dataset.t + .03); if (!calm.matches) v.play().catch(() => {}); } });
-  P.onclick = () => { v.paused ? v.play().catch(() => {}) : v.pause(); }; if (S) S.onclick = () => { v.muted = !v.muted; };
-  v.addEventListener('play', () => { btns(); raf ||= requestAnimationFrame(tick); }); v.addEventListener('pause', btns); v.addEventListener('volumechange', btns);
+  if (S) S.onclick = () => { v.muted = !v.muted; };
+  v.addEventListener('play', () => { raf ||= requestAnimationFrame(tick); }); v.addEventListener('volumechange', btns);
   v.addEventListener('loadedmetadata', () => { if (isFinite(v.duration) && Math.abs(v.duration - len) > .2) { len = v.duration; build(); } });
-  const io = new IntersectionObserver(es => { if (es.at(-1).isIntersecting) { if (v._off) { v._off = 0; v.play().catch(() => {}); } } else if (!v.paused) { v._off = 1; v.pause(); } }); io.observe(stage);
   const ro = new ResizeObserver(() => { if (Math.abs(tl.clientWidth - W) > 1) build(); }); ro.observe(tl);
   btns(); if (!calm.matches) v.play().catch(() => {});
   return {
@@ -41,6 +42,6 @@ export function film(stage, el, s) {
       names.innerHTML = r.shots ? r.shots.map(([t, n], i) => `<button type="button" data-t="${t}" style="--w:${((marks[i + 1] ?? len) - t).toFixed(2)}"><time>${clock(t)}</time>${esc(n)}</button>`).join('') : ''; cur = -1; build(); paint(v.currentTime);
       if (!r.shots) el.insertAdjacentHTML('beforeend', say);
     },
-    stop() { dead = true; io.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); v.pause(); if (v.src.startsWith('blob:')) URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); }
+    stop() { dead = true; ro.disconnect(); cancelAnimationFrame(raf); v.pause(); if (v.src.startsWith('blob:')) URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); }
   };
 }

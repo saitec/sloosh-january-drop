@@ -45,7 +45,8 @@ export const kindOf = x => { const i = S.allItems().find(i => i.title === x.what
 
 /* ---- what is plugged in ---- */
 export const MAY = [['look', 'Look in the library'], ['make', 'Make things'], ['spend', 'Spend credits'], ['post', 'Post Spaces']];
-export const plugged = () => get('agents', [{ k: 'claude', name: 'Claude', at: ago(.1), may: ['look', 'make', 'spend'] }, { k: 'cursor', name: 'Cursor', at: ago(6), may: ['look', 'make'] }]);
+/* the same list the door and the idea pages use. Nobody starts with one */
+export const plugged = () => over?.agents || S.plugs();
 export const keys = () => get('keys', [{ id: 'k1', name: 'Shop website', end: 'q7Td', at: ago(20), used: ago(2) }]);
 export const cap = () => get('cap', { on: true, n: 50 });
 export const low = () => get('low', { on: true, n: 25 });

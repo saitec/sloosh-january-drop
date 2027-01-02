@@ -1,10 +1,16 @@
 /* Pieces only the account pages use. */
 import { $, $$, esc, icon, button, critter } from '../../js/lib.js';
+import { find, title } from '../../js/spaces.js';
+import { go, held } from '../../js/go.js';
 export { $, $$, esc, icon, button, critter };
 export const by = (ic, text, what, { variant = 'secondary', size = 'lg', attrs = '' } = {}) => button(ic, text, { variant, size, attrs: `data-do="${what}" ${attrs}` });
-/* yellow, one animal, one line, one or two ways on */
-export const stop = (who, line, act = '', more = '') => `<section class="ac-stop" data-theme="yellow"><div><h1 class="t-shout" tabindex="-1">${line}</h1>${more ? `<p class="t-title">${more}</p>` : ''}<div class="duo">${act}</div></div>${critter(who)}</section>`;
-export const signIn = line => stop('cat-up', line, button('next', 'Come in', { act: 'door' }));
+/* one animal, one line, one or two ways on */
+export const stop = (who, line, act = '', more = '') => `<section class="ac-stop"><div><h1 class="t-shout" tabindex="-1">${line}</h1>${more ? `<p class="t-title">${more}</p>` : ''}<div class="duo">${act}</div></div>${critter(who)}</section>`;
+export const signIn = line => stop('cat-up', line, button('', 'Sign in', { act: 'door' }));
+/* after paying: straight back to the idea they wanted, if they wanted one */
+const wanted = () => { const w = held(); return w && find(w.k); };
+export const onward = () => { const s = wanted(); return s ? by('wand', `Make ${title(s)}`, 'onward', { variant: 'default' }) : button('eye', 'Find an idea', { href: '#home' }); };
+export const goOn = () => { const w = held(); if (w) go({ k: w.k, how: w.how, agent: w.agent }); };
 /* one ear for everything: data-do on buttons, ids on inputs and forms */
 export function listen(el, { press = {}, type = {}, send = {} }) {
   el.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && el.contains(b) && b.getAttribute('aria-busy') !== 'true') press[b.dataset.do]?.(b, e); });

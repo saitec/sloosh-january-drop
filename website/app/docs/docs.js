@@ -33,7 +33,7 @@ export function searcher(box, input, { rest = () => '', change = () => {} } = {}
   run(); return run;
 }
 const box = (id, hint, cls = '') => `<label class="dc-q ${cls}" for="${id}"><span class="vh">Search the docs</span>${icon('search')}<input id="${id}" type="search" role="combobox" aria-expanded="true" aria-controls="found" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="${hint}"></label>`;
-const seek = () => { const d = dialog(`${box('dq2', 'Search the docs')}<div class="dc-seek"></div>`, { theme: 'dark', kind: 'dc-find', label: 'Search the docs' }), i = $('input', d); searcher($('.dc-seek', d), i, { rest: () => `<div class="dc-found">${['first-generation', 'references', 'plans-and-credits', 'mcp'].map(k => pageAt(k)).map(p => `<a href="${to(p.path)}"><b class="t-title">${p.name}</b><span>${p.line}</span></a>`).join('')}</div>` }); i.focus(); };
+const seek = () => { const d = dialog(`${box('dq2', 'Search the docs')}<div class="dc-seek"></div>`, { kind: 'dc-find', label: 'Search the docs' }), i = $('input', d); searcher($('.dc-seek', d), i, { rest: () => `<div class="dc-found">${['first-generation', 'references', 'plans-and-credits', 'mcp'].map(k => pageAt(k)).map(p => `<a href="${to(p.path)}"><b class="t-title">${p.name}</b><span>${p.line}</span></a>`).join('')}</div>` }); i.focus(); };
 
 /* ---- the front ---- */
 const JOBS = [['Make a picture', 'first-generation'], ['Make a film', 'video-prompts'], ['Keep my product the same', 'references'], ['Make someone who comes back', 'ai-influencer'], ['Run a Space', 'spaces'], ['Wire my own', 'new-space'], ['Connect my agent', 'mcp'], ['Bring my team', 'workspace'], ['See what it costs', 'plans-and-credits'], ['Fix something', 'support']];
@@ -47,12 +47,9 @@ function front(el) {
   const i = $('#dq', el), rest = $('[data-rest]', el), res = $('[data-res]', el);
   searcher(res, i, { change: q => { rest.hidden = !!q; el.toggleAttribute('data-found', !!q); } });
   const q = S.flag('q') || (S.sim() === 'empty' ? 'zeppelin' : ''); if (q) { i.value = q; i.dispatchEvent(new Event('input')); } else if (innerWidth > 860) setTimeout(() => i.focus({ preventScroll: true }), 60);
-  return yellow(el, '.dc-hero');
 }
 const bar = n => `<div class="dc-bar" role="progressbar" aria-label="Tutorials done" aria-valuemin="0" aria-valuemax="${lessons.length}" aria-valuenow="${n}">${lessons.map((_, i) => `<i${i < n ? ' data-on' : ''}></i>`).join('')}</div>`;
 const kept = () => `<p class="dc-kept" role="status"><b>You’re offline.</b> This is the copy we kept.</p>`;
-/* the header turns yellow while the yellow block is under it */
-export function yellow(el, sel) { const t = $(sel, el), root = document.documentElement; if (!t || !window.IntersectionObserver) return; const io = new IntersectionObserver(e => root.classList.toggle('on-yellow', e.at(-1).isIntersecting), { rootMargin: '-10px 0px -90% 0px' }); io.observe(t); return () => { io.disconnect(); root.classList.remove('on-yellow'); }; }
 
 function lost(el, arg) {
   const l = near(arg || 'x'); el.innerHTML = `<div class="a-page"><div class="dc-lost" data-theme="yellow">${critter('squirrel')}<div><h1 class="t-shout" tabindex="-1">Not here.</h1><p class="t-title">Did you mean one of these?</p></div></div><nav class="dc-found" aria-label="Close to it">${l.map(p => `<a href="${to(p.path)}"><b class="t-title">${p.name}</b><span>${p.line}</span></a>`).join('')}</nav><p class="dc-go">${button('search', 'Search the docs', { act: 'seek' })}</p></div>`;

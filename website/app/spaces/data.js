@@ -1,7 +1,7 @@
 /* Every Space you can run: what it asks for, what it hands back, what it costs. Rich ones are written out here; the rest of
    data/spaces.js gets a short form so nothing you can look at is a dead end. */
 import FEED from '../../data/spaces.js';
-import { PLANS } from '../../data/plans.js';
+import { runOf, price as priceOf } from '../../data/plans.js';
 
 /* media name -> true shape. A film has an .mp4 beside its picture. */
 const R = { alpine: .7465, balm: .75, band: .7497, burger: .7465, ginger: .67, night2: 1, orbit: .75, paella: .805, photog1: .8, ribbon: 1, rings: .7465, sequin: .75, stairs: .75, street: .5617, teal: 1.25, 'tool-hat': 1.14, 'tool-hat-0': 1.14, 'tool-light': .8, 'tool-light-0': .8, 'tool-white': .8, 'tool-white-0': .8, toy: 1, family: 1.5, 'c-ad': .5626, 'c-clip': 1 };
@@ -64,7 +64,9 @@ const from = new Map(FEED.map(s => [s.k, s])), by = k => ({ name: ['Jules', 'Nin
 const have = new Set(MINE.map(s => s.k));
 export const SPACES = [...MINE, ...FEED.filter(s => !have.has(s.k) && !['post', 'tech'].includes(s.type) && s.drop !== '3d').map(rest)].map((s, i) => {
   const f = from.get(s.k), first = thing(s.outs[0]), o = { name: f?.name, line: f?.line, by: by(s.k), ...s, i, look: !!f, r: first.r, m: first.m, film: !!s.fields.find(x => x.type === 'model' && x.opts === MOVES) };
-  o.models = o.film ? MOVES : PICS; o.from = price(o, defaults(o)); return o;
+  /* the form starts where the idea's own page does, so both show the same number */
+  const run = f && runOf(f); if (run) { o.run = run; o.fields = s.fields.map(x => x.type === 'model' ? { ...x, value: run.model, opts: [run.model, ...x.opts.filter(m => m !== run.model && !run.model.startsWith(m + ' '))] } : x.id === 'secs' ? { ...x, value: run.secs } : x.id === 'count' && run.pictures ? { ...x, value: run.pictures } : x); }
+  o.models = o.fields.find(x => x.type === 'model')?.opts || (o.film ? MOVES : PICS); o.from = price(o, defaults(o)); return o;
 });
 const map = new Map(SPACES.map(s => [s.k, s]));
 export const find = k => map.get(k);
@@ -74,9 +76,8 @@ export function example(s) { const v = defaults(s); for (const [k, x] of Object.
 const asFile = k => { const t = thing(k); return { src: t.src, film: t.film, r: t.r, title: t.m + (t.film ? '.mp4' : '.jpg') }; };
 
 /* ---- money: only from data/plans.js ---- */
-function per(m) { return /^Kling/.test(m || '') ? PLANS.rate.kling : PLANS.rate.second; }
-export function price(s, v) { return Math.ceil(s.film ? (v.secs || s.secs || 5) * (s.clips || 1) * per(v.model) : (v.count || 1) * PLANS.rate.picture); }
-export const stepPrice = () => Math.ceil(PLANS.rate.picture);
+export function price(s, v) { return priceOf(s.film ? { model: v.model, secs: (v.secs || s.run?.secs || s.secs || 5) * (s.clips || 1) } : { model: v.model, pictures: v.count || 1 }); }
+export const stepPrice = () => priceOf({ pictures: 1 });
 
 /* ---- what comes back ---- */
 export function results(s, v, n) {

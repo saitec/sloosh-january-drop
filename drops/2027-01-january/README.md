@@ -1,17 +1,31 @@
 # The January 2027 drop
 
-Nine things, each one started by something a brand, a marketer or a beginner needs. This is the first drop. We should be in great shape for it.
+**Great ideas done for you.** You see a good idea, press one button, and get yours. That is the story. Nine features sit behind it.
 
-See all of it on one page: run `node start.mjs` at the top of the repo and press **The new sloosh.ai**.
+Proposed day: **Tuesday 19 January 2027**, with a go or no-go on Friday 15. Both are still to confirm.
+
+![The new home page: find an idea, press the button, open the result](pictures/great-ideas.gif)
+
+## Start with your part
+
+| You want | Open |
+|---|---|
+| To know what your team does, and by when | [**What each team does**](teams.md) |
+| What we are building, screen by screen | [Product plan](product-plan.md) |
+| What we post, where, and the words | [Content plan](content-plan.md) |
+| The demo, the film, the pictures and the answers | [How to show it](showcase.md) |
+
+To press it yourself, run `node start.mjs` at the top of the repo and open **The new sloosh.ai**. Every piece of the drop is on one page at `website/index.html#drop`.
 
 ![The January drop, on one page](pictures/january.webp)
 
 ## What is in this one, ranked
 
-First at the top. The order is my first pass, by how much a brand would feel it and how soon it could be live. Argue with it.
+First at the top. The order is my first pass, by how much a brand would feel it and how soon it could be live. Argue with it. What goes out on which day is in the [product plan](product-plan.md#what-goes-out-and-when).
 
 | | What | Why a brand would care | Where it stands | What it needs to go live |
 |---|---|---|---|---|
+| | [**The new home page**](../../website/) | They see a finished idea first, and one button makes theirs | Works as a demo | Real accounts, real making, and a yes from the people whose posts we show |
 | 1 | [**A simpler way in**](../../features/sign-up/) | They start in one or two steps, with the agent they already use | Works as a demo | Real accounts, and a link for booking a call |
 | 2 | [**Spaces Remix**](../../features/spaces-remix/) | They start from work they like, not an empty box | Works as a demo | Sign-in, and permission for some pictures and films |
 | 3 | [**Sloosh in any chat**](../../features/mcp/) | They see good references before they spend a credit | Works with pretend credits | The real backend |
@@ -23,6 +37,16 @@ First at the top. The order is my first pass, by how much a brand would feel it 
 | 9 | [**Creator earnings**](../../features/creator-earnings/) | Makers set a price on any Space and get paid | Prototype, made-up sales | A yes from legal, finance and tax, then real payouts |
 
 ## A closer look
+
+### The new home page
+
+One idea at a time, shown as the real post it came from. Turn it over and it is made for a shop. Press **Make it for me** and it is yours. Scroll, and it becomes a feed.
+
+![One idea at a time](pictures/home-light.webp)
+
+There is a second version to test against it, called Explore: a big moving card, then shelves. Open `website/index.html?v=b`.
+
+![Explore, the other version](pictures/home-explore.webp)
 
 ### 1. A simpler way in
 
@@ -84,10 +108,12 @@ Publish any file as a Space, pick a price, keep all of it. It sits on top of Spa
 
 ### Also: the critters lab
 
-[An experiment](../../lab/critters/), not part of the drop. It is where the two-sided coin came from. The characters drawn in code did not make the cut, so Madhur is trying three simple pets in Blender.
+[An experiment](../../lab/critters/), not part of the drop. It is where the two-sided coin came from. The characters drawn in code did not make the cut, so we are trying three simple pets in Blender.
 
 ## Before it goes out
 
 - [ ] **The feedback behind each piece.** Add who asked and what they said. If nobody did, move it down the list.
-- [ ] **One owner per piece.** Names go in [`pieces.json`](../../pieces.json). [What is left on each one](../../features/).
-- [ ] **A date.** Then the next drop is two weeks later.
+- [ ] **One lead per team.** [Take your section](teams.md).
+- [ ] **One team per piece.** Put the team in [`pieces.json`](../../pieces.json). [What is left on each one](../../features/).
+- [ ] **A date.** Tuesday 19 January is proposed.
+- [ ] **All ten checks.** [Go or no-go](product-plan.md#go-or-no-go-friday-15-january).

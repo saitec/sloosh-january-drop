@@ -4,7 +4,7 @@ import * as S from '../state.js';
 import { toggle, flip } from '../ui.js';
 import { LEGAL } from './data/legal.js';
 import { fmt, slug } from './text.js';
-import { yellow, loading } from './docs.js';
+import { loading } from './docs.js';
 export function render(el, arg, name) { if (S.sim() === 'loading') { el.innerHTML = loading(); return; } return name === 'about' ? about(el) : legal(el, arg); }
 
 /* ---- about: a small game about taste, then who does what ---- */
@@ -20,7 +20,7 @@ function about(el) {
   <section class="a-page ab-how"><h2 class="t-head">How we work</h2><ol>${[['Show the price first', 'It’s on the button. Before you press it, never after.'], ['Give credits back', 'If it breaks, you don’t pay for it.'], ['Ask people first', 'Faces, voices and work belong to someone.'], ['Say when it isn’t us', 'If another tool suits you better, [we’ll tell you](#vs).']].map(([a, b]) => `<li><b class="t-title">${a}</b><p>${fmt(b)}</p></li>`).join('')}</ol><p class="t-title ab-hi">Say hello. <a href="#docs/support">A person writes back.</a></p></section>`;
   const q = $('.ab-game h2', el), g = $('.ab-game>div', el), show = () => { const over = n >= PAIRS.length; q.textContent = over ? 'You’ve got it. You always had it.' : n ? SAID[n - 1] : 'Quick. Which one?'; g.className = over ? 'ab-over' : 'ab-pair'; g.innerHTML = over ? `${PAIRS.map((p, i) => `<img src="media/${p[picked[i]]}.webp" alt="One you picked">`).join('')}${button('again', 'Go again', { act: 'again', variant: 'secondary' })}` : PAIRS[n].map((m, i) => `<button type="button" data-p="${i}" aria-label="Pick the ${i ? 'right' : 'left'} one"><img src="media/${m}.webp" alt="" draggable="false"></button>`).join(''); }, picked = [];
   g.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (e.target.closest('[data-act=again]')) { n = 0; picked.length = 0; show(); return; } if (!b || busy) return; busy = true; picked.push(+b.dataset.p); b.dataset.on = ''; const had = document.activeElement === b; t = setTimeout(() => { n++; busy = false; show(); if (had) (g.querySelector('button'))?.focus({ preventScroll: true }); }, calm.matches ? 0 : 420); }); show();
-  const end = yellow(el, '.ab-top'); return () => { clearTimeout(t); end?.(); };
+  return () => clearTimeout(t);
 }
 
 /* ---- the rules ---- */

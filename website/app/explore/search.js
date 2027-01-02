@@ -21,7 +21,7 @@ export function render(el, arg) {
     const has = TYPES.map(([k, n]) => [k, n, l.filter(x => x.type === k)]).filter(x => x[2].length); if (only && !has.some(x => x[0] === only)) only = '';
     kinds.innerHTML = has.length > 1 ? `<div class="x-words" role="group" aria-label="Show">${[['', 'Everything', l], ...has].map(([k, n, g]) => `<button type="button" data-only="${k}" aria-pressed="${only === k}">${n} ${g.length}</button>`).join('')}</div>` : '';
     said.textContent = l.length ? `${l.length} found` : 'Nothing found';
-    if (!l.length) { const m = meant(q); box.innerHTML = empty('squirrel', m ? `Did you mean <button type="button" class="x-meant" data-q="${esc(m)}">${esc(m)}</button>?` : 'Dug everywhere. Nothing.', m ? '' : button('wand', 'Make it instead', { href: '#studio/image?prompt=' + encodeURIComponent(q) })); return; }
+    if (!l.length) { const m = meant(q); box.innerHTML = empty('squirrel', `Nothing for “${esc(q)}” yet.`, button('', 'See everything', { href: '#home' }), m ? `Did you mean <button type="button" class="x-meant" data-q="${esc(m)}">${esc(m)}</button>?` : ''); return; }
     box.innerHTML = has.filter(x => !only || x[0] === only).map(([k, n, g]) => { const wide = k === 'space' || (k === 'look' && only), cap = only ? 60 : wide ? 8 : 6;
       return `<section><h2 class="t-title">${n}${g.length > cap && !only ? `<button type="button" data-slot="button" data-variant="ghost" data-size="sm" data-only="${k}">${icon('next')}<span>All ${g.length}</span></button>` : ''}</h2>${wide ? rows(g.slice(0, cap), x => tile(x)) : `<div class="x-hits">${g.slice(0, cap).map(line).join('')}</div>`}</section>`; }).join('');
     play(box);

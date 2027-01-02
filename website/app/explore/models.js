@@ -107,7 +107,7 @@ function side(el, arg) {
   };
   const media = (film, src) => film ? `<video src="${film}" poster="${src}" muted loop playsinline ${calm.matches ? '' : 'autoplay'}></video>` : `<img src="${src}" alt="">`;
   const run = (m, asked) => { const w = m.work[S.jobs(where).filter(j => j.model === m.k).length % m.work.length]; return S.start({ where, model: m.k, asked, title: m.name, cost: cost(m), secs: m.fl.includes('q') ? 3 : 6, make: { kind: w.film ? 'video' : 'image', src: `media/${w.m}.webp`, film: w.film ? `media/${w.m}.mp4` : null, r: w.r, prompt: asked, model: m.name, title: asked.slice(0, 40) } }); };
-  const form = $('.x-try', el); if (form) form.onsubmit = e => { e.preventDefault(); const t = $('#tp', el).value.trim(); if (!t || !S.gate(total, { why: 'Asking them all' })) return; can.forEach(m => run(m, t)); };
+  const form = $('.x-try', el); if (form) form.onsubmit = e => { e.preventDefault(); const t = $('#tp', el).value.trim(); if (!t || !S.gate(total, { why: 'Asking them all', then: () => $('#tp', el)?.form?.requestSubmit() })) return; can.forEach(m => run(m, t)); };
   jobKeys(el, j => run(model(j.model), j.asked));
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.out) { chosen = chosen.filter(x => x !== b.dataset.out); location.hash = chosen.length > 1 ? 'models/compare/' + chosen.join(',') : 'models'; } if (b?.dataset.see) see(b.dataset.see); });
   $('#tp', el)?.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });

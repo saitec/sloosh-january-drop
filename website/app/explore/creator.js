@@ -21,7 +21,7 @@ function who(name) {
 export function render(el, arg) {
   if (!arg) return people(el);
   const mine = arg === 'me' || (arg === S.user()?.name && !DEMO[arg]), name = mine ? 'me' : arg;
-  if (name === 'me' && !S.signedIn()) { el.innerHTML = `<div class="a-stage" data-theme="yellow"><h1 class="vh" tabindex="-1">Your page</h1>${empty('cat-up', 'Your name goes here.', button('next', 'Sign in', { act: 'door' }))}</div>`; let gone = 0; const again = () => { if (!gone && S.signedIn()) render(el, 'me'); }; addEventListener('sloosh:in', again); return () => { gone = 1; removeEventListener('sloosh:in', again); }; }
+  if (name === 'me' && !S.signedIn()) { el.innerHTML = `<div class="a-stage"><h1 class="vh" tabindex="-1">Your page</h1>${empty('cat-up', 'Your name goes here.', button('next', 'Sign in', { act: 'door' }))}</div>`; let gone = 0; const again = () => { if (!gone && S.signedIn()) render(el, 'me'); }; addEventListener('sloosh:in', again); return () => { gone = 1; removeEventListener('sloosh:in', again); }; }
   if (S.sim() === 'loading') { el.innerHTML = `<div class="a-page">${skeleton(6)}</div>`; return; }
   const p = who(name); if (!p || S.sim() === 'gone') { el.innerHTML = lost('They’ve moved out.', '#creator', 'See who’s here'); return; }
   if (S.sim() === 'empty') p.work = [];

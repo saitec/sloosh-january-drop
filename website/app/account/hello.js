@@ -1,18 +1,18 @@
 /* Straight after paying. One card with two sides, and stickers to put on it. It remembers where you put them. */
-import { $, $$, esc, icon, button, by, listen, stop, signIn } from './bits.js';
+import { $, $$, esc, icon, button, by, listen, stop, signIn, onward, goOn } from './bits.js';
 import { credits, store, calm, toast } from '../../js/lib.js';
 import * as D from './desk.js';
 const { S, planOf } = D, BITS = [['cat', 'Cat'], ['fish-up', 'Fish'], ['dog-go', 'Dog'], ['mouse-wow', 'Mouse'], ['bird-go', 'Bird'], ['hen', 'Hen'], ['eye', 'Eye'], ['coin', 'Coin']];
 const art = k => k === 'coin' ? credits('') : k === 'eye' ? '<span class="ac-eye"></span>' : `<img src="kit/critters/${k}.webp" alt="" draggable="false">`;
 export function render(el) {
-  if (!S.signedIn()) { el.innerHTML = signIn('Come in first.'); const off = S.on('user', () => { off(); render(el); }); return off; }
+  if (!S.signedIn()) { el.innerHTML = signIn('Sign in first.'); const off = S.on('user', () => { off(); render(el); }); return off; }
   if (!D.paying()) { el.innerHTML = stop('dog-turn', 'No plan yet.', button('eye', 'See the plans', { href: '#pricing' })); return; }
   const u = S.user(), p = planOf(u.plan), b = D.bill(); let l = store.get('stickers', null) || [{ k: { lite: 'mouse-wow', creator: 'cat', pro: 'dog-go', max: 'hen' }[u.plan], x: .8, y: .5, s: 0 }, { k: 'fish-up', x: .5, y: .6, s: 1 }], back = false, id = 0; l.forEach(x => { x.id = ++id; });
   el.innerHTML = `<div class="ac-hello"><div class="ac-flip" data-theme="yellow"><div class="ac-in">
     <section class="ac-side" data-theme="yellow" data-side="0"><h1 class="t-shout" tabindex="-1">Thank you, ${esc(u.name)}.</h1><p class="t-title"><span>${p.name}</span><span>${D.day(b.since, 2)}</span></p></section>
     <section class="ac-side is-back" data-theme="yellow" data-side="1" inert><p class="t-shout">${credits(p.credits)}</p><p class="t-title"><span>Every month${p.seats > 1 ? ', each' : ''}</span><span>Next on ${D.day(D.renews(b), 1)}</span></p></section></div></div>
     <div class="ac-tray" role="group" aria-label="Stickers">${BITS.map(([k, n]) => `<button type="button" data-sticker="${k}" aria-label="Stick on: ${n}">${art(k)}</button>`).join('')}</div>
-    <div class="ac-ways">${button('wand', 'Make something', { href: '#studio/video' })}${by('swap', 'Turn it over', 'turn')}${by('undo', 'Peel one off', 'peel', { variant: 'ghost' })}</div><p class="vh" role="status" data-said></p></div>`;
+    <div class="ac-ways">${onward()}${by('swap', 'Turn it over', 'turn')}${by('undo', 'Peel one off', 'peel', { variant: 'ghost' })}</div><p class="vh" role="status" data-said></p></div>`;
   const card = $('.ac-flip', el), said = t => { $('[data-said]', el).textContent = t; };
   const keep = () => { store.set('stickers', l.map(({ k, x, y, s }) => ({ k, x, y, s }))); $('[data-do=peel]', el).disabled = !l.some(x => x.s === +back); };
   const draw = () => { $$('.ac-stick', el).forEach(x => x.remove()); for (const x of l) { const n = document.createElement('button'); n.type = 'button'; n.className = 'ac-stick'; n.dataset.id = x.id; n.innerHTML = art(x.k); n.style.cssText = `left:${x.x * 100}%;top:${x.y * 100}%`; n.setAttribute('aria-label', `${BITS.find(b => b[0] === x.k)?.[1]} sticker. Arrows move it, Delete peels it off`); $(`[data-side="${x.s}"]`, el).append(n); } keep(); };
@@ -28,7 +28,7 @@ export function render(el) {
   el.addEventListener('keydown', e => { const a = e.target.closest('[data-sticker]'), s = e.target.closest('.ac-stick'); if (a && /^(Enter| )$/.test(e.key)) { e.preventDefault(); tap(a.dataset.sticker); } if (!s) return; const x = l.find(x => x.id === +s.dataset.id), m = { ArrowLeft: [-.03, 0], ArrowRight: [.03, 0], ArrowUp: [0, -.04], ArrowDown: [0, .04] }[e.key]; if (m) { e.preventDefault(); x.x = clamp(x.x + m[0]); x.y = clamp(x.y + m[1]); draw(); $(`[data-id="${x.id}"]`, el).focus(); } else if (/Delete|Backspace/.test(e.key)) { e.preventDefault(); l = l.filter(y => y !== x); draw(); $('[data-sticker]', el).focus(); said('Peeled off'); } });
   const turn = () => { back = !back; card.toggleAttribute('data-back', back); $$('.ac-side', el).forEach((s, i) => { s.inert = !!i !== back; }); keep(); said(back ? 'The back' : 'The front'); };
   let sx = 0; card.addEventListener('pointerdown', e => { sx = e.target.closest('.ac-stick') ? 0 : e.clientX; }); card.addEventListener('click', e => { if (sx && !e.target.closest('.ac-stick')) turn(); });
-  listen(el, { press: { turn, peel: () => { const i = l.findLastIndex(x => x.s === +back); if (i < 0) return; l.splice(i, 1); draw(); } } });
+  listen(el, { press: { turn, onward: goOn, peel: () => { const i = l.findLastIndex(x => x.s === +back); if (i < 0) return; l.splice(i, 1); draw(); } } });
   draw(); if (S.sim() === 'back') turn();
   if (!calm.matches && S.sim() !== 'back') card.classList.add('in');
   return () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); held?.ghost?.remove(); };

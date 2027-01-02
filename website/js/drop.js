@@ -30,7 +30,6 @@ export const calmFilm = matchMedia('(prefers-reduced-motion: reduce)');
 export function render(el, arg, name, ready) {
   const bin = []; let gone = false, coin = null; if (!ready) el.innerHTML = html();
   const near = (sel, f, m = '500px') => { const io = new IntersectionObserver(e => { if (e.at(-1).isIntersecting) { io.disconnect(); if (!gone) f($(sel, el)); } }, { rootMargin: m }); io.observe($(sel, el)); bin.push(() => io.disconnect()); };
-  const root = document.documentElement, top = new IntersectionObserver(e => root.classList.toggle('on-yellow', e.at(-1).isIntersecting), { rootMargin: '-10px 0px -90% 0px' }); top.observe($('.j-hero', el)); bin.push(() => { top.disconnect(); root.classList.remove('on-yellow'); });
   wakeSigns(el);
   near('[data-films]', box => { box.innerHTML = REEL.map(([k, n, r]) => `<a href="#space/${k}" data-k="${k}" aria-label="${n}"><span class="pic" style="--r:${r}">${calmFilm.matches ? `<img src="${media(k)}.webp" alt="">` : `<video muted loop playsinline preload="none" poster="${media(k)}.webp" data-src="${media(k)}-loop.mp4"></video>`}</span></a>`).join(''); playInView(box, bin); });
   const shuffled = [...SKILLS].filter(s => s[2].length < 62).sort(() => Math.random() - .5); let at = 0;

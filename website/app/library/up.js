@@ -11,7 +11,7 @@ const sound = f => new Promise((ok, no) => { const u = URL.createObjectURL(f), a
 
 /* Resolves the things that made it. quiet: no tray, only a word about what failed. */
 export async function upload(files, { project = null, folder = null, quiet = false, kinds = OK, bad = '' } = {}) {
-  if (!S.signedIn()) { (await import('../../js/door.js')).open(); return []; }
+  if (!S.signedIn()) { const { openDoor } = await import('../../js/door.js'); return new Promise(ok => openDoor({ then: () => ok(upload(files, { project, folder, quiet, kinds, bad })) })); }
   const mine = [...files].map(f => ({ id: S.uid('u-'), f, name: f.name, p: 0, state: 'going', project, folder, kinds, bad })); if (!quiet) { rows = [...mine, ...rows.filter(r => r.state !== 'done')]; draw(); }
   const out = []; for (const r of mine) { const i = await one(r, quiet); if (i) out.push(i); }
   const fail = mine.filter(r => r.state === 'bad'); if (quiet && fail.length) toast(fail.length > 1 ? `${fail.length} files did not work.` : `${fail[0].name}: ${fail[0].why}`); else if (!quiet && out.length && !fail.length) { setTimeout(() => { if (rows.every(r => r.state === 'done')) close(); }, 3200); }

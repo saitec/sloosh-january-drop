@@ -2,7 +2,11 @@
 
 Everything new we are building for Sloosh, in one place. **Features** are the things. **Drops** are when they go out together. The first drop is January 2027.
 
-![The January drop, on one page](drops/2027-01-january/pictures/january.webp)
+**Hosted version:** https://saitec.github.io/sloosh-january-drop/
+
+![Find an idea, press the button, open the result](drops/2027-01-january/pictures/great-ideas.gif)
+
+**On a team? [Find your part of the January drop](drops/2027-01-january/teams.md).** Ten teams, each with a list and dates.
 
 ## New here? Start with this
 
@@ -67,10 +71,19 @@ Three folders are copies. Change the original first, or your work gets copied ov
 | `features/warehouse` | [saitec/Sloosh-Warehouse](https://github.com/saitec/Sloosh-Warehouse), copied from `main` on 23 December 2026 |
 | `website` | [saitec/Sloosh-Warehouse](https://github.com/saitec/Sloosh-Warehouse/tree/main/design-system), in `design-system` |
 
-One thing in `website` is only here so far: the film course on the January page. Add it to the original before the next copy.
+Most of the front of `website` is only here so far: the home page, Explore, the header, the door, the idea pages and the film course on the January page. Add them to the original before the next copy, or they will be lost.
+
+## How it goes live
+
+Every change to `website` or the film course that lands on `main` is checked by a robot that uses the site like a visitor, then put on GitHub Pages. Nobody has to do anything.
+
+- Check it yourself: `node tools/visit.mjs` (needs [Playwright](https://playwright.dev))
+- Put it live by hand: `bash tools/live.sh`
+- Undo: open the pull request that did it and press **Revert**
 
 ## Good to know
 
+- The hosted version is a preview. It asks search engines to leave it alone, and a small switch lets you compare the two home pages.
 - Most of it is a demo. It looks real and you can press everything, but no accounts are made and no money moves.
 - Northwind Apparel, Harbor Home and Juniper Kids are made up.
 - This repo is public. No keys, no real customer data, no private names.

@@ -6,7 +6,7 @@ import { find } from './data.js';
 import { look } from './panel.js';
 import { gave } from './runs.js';
 import { throughDoor } from './open.js';
-const shut = (who, line, more = '') => `<div class="a-stage" data-theme="yellow">${empty(who, line, button('eye', 'See the work', { href: '#home' }), more)}</div>`;
+const shut = (who, line, more = '') => `<div class="a-stage">${empty(who, line, button('eye', 'See the work', { href: '#home' }), more)}</div>`;
 export function render(el, arg) {
   let [kind, id = ''] = arg.split('/'), i = 0; const sim = S.sim(); if (kind === 'result') { const m = id.match(/^(.*?)-(\d+)$/); if (m) [, id, i] = m; }
   const demo = id === 'demo', r = demo ? R.demo({ result: 'film', set: 'done', run: 'partial' }[kind] || 'done') : R.get(id), x = demo ? { on: true, until: 0 } : R.shareOf(id);

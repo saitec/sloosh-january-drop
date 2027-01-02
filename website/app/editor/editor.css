@@ -1,6 +1,7 @@
 /* The canvas is ink. What you give is paper, what makes things is grey, what you get is yellow: read it from left to right. */
-:root[data-canvas] :is(.top,.tabs,.foot){display:none!important}:root[data-canvas],:root[data-canvas] body{overflow:hidden}:root[data-canvas] #toast{bottom:84px}
-.ed{position:fixed;inset:0;display:grid;grid-template-rows:56px 1fr;background:#0A0A0A;color:#FAFAFA;overflow:hidden;--wire:#6A6A6A}:root:has(.strip-n) .ed{top:48px}
+/* the canvas fills everything under the site's own header */
+:root[data-canvas] :is(.tabs,.foot){display:none!important}:root[data-canvas],:root[data-canvas] body{overflow:hidden}:root[data-canvas] #toast{bottom:84px}
+.ed{position:fixed;inset:var(--top) 0 0;display:grid;grid-template-rows:56px 1fr;background:#0A0A0A;color:#FAFAFA;overflow:hidden;--wire:#6A6A6A}:root:has(.strip-n) .ed{top:calc(var(--top) + 48px)}
 .ed button,.ed textarea,.ed input{font-family:var(--font-sans)}
 /* the row */
 .ed-top{position:relative;z-index:8;display:flex;align-items:center;gap:6px;padding:0 10px 0 6px;background:#0A0A0A;border-bottom:2px solid #1F1F1F;min-width:0}.ed-top .gap{flex:1}.ed-top>span{display:flex;align-items:center}

@@ -7,7 +7,7 @@ import { mount, tall } from './wall.js';
 import SPACES from '../../data/spaces.js';
 await T.css;
 const TABS = [['everything', 'Everything', '#library'], ['projects', 'Projects', '#projects'], ['pictures', 'Pictures', '#library/pictures'], ['films', 'Films', '#library/films'], ['audio', 'Sounds', '#library/audio'], ['uploads', 'Uploads', '#library/uploads'], ['elements', 'Elements', '#library/elements'], ['saved', 'Saved Spaces', '#library/saved'], ['bin', 'Bin', '#library/bin']];
-export const nav = now => tabs(TABS, now, 'Library');
+export const nav = now => tabs([...TABS, ['runs', 'Started', '#runs']], now, 'Library');
 /* on a phone the row of tabs starts at the one you are on */
 export const reach = el => { const n = $('.a-tabs', el), a = $('[aria-current]', n); if (a) n.scrollLeft = a.offsetLeft - n.offsetLeft - 16; };
 const NAME = Object.fromEntries(TABS.map(([k, n]) => [k, n]));
@@ -19,7 +19,7 @@ const FRESH = { ...F }; let last = '';
 export function render(el, arg, name) {
   if (/^edit\//.test(arg)) return later(el, () => import('./edit.js').then(m => m.render(el, arg.slice(5))));
   if (/^shared\//.test(arg)) return shared(el, arg.slice(7));
-  if (!S.signedIn()) { el.innerHTML = `<div class="a-stage l-door" data-theme="yellow"><div><h1 class="t-shout">Yours,<br>all of it.</h1><div class="duo">${button('next', 'Continue', { act: 'door', attrs: 'data-from="library"' })}${button('eye', 'See what people make', { href: '#spaces', variant: 'secondary' })}</div></div>${critter('squirrel')}</div>`; const off = S.on('user', () => S.signedIn() && render2()); const render2 = () => { off(); el.replaceChildren(); stop = render(el, arg, name); }; let stop; return () => { off(); stop?.(); }; }
+  if (!S.signedIn()) { el.innerHTML = `<div class="a-nil">${critter('squirrel')}<h1 class="t-head" tabindex="-1">Your pictures live here.</h1>${button('', 'Sign in', { act: 'door' })}</div>`; const off = S.on('user', () => S.signedIn() && render2()); const render2 = () => { off(); el.replaceChildren(); stop = render(el, arg, name); }; let stop; return () => { off(); stop?.(); }; }
   if (name === 'projects' || name === 'project') return later(el, () => import('./projects.js').then(m => m.render(el, arg, name)));
   return library(el, NAME[arg] ? arg : 'everything');
 }
@@ -34,7 +34,7 @@ function library(el, tab) {
   if (sim === 'loading') body.innerHTML = skeleton(14); else if (tab === 'elements') view = elements(body); else if (tab === 'saved') view = saved(body); else view = things(body, tab, el);
   const onclick = e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'up') import('./up.js').then(m => m.ask()); if (a === 'new-el') T.element([]); if (a === 'empty') clearBin(); }; el.addEventListener('click', onclick);
   if (!['saved', 'bin'].includes(tab)) import('./up.js').then(m => { if (el.isConnected) offs.push(m.dropZone(el, () => ({}))); });
-  const o = S.flag('open'); if (o) setTimeout(() => el.isConnected && (o === 'picker' ? import('./picker.js').then(m => m.choose({ max: 6 })) : import('./viewer.js').then(m => m.open(o, S.item(o) ? S.items().filter(i => i.kind !== 'element').map(i => i.id) : null))), 60);
+  const o = S.flag('open'); if (o) setTimeout(() => el.isConnected && (o === 'picker' ? import('./picker.js').then(m => m.choose({ max: 6 })) : import('./viewer.js').then(m => m.open(o, null, { address: true }))), 60);
   return () => { view?.stop(); offs.forEach(f => f()); };
 }
 async function clearBin() { const l = S.items({ bin: true }); if (!l.length) return toast('It’s empty already.'); if (await sure(l.length > 1 ? `Delete ${l.length} things for good?` : 'Delete it for good?', { line: 'There is no way back.', yes: 'Empty it', ic: 'bin' })) { S.erase(l.map(i => i.id)); toast('Empty. Feels good.'); } }
@@ -47,7 +47,7 @@ function things(box, tab, page) {
   const on = () => ['model', 'project', 'space', 'status', 'tag', 'fav'].filter(k => F[k]).length;
   box.innerHTML = `<div class="a-bar l-tools"><label class="l-find">${icon('search')}<span class="vh">Search your library</span><input type="search" placeholder="Search" value="${esc(F.q)}"></label>${button('gear', 'Filter', { act: 'filter', size: 'default', variant: 'secondary', attrs: 'aria-expanded="false"' })}${button('sort', SORT[F.sort][0], { act: 'sort', size: 'default', variant: 'ghost', attrs: 'aria-haspopup="menu"' })}<span class="end"><label class="l-size">${icon('grid')}<span data-slot="slider"><span data-slot="slider-track"><span data-slot="slider-range"></span></span><span data-slot="slider-thumb"></span><input type="range" min="90" max="460" step="10" value="${tall()}" aria-label="Size"></span></label>${round('grid', 'Change size', 'size')}${button('check', 'Pick', { act: 'pick', size: 'default', variant: 'secondary' })}</span><div class="l-filter" hidden></div></div><div class="l-in"></div>`;
   const nothing = () => base().length ? `<div class="l-nothing"><p class="t-head">${F.q ? `No “${esc(F.q)}” here.` : 'Nothing fits that.'}</p><div class="duo">${button('x', 'Show everything', { act: 'reset' })}</div></div>` : bin ? stage('mouse', 'Spotless.', '') : ({
-    everything: stage('hen', 'Nothing yet. Go lay one.', button('wand', 'Make a picture', { href: '#studio/image' }) + button('add', 'Upload something', { act: 'up', variant: 'secondary' })), pictures: stage('cat-up', 'No pictures yet.', button('pic', 'Make a picture', { href: '#studio/image' })), films: stage('dog-go', 'No films yet.', button('film', 'Make a film', { href: '#studio/video' })), audio: stage('bird', 'Quiet in here.', button('music', 'Make a sound', { href: '#studio/audio' })), uploads: stage('mouse-go', 'Bring something in.', button('add', 'Choose files', { act: 'up' }))
+    everything: stage('hen', 'Nothing yet.', button('', 'See the free posters', { act: 'free-three' })), pictures: stage('cat-up', 'No pictures yet.', button('pic', 'Make a picture', { href: '#studio/image' })), films: stage('dog-go', 'No films yet.', button('film', 'Make a film', { href: '#studio/video' })), audio: stage('bird', 'Quiet in here.', button('music', 'Make a sound', { href: '#studio/audio' })), uploads: stage('mouse-go', 'Bring something in.', button('add', 'Choose files', { act: 'up' }))
   })[tab];
   const typ = { pictures: 'image', films: 'video', audio: 'audio' }[tab];
   const v = mount($('.l-in', box), { mode: bin ? 'bin' : '', list: () => base().filter(match).sort(SORT[F.sort][1]), jobs: bin || tab === 'uploads' ? null : () => F.q || on() ? [] : S.jobs().filter(j => !typ || [].concat(j.make)[0]?.kind === typ), days: () => ['new', 'old'].includes(F.sort), none: () => { queueMicrotask(tidy); return nothing(); }, onpick: p => { const b = $('[data-act=pick] span', box); if (b) b.textContent = p ? 'Done' : 'Pick'; tidy(); } });
@@ -61,7 +61,7 @@ function things(box, tab, page) {
     if (a === 'sort') menu(b, Object.entries(SORT).map(([k, [n]]) => ['', n, () => { F.sort = k; $('span', b).textContent = n; v.draw(); }, k === F.sort ? 'on' : '']), { label: 'Sort' }); if (a === 'pick') v.on ? v.clear() : v.pick(); if (a === 'size') { const s = [96, 150, 240], n = s[(s.findIndex(x => x >= tall()) + 1) % 3]; store.set('lib-tall', n); v.size(); } });
   return { stop: () => { v.stop(); clearTimeout(t); } };
 }
-export const stage = (who, line, acts) => `<div class="l-stage0" data-theme="yellow"><h2 class="t-shout">${line}</h2>${acts ? `<div class="duo">${acts}</div>` : ''}${critter(who)}</div>`;
+export const stage = (who, line, acts) => `<div class="l-stage0"><h2 class="t-head">${line}</h2>${acts ? `<div class="duo">${acts}</div>` : ''}${critter(who)}</div>`;
 export const cap = (i, name, line, more = '', href = '') => `<figure class="l-capt" style="--r:${i.r || 1}" data-id="${i.id || i.k}">${href ? `<a href="${href}"` : '<button type="button"'} class="pic" aria-label="${esc(name)}"><img src="${esc(i.src)}" alt="" loading="lazy">${i.film ? `<video data-hover="${esc(i.film)}" muted loop playsinline preload="none"></video>` : ''}</${href ? 'a' : 'button'}><figcaption><b>${esc(name)}</b><small>${line}</small>${more}</figcaption></figure>`;
 
 function elements(box) {
@@ -80,10 +80,11 @@ function saved(box) {
 /* what someone sees when they open your link. The owner may be signed out in this browser, so it reads the shelf itself. */
 function shared(el, id) {
   pretendShare(id);
-  const i = (store.get('items', null) || S.allItems()).find(x => x.id === id), sh = i?.share, shut = (who, line, more = '') => { el.innerHTML = `<div class="a-stage" data-theme="yellow">${empty(who, line, button('eye', 'See the work', { href: '#home' }), more)}</div>`; };
+  const i = (store.get('items', null) || S.allItems()).find(x => x.id === id), sh = i?.share, shut = (who, line, more = '') => { el.innerHTML = `<div class="a-stage">${empty(who, line, button('eye', 'See the work', { href: '#home' }), more)}</div>`; };
   if (!i || i.bin) return shut('squirrel', 'Nothing buried here.'); if (!sh?.on) return shut('cat-shy', 'This one’s private.'); if (sh.who === 'team' && !S.user()?.team) return shut('dog-shy', 'Only their team can see this.', 'Sign in with your work email.');
-  const t = T.typeOf(i), again = `#studio/${t}?again=${i.id}`; el.innerHTML = `<div class="l-shared"><div class="l-shared-p">${t === 'video' ? `<video src="${esc(i.film || '')}" poster="${esc(i.src)}" controls muted loop playsinline></video>` : t === 'audio' ? `<div class="l-hear">${T.wave(i.id, 90)}</div><audio src="${esc(T.soundOf(i))}" controls></audio>` : `<img src="${esc(i.src)}" alt="${esc(i.title)}">`}</div><div class="l-shared-t"><h1 class="t-head" tabindex="-1">${esc(i.title)}</h1>${sh.prompt !== false && i.prompt ? `<p class="t-body">${esc(i.prompt)}</p>` : ''}<div class="duo">${S.signedIn() ? button('again', 'Make my own', { href: again }) : button('next', 'Make my own', { act: 'door' })}${button('save', 'Download', { act: 's-save', variant: 'secondary' })}</div></div></div>`;
+  const t = T.typeOf(i), again = `#studio/${t}?again=${i.id}`; el.innerHTML = `<div class="l-shared"><div class="l-shared-p">${t === 'video' ? `<video src="${esc(i.film || '')}" poster="${esc(i.src)}" controls muted loop playsinline></video>` : t === 'audio' ? `<div class="l-hear">${T.wave(i.id, 90)}</div><audio src="${esc(T.soundOf(i))}" controls></audio>` : `<img src="${esc(i.src)}" alt="${esc(i.title)}">`}</div><div class="l-shared-t"><h1 class="t-head" tabindex="-1">${esc(i.title)}</h1>${sh.prompt !== false && i.prompt ? `<p class="t-body">${esc(i.prompt)}</p>` : ''}<div class="duo">${S.signedIn() ? button('again', 'Make my own', { href: again }) : button('', 'Make my own', { act: 's-own' })}${button('save', 'Download', { act: 's-save', variant: 'secondary' })}</div></div></div>`;
   $('[data-act=s-save]', el).onclick = () => T.downloadOne(i);
+  $('[data-act=s-own]', el)?.addEventListener('click', () => S.gate(0, { then: () => { location.hash = again; } }));
 }
 
 /* ---- the states an address can ask for ---- */

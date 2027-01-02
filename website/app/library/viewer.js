@@ -1,49 +1,63 @@
-/* One thing, big. open(id, ids): ids are the neighbours for the arrows and the swipe. Back closes it. */
-import { $, $$, esc, icon, button, round, credits, dialog, toast, copy, clock, calm, critter } from '../../js/lib.js';
-import { menu, askFor, sure, select } from '../ui.js';
+/* One thing, big. open(id, ids): ids are the neighbours for the arrows and the swipe. Back closes it.
+   address: it was opened by #library?open=, which is a step in Back already, so it adds none of its own and closing it becomes the library. */
+import { $, $$, esc, icon, button, round, credits, dialog, toast, copy, clock, calm, critter, log } from '../../js/lib.js';
+import { menu, askFor, sure } from '../ui.js';
 import * as S from '../state.js';
 import * as T from './things.js';
 import SPACES from '../../data/spaces.js';
+import { agentBy, handOff, refine } from '../../js/agent.js';
+import { openDoor } from '../../js/door.js';
 let up = null;
 const swipe = 60;
 
-export async function open(id, ids, { guest = S.sim() === 'guest' } = {}) {
-  await T.css; const first = S.item(id); if (first?.kind === 'element') return T.openElement(id); if (up) up.close();
+export async function open(id, ids, { guest = S.sim() === 'guest', address = false } = {}) {
+  log('opened', { id }); await T.css; const first = S.item(id); if (first?.kind === 'element') return T.openElement(id); if (up) up.close();
   let list = (ids?.length ? ids : [id]).slice(), now = id, off = [], zoom = null, leaving = false; if (!list.includes(id)) list.unshift(id);
   const from = document.activeElement;
-  history.pushState({ ...(history.state || {}), viewer: 1 }, '', location.href);
-  const d = up = dialog('', { theme: 'dark', kind: 'a-full l-view', label: 'Viewer', onclose: () => { up = null; stopAll(); T.freeToast(); removeEventListener('popstate', back); removeEventListener('keydown', key, true); if (!leaving && history.state?.viewer) history.back(); document.querySelector(`[data-id="${CSS.escape(now)}"] .pic`)?.focus({ preventScroll: true }) ?? from?.focus?.({ preventScroll: true }); } });
+  if (!address) history.pushState({ ...(history.state || {}), viewer: 1 }, '', location.href);
+  const d = up = dialog('', { theme: 'dark', kind: 'a-full l-view', label: 'Viewer', onclose: how => { up = null; stopAll(); T.freeToast(); removeEventListener('popstate', back); removeEventListener('keydown', key, true); if (how === 'left') return; if (!leaving) { if (address) { if (/[?&]open=/.test(location.hash)) location.replace('#library'); return; } /* unless they have gone on already */ if (history.state?.viewer) history.back(); } document.querySelector(`[data-id="${CSS.escape(now)}"] .pic`)?.focus({ preventScroll: true }) ?? from?.focus?.({ preventScroll: true }); } });
   T.hostToast(d);
   const stopAll = () => { off.forEach(f => f()); off = []; };
-  const back = () => { if (!history.state?.viewer) { $$('dialog[open]').reverse().forEach(x => x !== d && x.close()); leaving = true; d.close(); } };
+  const back = () => { if (!address && !history.state?.viewer) { $$('dialog[open]').reverse().forEach(x => x !== d && x.close()); leaving = true; d.close(); } };
   addEventListener('popstate', back);
   /* going somewhere else takes the viewer's own step out of Back */
   const go = hash => { leaving = true; d.close(); location.replace(hash); };
   const step = n => { const i = list.indexOf(now) + n; if (i < 0 || i >= list.length) return; now = list[i]; draw(n); };
   const drop = () => { const i = list.indexOf(now); list = list.filter(x => x !== now); if (!list.length) { d.close(); return; } now = list[Math.min(i, list.length - 1)]; draw(); };
 
+  /* only to read. What can be changed about them is behind More */
   const facts = i => {
     const sp = SPACES.find(s => s.k === i.from), made = i.edited && S.item(i.edited), p = i.project && T.project(i.project), row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
-    return `<dl class="l-facts">${row('Model', i.kind === 'upload' ? '' : esc(i.model || ''))}${row('Size', '<span data-size>…</span>')}${row('Cost', i.kind === 'upload' || i.edited ? '' : i.cost ? credits(Math.ceil(i.cost)) : 'Nothing')}${row('From', made ? `<button type="button" class="l-tx" data-jump="${made.id}">${esc(made.title)}</button>` : sp ? `<a href="#space/${sp.k}">${esc(sp.name)}</a>` : i.kind === 'upload' ? 'Your computer' : esc(i.fromName || 'The studio'))}${row('Made', new Date(i.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + ', ' + new Date(i.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))}${row('Project', guest ? '' : p ? `<a href="#project/${p.id}">${esc(p.name)}</a>` : '')}${guest ? '' : row('Status', select('v-status', [['', 'None'], ...T.STATUS], i.status || '', 'aria-label="Status"'))}${guest ? '' : row('Tags', `<button type="button" class="l-tx" data-act="v-tags">${i.tags?.length ? esc(i.tags.join(', ')) : 'Add some'}</button>`)}</dl>`;
+    return `<dl class="l-facts">${row('Model', i.kind === 'upload' ? '' : esc(i.model || ''))}${row('Size', '<span data-size>…</span>')}${row('Cost', i.kind === 'upload' || i.edited ? '' : i.cost ? credits(Math.ceil(i.cost)) : 'Nothing')}${row('From', made ? esc(made.title) : sp ? esc(sp.offer || sp.name) : i.kind === 'upload' ? 'Your computer' : esc(i.fromName || 'The studio'))}${row('Made', new Date(i.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + ', ' + new Date(i.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))}${guest ? '' : row('Project', p && esc(p.name)) + row('Status', esc(i.status || '')) + row('Tags', esc((i.tags || []).join(', ')))}</dl>`;
   };
   const acts = i => {
     const t = T.typeOf(i), b = (ic, w, act, o = {}) => button(ic, w, { act, size: 'default', variant: 'secondary', ...o });
     if (i.bin) return `<div class="duo">${button('undo', 'Put it back', { act: 'v-back' })}${button('bin', 'Delete for good', { act: 'v-gone', variant: 'secondary' })}</div>`;
-    const again = `#studio/${t}?again=${i.id}`, on = `#studio/video?on=${i.id}`, up = i.kind === 'upload';
-    if (guest) return `<div class="duo">${button('again', 'Make my own', { href: again })}${button('save', 'Download', { act: 'v-save', variant: 'secondary' })}</div>`;
-    return `<div class="duo">${up && t === 'image' ? button('film', 'Make it move', { href: on }) : up && t === 'video' ? button('wand', 'Change this film', { href: on }) : button('again', 'Make it again', { href: again })}${!up && t === 'image' ? button('film', 'Make it move', { href: on, variant: 'secondary' }) : !up && t === 'video' ? button('wand', 'Change this film', { href: on, variant: 'secondary' }) : ''}</div>
-      <div class="l-acts">${t === 'image' ? b('pen', 'Edit', '', { href: `#library/edit/${i.id}` }) : t === 'video' ? b('pic', 'Save frame', 'v-frame') : ''}${b('save', 'Download', 'v-save')}${b('heart', i.fav ? 'Favourite' : 'Love it', 'v-fav', { attrs: `aria-pressed="${!!i.fav}"` })}${b('link', 'Share', 'v-share')}${b('share', i.posted ? 'Take down' : 'Post it', 'v-post')}${b('folder', 'Move', 'v-move')}${t !== 'audio' ? b('user', 'Element', 'v-el') : ''}${b('bin', 'Bin', 'v-bin')}</div>`;
+    if (guest) return `<div class="duo">${button('again', 'Make my own', { href: `#studio/${t}?again=${i.id}` })}${button('save', 'Download', { act: 'v-save', variant: 'secondary' })}</div>`;
+    return `<div class="l-acts">${button('', 'Download', { act: 'v-save' })}${button('', 'Change it', { act: 'v-change', variant: 'secondary' })}${round('more', 'More', 'v-more', 'data-size="icon-lg" aria-haspopup="menu"')}</div>`;
   };
+  /* everything that is not Download or Change it */
+  const more = (b, i = S.item(now), t = T.typeOf(i), on = `#studio/video?on=${i.id}`, idea = i.example && SPACES.find(s => s.k === i.from)) => menu(b, [
+    idea ? ['eye', 'Open the idea', () => go('#space/' + idea.k)] : i.edited && S.item(i.edited) ? ['back', 'See what it was made from', () => jump(i.edited)] : i.kind !== 'upload' && ['again', 'Make it again', () => go(`#studio/${t}?again=${i.id}`)],
+    t === 'image' && ['film', 'Make it move', () => go(on)], t === 'image' && ['pen', 'Edit', () => go(`#library/edit/${i.id}`)], t === 'video' && ['wand', 'Change this film', () => go(on)], t === 'video' && ['pic', 'Save this frame', A['v-frame']], null,
+    ['heart', i.fav ? 'Not a favourite' : 'Love it', A['v-fav']], ['link', 'Share', A['v-share']], ['share', i.posted ? 'Take it down' : 'Post it', A['v-post']], ['folder', 'Move', () => A['v-move'](b)], i.project && T.project(i.project) && ['folder', 'Open its project', () => go('#project/' + i.project)], t !== 'audio' && ['user', 'Make an element', A['v-el']], ['pen', 'Rename', A['v-name']], ['flag', 'Status', () => status(b)], ['sort', 'Tags', A['v-tags']], i.prompt && ['copy', 'Copy the words', A['v-prompt']], null, ['bin', 'Bin', A['v-bin']]].filter(x => x === null || x));
+  const status = b => menu(b, [['', 'None'], ...T.STATUS.map(s => [s, s])].map(([v, text]) => ['', text, () => { S.change(now, { status: v }); draw(); toast(v ? `Marked ${v.toLowerCase()}.` : 'Mark removed.'); }, (S.item(now).status || '') === v ? 'on' : '']), { label: 'Status' });
+  const jump = id => { now = id; if (!list.includes(now)) list.unshift(now); draw(); };
+  /* changing it happens in their chat: with one connected the words go there, with none the door connects one first */
+  async function change() {
+    const i = S.item(now), s = SPACES.find(x => x.k === i.from), k = S.plugged(S.place()) ? S.place() : S.plugs()[0]?.k; if (!k) return openDoor({ at: 'add', how: 'chat', title: 'Change it in your chat.', then: change });
+    const say = s ? refine(s) : `I made "${i.title}" on Sloosh. Help me change it.\n\nAsk me what I'd change first. Then use Sloosh to make the next version, and show me the cost before you make it.`; if (!handOff(agentBy(k), say)) toast('Your browser stopped the new tab.', ['Open it', change]);
+  }
   function draw(way = 0) {
     stopAll(); zoom = null; const i = S.item(now), n = list.indexOf(now), t = i && T.typeOf(i);
-    if (!i) { d.innerHTML = `<div class="l-gone" data-theme="yellow">${critter('dog-wow')}<h2 class="t-head">It’s gone.</h2><p class="t-body">Someone deleted it for good.</p><div class="duo">${button('back', 'Back to the library', { act: 'close' })}</div></div>`; T.hostToast(d); $('button', d).focus({ focusVisible: false }); return; }
+    if (!i) { d.innerHTML = `<div class="l-gone">${critter('dog-wow')}<h2 class="t-head">It’s gone.</h2><p class="t-body">Someone deleted it for good.</p><div class="duo">${button('back', 'Back to the library', { act: 'close' })}</div></div>`; T.hostToast(d); $('button', d).focus({ focusVisible: false }); return; }
     d.setAttribute('aria-label', i.title);
     const near = list.slice(Math.max(0, n - 14), n + 15).map(S.item).filter(Boolean);
     d.innerHTML = `<div class="l-stage" data-kind="${t}"><div class="l-top">${round('x', 'Close', 'close')}<span class="t-small" aria-live="polite">${list.length > 1 ? `${n + 1} of ${list.length}` : ''}</span>${t === 'image' ? `<span class="l-zoom">${round('minus', 'Smaller', 'v-out')}<button type="button" data-slot="button" data-variant="secondary" data-size="default" data-act="v-fit" aria-label="Fit the screen">100%</button>${round('plus', 'Bigger', 'v-in')}</span>` : ''}</div>
       <div class="l-pic" style="--r:${i.r || 1}" data-way="${way}">${t === 'video' ? `<video src="${esc(i.film || '')}" poster="${esc(i.src || '')}" playsinline loop ${calm.matches ? '' : 'autoplay'} muted></video>` : t === 'audio' ? `<div class="l-hear">${T.wave(i.id, 90)}<audio src="${esc(T.soundOf(i))}" preload="metadata"></audio></div>` : `<img src="${esc(i.src)}" alt="${esc(i.prompt || i.title)}" draggable="false">`}</div>
-      ${t !== 'image' ? `<div class="l-play">${round('play', 'Play', 'v-play')}<span data-slot="slider" style="--v:0"><span data-slot="slider-track"><span data-slot="slider-range"></span></span><span data-slot="slider-thumb"></span><input type="range" min="0" max="1000" value="0" aria-label="Where you are"></span><time>0:00</time>${t === 'video' ? round('mute', 'Sound', 'v-mute') + round('big', 'Full screen', 'v-full') : ''}</div>` : ''}
+      ${i.example ? '<p class="l-note">This is a preview. Yours will use your own products.</p>' : ''}${t !== 'image' ? `<div class="l-play">${round('play', 'Play', 'v-play')}<span data-slot="slider" style="--v:0"><span data-slot="slider-track"><span data-slot="slider-range"></span></span><span data-slot="slider-thumb"></span><input type="range" min="0" max="1000" value="0" aria-label="Where you are"></span><time>0:00</time>${t === 'video' ? round('mute', 'Sound', 'v-mute') + round('big', 'Full screen', 'v-full') : ''}</div>` : ''}
       ${list.length > 1 ? `<nav class="l-strip" aria-label="Next to this">${near.map(x => `<button type="button" data-jump="${x.id}" aria-label="${esc(x.title)}"${x.id === now ? ' aria-current="true"' : ''}>${T.typeOf(x) === 'audio' ? icon('music') : `<img src="${esc(x.src)}" alt="" loading="lazy">`}</button>`).join('')}</nav>${n ? round('back', 'Before', 'v-prev') : ''}${n < list.length - 1 ? round('next', 'After', 'v-next') : ''}` : ''}</div>
-      <aside class="l-info"><div class="l-name"><h2 class="t-title">${esc(i.title)}</h2>${guest || i.bin ? '' : round('pen', 'Rename', 'v-name', 'data-size="icon-sm"')}</div>${acts(i)}${i.prompt ? `<div class="l-prompt"><p>${esc(i.prompt)}</p>${button('copy', 'Copy the prompt', { act: 'v-prompt', size: 'sm', variant: 'ghost' })}</div>` : ''}${facts(i)}</aside>`;
+      <aside class="l-info"><div class="l-name"><h2 class="t-title">${esc(i.title)}</h2></div>${acts(i)}${i.prompt ? `<div class="l-prompt"><p>${esc(i.prompt)}</p></div>` : ''}${facts(i)}</aside>`;
     T.hostToast(d); $('.l-strip [aria-current]', d)?.scrollIntoView({ inline: 'center', block: 'nearest' });
     const size = w => { const s = $('[data-size]:not([data-slot])', d); if (s) s.textContent = w; }, broke = () => { $('.l-pic', d).innerHTML = `<div class="l-lost"><b class="t-title">This file is gone.</b><p class="t-body">Only its details are left.</p></div>`; size('Unknown'); $('.l-play', d)?.remove(); $('.l-zoom', d)?.remove(); };
     if (t === 'image') { const im = $('.l-pic img', d); im.onerror = broke; const ok = () => size(`${im.naturalWidth} × ${im.naturalHeight}`); im.complete && im.naturalWidth ? ok() : im.onload = ok; zoom = zoomer($('.l-pic', d), im); }
@@ -77,8 +91,8 @@ export async function open(id, ids, { guest = S.sim() === 'guest' } = {}) {
     'v-mute': b => { const v = d.film; v.muted = !v.muted; b.innerHTML = icon(v.muted ? 'mute' : 'sound'); b.setAttribute('aria-label', v.muted ? 'Sound' : 'Mute'); },
     'v-full': () => { const v = d.film; (v.requestFullscreen?.() || v.webkitEnterFullscreen?.())?.catch?.(() => toast('Full screen is blocked here.')); },
     'v-frame': () => { const v = d.film, i = S.item(now); if (!v?.videoWidth) return toast('Let it load first.'); const k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)), c = Object.assign(document.createElement('canvas'), { width: v.videoWidth * k, height: v.videoHeight * k }); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); const it = T.keep({ kind: 'image', src: c.toDataURL('image/webp', .84), r: c.width / c.height, title: `${i.title}, ${clock(v.currentTime)}`, prompt: i.prompt, model: i.model, edited: i.id, project: i.project }); if (it) { list.splice(list.indexOf(now) + 1, 0, it.id); toast('Frame saved as a picture.', ['See it', () => { now = it.id; draw(); }]); } },
-    'v-save': () => T.download(now), 'v-prompt': () => copy(S.item(now).prompt, 'Prompt copied.'),
-    'v-fav': b => { const on = T.love(now); b.setAttribute('aria-pressed', on); $('span', b).textContent = on ? 'Favourite' : 'Love it'; },
+    'v-save': () => T.download(now), 'v-prompt': () => copy(S.item(now).prompt, 'Copied.'),
+    'v-fav': () => toast(T.love(now) ? 'In your favourites.' : 'Not a favourite any more.'), 'v-change': change, 'v-more': b => more(b),
     'v-share': () => T.share(now), 'v-post': () => T.post(now, draw), 'v-move': b => T.move(b, now, draw), 'v-el': () => T.element([S.item(now)]),
     'v-bin': () => { const id = now, at = list.indexOf(id), i = S.item(id); drop(); S.change(id, { bin: Date.now() }); toast('Moved to the bin.', ['Undo', () => { S.change(id, { bin: 0 }); if (up === d && i) { list.splice(at, 0, id); now = id; draw(); } }]); },
     'v-back': () => { S.change(now, { bin: 0 }); toast('Back in the library.'); drop(); }, 'v-gone': async () => { const id = now; if (await sure('Delete it for good?', { line: 'There is no way back.', yes: 'Delete it', ic: 'bin' })) { drop(); S.erase(id); toast('Gone.'); } },
@@ -88,11 +102,10 @@ export async function open(id, ids, { guest = S.sim() === 'guest' } = {}) {
   d.addEventListener('click', e => {
     const a = e.target.closest('a[href]'), j = e.target.closest('[data-jump]'), b = e.target.closest('[data-act]');
     if (a && d.contains(a) && a.hash && a.origin === location.origin && !e.metaKey && !e.ctrlKey) { e.preventDefault(); e.stopPropagation(); return go(a.hash); }
-    if (j) { now = j.dataset.jump; if (!list.includes(now)) list.unshift(now); return draw(); } if (b && A[b.dataset.act]) { e.stopPropagation(); A[b.dataset.act](b); }
+    if (j) return jump(j.dataset.jump); if (b && A[b.dataset.act]) { e.stopPropagation(); A[b.dataset.act](b); }
   });
-  d.addEventListener('change', e => { if (e.target.id === 'v-status') { S.change(now, { status: e.target.value }); toast(e.target.value ? `Marked ${e.target.value.toLowerCase()}.` : 'Mark removed.'); } });
   const key = e => { if ($$('dialog[open]').at(-1) !== d || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || $('.a-menu')) return; const k = e.key;
     if (zoom?.on && /^Arrow/.test(k)) { e.preventDefault(); return zoom.pan(k === 'ArrowLeft' ? 60 : k === 'ArrowRight' ? -60 : 0, k === 'ArrowUp' ? 60 : k === 'ArrowDown' ? -60 : 0); }
-    if (k === 'ArrowRight') step(1); else if (k === 'ArrowLeft') step(-1); else if (k === '+' || k === '=') zoom?.in(); else if (k === '-') zoom?.out(); else if (k === '0') zoom?.fit(); else if (k === ' ' && d.film) { e.preventDefault(); d.play(); } else if (!guest && !S.item(now)?.bin && S.item(now)) { if (k === 'f') { const b = $('[data-act=v-fav]', d); b && A['v-fav'](b); } else if (k === 'Delete' || k === 'Backspace') A['v-bin'](); } };
+    if (k === 'ArrowRight') step(1); else if (k === 'ArrowLeft') step(-1); else if (k === '+' || k === '=') zoom?.in(); else if (k === '-') zoom?.out(); else if (k === '0') zoom?.fit(); else if (k === ' ' && d.film) { e.preventDefault(); d.play(); } else if (!guest && !S.item(now)?.bin && S.item(now)) { if (k === 'f') A['v-fav'](); else if (k === 'Delete' || k === 'Backspace') A['v-bin'](); } };
   addEventListener('keydown', key, true); draw(); return d;
 }

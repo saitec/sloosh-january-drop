@@ -53,4 +53,4 @@ Look at your change at a laptop size and a phone size, dark and light. Then run 
 | "has an em dash in it" | Use a comma or a full stop |
 | "it loads 1400 KB" | A picture on the front page is too heavy |
 | The check is green but the site is old | Refresh twice. If it is still old, look at the Actions tab |
-| "Pages is not enabled" | Settings, Pages, Source: GitHub Actions |
+| The live address says 404 | Settings, Pages, Deploy from a branch: `gh-pages`, `/ (root)` |

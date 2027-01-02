@@ -4,7 +4,7 @@ import * as films from '../../js/films.js';
 import { empty as plainNil, open } from '../ui.js';
 import * as S from '../state.js';
 /* nothing here: the critter always sits on yellow */
-export const empty = (...a) => `<div class="x-nil" data-theme="yellow">${plainNil(...a)}</div>`;
+export const empty = (...a) => `<div class="x-nil">${plainNil(...a)}</div>`;
 /* one picture or film, its name below, never on top. x: { m, r, title, film, href, k } */
 export const tile = (x, small = '') => `<a class="t" href="${x.href}"${x.film ? ` data-film="${filmOf(x)}"` : ''} style="--r:${x.r}"><span class="pic"><img src="media/${x.m}.webp" alt="" loading="lazy" decoding="async"></span><b>${esc(x.title)}</b>${small ? `<small>${small}</small>` : ''}</a>`;
 const LOOPS = new Set('anime cans chalk clay collar coupe dancer ferry freeze granny jazz lamb lamp moto noodle paparazzi pool popup portal puppets race rainy sapphire sax staff vhsskate vlog'.split(' '));
@@ -21,7 +21,7 @@ export const play = el => { films.sleep(false); films.watch(el); };
 export const still = el => films.forget(el);
 export const words = (list, now, name, label) => `<div class="x-words" role="group" aria-label="${label}">${list.map(([k, n]) => `<button type="button" data-${name}="${k}" aria-pressed="${k === now}">${n}</button>`).join('')}</div>`;
 export const share = () => copy(location.href.replace(/\?.*$|(#[^?]*)\?.*$/, '$1') || location.href, 'Link copied.');
-export const lost = (line, to, verb) => `<div class="a-stage" data-theme="yellow"><h1 class="vh" tabindex="-1">Not here</h1>${empty('squirrel', line, button('back', verb, { href: to }))}</div>`;
+export const lost = (line, to, verb) => `<div class="a-stage"><h1 class="vh" tabindex="-1">Not here</h1>${empty('squirrel', line, button('back', verb, { href: to }))}</div>`;
 export const see = (id, ids) => open(id, ids).catch(() => { location.hash = 'library'; });
 /* the same address without the state that was asked for */
 export const plain = () => { location.hash = location.hash.slice(1).split('?')[0]; };
